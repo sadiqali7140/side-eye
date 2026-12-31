@@ -19,7 +19,7 @@ Read [the brief](concepts_brief.md) and [Cece's lines](cece.md) first.
 | **Panel: Today** | Total, her line, up to six apps with times and a comparison, "Everything else" |
 | **Panel: Week** | Total, seven days, top three apps, busiest day, most visited, longest stretch, her closing line, previous and next |
 | **Panel: Month** | The same for a month, with every day visible |
-| **Panel: Settings** | Joke level (Behaved, Flirty, Feral), Hush, idle limit, video and call limit, day start, Start with Windows; version and credits below |
+| **Panel: Settings** | Joke level (Behaved, Flirty, Feral), Hush, Track websites (on by default), idle limit, video and call limit, day start, Start with Windows; version and credits below |
 | **Right-click menu** | Hush, Settings, Quit |
 
 The panel is about 340 px wide, up to 560 px tall, and opens above the clock at the bottom right.
@@ -32,6 +32,7 @@ The panel is about 340 px wide, up to 560 px tall, and opens above the clock at 
 * Hush on: no jokes; app names and times remain.
 * A new remark arriving: the eye moves from away to you.
 * Long app name, long line (90 characters), and a line of three words.
+* Track websites off: YouTube and other sites disappear and their time counts as Chrome. Today becomes Figma 3h 02m, Chrome 1h 58m, Slack 37m, Notion 21m, Everything else 14m. Under the setting: "Browsers count as one app. Online video stops at the idle limit."
 * Something is broken: "I can't read my notes. Nothing is being recorded."
 
 ## Sample data

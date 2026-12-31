@@ -65,7 +65,14 @@ Below Feral, she never jokes about health, money, job hunting, adult sites, lone
 
 ## Settings
 
-Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with six controls: joke level, hush, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with seven controls: joke level, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+
+**Track websites** is on by default. When it is off:
+
+* All browser time counts under the browser's name, and page titles are not read at all.
+* Cece makes no jokes about specific sites. Jokes about desktop apps still work.
+* Online video stops counting at the normal idle limit, because the app can't tell it is video. The setting says so.
+* Sites already recorded stay in the history.
 
 The right-click menu has three items: Hush, Settings and Quit.
 
@@ -84,7 +91,7 @@ The right-click menu has three items: Hush, Settings and Quit.
   * HTML reports, exports, billing or projects
   * AI-written remarks (planned for version two), accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
-  * A config file, or any setting beyond the six above
+  * A config file, or any setting beyond the seven above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
@@ -117,7 +124,7 @@ A scheduled background job writes new lines for Cece, based on your habits. You 
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 500 lines; hush hides only jokes; six settings, all in the interface; three joke levels; no wallpaper piece in version one.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 500 lines; hush hides only jokes; seven settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 
