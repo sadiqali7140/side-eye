@@ -2,6 +2,30 @@
 
 Open [compare.html](compare.html) in Chrome to see all four versions side by side. No server is needed.
 
+## The chosen design: B, with colors
+
+The author picked B and asked for a night mode first, then other colors, and a fuller avatar. Open [side-eye/index.html](side-eye/index.html).
+
+| Color | Ground | Accent | Her streak |
+|---|---|---|---|
+| **Night** (starts here) | Brown-black, from version C | Soft pink | Pink |
+| **Green** | B's forest green | Peach | Orange |
+| **Orange** | Burnt orange | Butter yellow | Teal |
+| **Blue** | Deep blue | Coral pink | Coral |
+
+* **Quick switch:** the split circle beside her name. Each click moves to the next color. Settings has a "Color" row with all four.
+* **Night has no bright surface.** The biggest app's tile is a dim rose instead of cream, and the prototype page is dark too.
+* The choice is remembered.
+* **This adds an eighth setting.** The main brief says seven, so it needs updating.
+* Settings puts Cece beside her line, which makes room for the new row.
+* B itself is unchanged in [b/](b/index.html). The colors are in [themes.css](side-eye/themes.css): one block of values per color, so adding another is quick.
+
+**My choices, easy to change:** night is the default, green is the deep green from B and not a pale sage, and night doesn't switch on by itself in the evening.
+
+**Checks:** 26 checks pass for the color switch with mouse, keyboard and touch. Every state was drawn in all four colors, and nothing scrolls or gets cut off.
+
+Cece's face has its own page and notes in [avatar/](avatar/index.html).
+
 ## Round two: four versions
 
 | Version | In one sentence | Direction | Her line |
@@ -84,7 +108,7 @@ This is for viewing the prototype only. The app itself is for Windows.
 
 Today and the week of 11 to 17 January are the brief's numbers. Everything else is invented: other days, weeks and months, last Monday's split, every visit count except Slack's 214, and every longest stretch except Figma's 2h 10m.
 
-In B, tiles match time by area until one gets thinner than 26 px, then it stays 26 px so it can be read.
+In B, tiles match time by area until one gets thinner than 26 px, then it stays 26 px so it can be read. An app with no time last Monday gets 40 px, so "none last Monday" fits.
 
 ### Hard in Slint
 

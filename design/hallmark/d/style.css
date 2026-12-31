@@ -59,8 +59,13 @@
 .delta { font-size: var(--k-line); color: var(--color-ink-2); white-space: nowrap; }
 .sent--rest .app, .sent--rest .time { font-weight: 400; }
 .group .sent--rest { background: transparent; }
-/* the time keeps its own column, so a fill never runs under it */
-.fill { position: absolute; inset: 0 66px 0 auto; width: calc((100% - 66px - var(--from, 0px)) * var(--f)); border-radius: 4px; background: var(--color-paper-3); transition: background-color var(--t-out) var(--ease-out); }
+/* name, comparison, bar, time: each has its own room, so a bar never runs under a word. Bars share one scale. */
+.sent .app { flex: 0 1 auto; }
+.sent .delta { order: 1; }
+.fill { position: relative; order: 2; flex: none; align-self: stretch; margin-left: auto; width: calc(var(--track, 84px) * var(--f)); border-radius: 4px; background: var(--color-paper-3); transition: background-color var(--t-out) var(--ease-out); }
+.sent .time { order: 3; margin-left: 0; }
+.card .sent { --track: 108px; }
+.group--days { --track: 158px; }
 .group--full .sent { min-height: 26px; }
 /* hover darkens your message, press nudges it as if sending, chosen goes navy */
 .sent[type]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
@@ -84,7 +89,6 @@
 .view--week, .view--month { gap: var(--space-xs); }
 .view--week .mine, .view--month .mine { gap: var(--space-2xs); }
 .range { font: 700 var(--text-sm)/1.2 var(--font-body); }
-.group--days { --from: 48px; }
 .panel .group--days .sent { min-height: 21px; font-size: var(--k-line); }
 .group--cal { padding: var(--space-2xs) var(--space-xs); border-radius: 16px 16px 5px 16px; background: var(--color-bubble); }
 .cal-head, .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }

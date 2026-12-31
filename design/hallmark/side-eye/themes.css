@@ -1,0 +1,82 @@
+/* Hallmark · shape: app screen · genre: playful · theme: Squeeze, chosen by the user, in four colors (night first)
+ * nav: four pills · signature: Cece peeking over your biggest app · states: every state version B has, in every color · data: sample
+ * axes: dark/geometric-sans/warm · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 · weakest: E, the pale tile glared at night; every night surface now stays under half brightness */
+@import url("../b/style.css");
+@import url("../avatar/skin.css");
+@import url("../avatar/in.css");
+
+/* the page around the prototype stays dark, whatever color the app is */
+:root {
+  --strip-bg: oklch(20% 0.01 262); --strip-ink: oklch(92% 0.006 262); --strip-quiet: oklch(74% 0.012 262); --strip-line: oklch(33% 0.012 262); --strip-edge: oklch(56% 0.012 262);
+}
+/* night: brown-black, parchment and a little pink, from version C. Nothing here is bright. */
+:root, [data-theme="night"] {
+  --color-paper: oklch(18% 0.014 58); --color-paper-2: oklch(25.5% 0.019 52); --color-paper-3: oklch(13% 0.01 60);
+  --color-ink: oklch(90% 0.022 80); --color-ink-2: oklch(84% 0.022 78); --color-muted: oklch(74% 0.022 72); --color-rule: oklch(34% 0.023 50);
+  --color-accent: oklch(76% 0.09 30); --color-accent-2: oklch(69% 0.105 30); --color-accent-ink: oklch(17% 0.014 50); --color-focus: oklch(86% 0.08 70);
+  --color-card: oklch(43% 0.062 28); --color-card-ink: oklch(94% 0.018 80);
+  --color-heat-1: oklch(24% 0.018 52); --color-heat-2: oklch(31% 0.034 40); --color-heat-3: oklch(37% 0.048 33);
+  --sw-1: oklch(18% 0.014 58); --sw-2: oklch(76% 0.09 30);
+  --av-bg: oklch(60% 0.08 28); --av-skin: oklch(87% 0.024 78); --av-hair: oklch(15% 0.014 50); --av-hair2: oklch(66% 0.095 28); --av-line: oklch(15% 0.014 50); --av-white: oklch(93% 0.014 80); --av-dot: oklch(15% 0.014 50); --av-lid: oklch(68% 0.09 28); --av-lip: oklch(50% 0.13 22); --av-cloth: oklch(32% 0.02 45); --av-shade: oklch(77% 0.032 65); --av-ring: oklch(76% 0.09 30); --av-brow: oklch(15% 0.014 50);
+}
+[data-theme="green"] {
+  --color-paper: oklch(41% 0.1 154); --color-paper-2: oklch(47% 0.105 154); --color-paper-3: oklch(34% 0.09 156);
+  --color-ink: oklch(99% 0.005 90); --color-ink-2: oklch(94% 0.02 120); --color-muted: oklch(90% 0.03 150); --color-rule: oklch(55% 0.1 154);
+  --color-accent: oklch(83% 0.115 56); --color-accent-2: oklch(74% 0.15 46); --color-accent-ink: oklch(30% 0.07 40); --color-focus: oklch(88% 0.14 85);
+  --color-card: oklch(97% 0.012 85); --color-card-ink: oklch(24% 0.05 160);
+  --color-heat-1: oklch(41% 0.1 154); --color-heat-2: oklch(72% 0.09 145); --color-heat-3: oklch(86% 0.06 120);
+  --sw-1: oklch(41% 0.1 154); --sw-2: oklch(83% 0.115 56);
+  --av-bg: oklch(83% 0.115 56); --av-skin: oklch(97% 0.012 85); --av-hair: oklch(24% 0.05 160); --av-hair2: oklch(74% 0.15 46); --av-line: oklch(24% 0.05 160); --av-white: oklch(99.4% 0.004 90); --av-dot: oklch(24% 0.05 160); --av-lid: oklch(74% 0.15 46); --av-lip: oklch(58% 0.17 38); --av-cloth: oklch(47% 0.105 154); --av-shade: oklch(89% 0.035 75); --av-ring: oklch(74% 0.15 46); --av-brow: oklch(24% 0.05 160);
+}
+[data-theme="orange"] {
+  --color-paper: oklch(49% 0.142 42); --color-paper-2: oklch(54% 0.148 43); --color-paper-3: oklch(40% 0.118 40);
+  --color-ink: oklch(99% 0.006 80); --color-ink-2: oklch(96% 0.02 75); --color-muted: oklch(94% 0.035 75); --color-rule: oklch(60% 0.14 45);
+  --color-accent: oklch(87% 0.125 92); --color-accent-2: oklch(80% 0.14 85); --color-accent-ink: oklch(29% 0.06 55); --color-focus: oklch(92% 0.11 98);
+  --color-card: oklch(97% 0.016 82); --color-card-ink: oklch(26% 0.055 38);
+  --color-heat-1: oklch(47% 0.137 42); --color-heat-2: oklch(76% 0.115 62); --color-heat-3: oklch(88% 0.075 78);
+  --sw-1: oklch(60% 0.17 45); --sw-2: oklch(87% 0.125 92);
+  --av-bg: oklch(87% 0.125 92); --av-skin: oklch(97% 0.014 80); --av-hair: oklch(24% 0.05 38); --av-hair2: oklch(68% 0.1 200); --av-line: oklch(24% 0.05 38); --av-white: oklch(99.4% 0.004 80); --av-dot: oklch(24% 0.05 38); --av-lid: oklch(68% 0.1 200); --av-lip: oklch(54% 0.17 32); --av-cloth: oklch(54% 0.148 43); --av-shade: oklch(89% 0.04 72); --av-ring: oklch(68% 0.1 200); --av-brow: oklch(24% 0.05 38);
+}
+[data-theme="blue"] {
+  --color-paper: oklch(41% 0.115 256); --color-paper-2: oklch(47% 0.12 255); --color-paper-3: oklch(33% 0.1 258);
+  --color-ink: oklch(99% 0.006 240); --color-ink-2: oklch(95% 0.018 240); --color-muted: oklch(90% 0.035 245); --color-rule: oklch(55% 0.115 254);
+  --color-accent: oklch(81% 0.105 22); --color-accent-2: oklch(73% 0.135 20); --color-accent-ink: oklch(28% 0.075 20); --color-focus: oklch(90% 0.12 95);
+  --color-card: oklch(97% 0.012 240); --color-card-ink: oklch(25% 0.075 262);
+  --color-heat-1: oklch(41% 0.115 256); --color-heat-2: oklch(73% 0.085 245); --color-heat-3: oklch(86% 0.05 240);
+  --sw-1: oklch(50% 0.13 256); --sw-2: oklch(81% 0.105 22);
+  --av-bg: oklch(81% 0.105 22); --av-skin: oklch(97% 0.012 60); --av-hair: oklch(23% 0.07 262); --av-hair2: oklch(76% 0.13 20); --av-line: oklch(23% 0.07 262); --av-white: oklch(99.4% 0.004 240); --av-dot: oklch(23% 0.07 262); --av-lid: oklch(72% 0.09 245); --av-lip: oklch(56% 0.18 20); --av-cloth: oklch(47% 0.12 255); --av-shade: oklch(88% 0.035 50); --av-ring: oklch(72% 0.09 245); --av-brow: oklch(23% 0.07 262);
+}
+
+/* night has no pale tile, so hover brightens it and the chosen ring does the rest */
+[data-theme="night"] .card, [data-theme="night"] .panel, [data-theme="night"] .menu { box-shadow: inset 0 0 0 1px var(--color-rule); }
+@media (hover: hover) { [data-theme="night"] .tile--top:hover .tile-in, [data-theme="night"] .col.is-busy:hover i { background: var(--night-lift); } }
+:root { --night-lift: oklch(48% 0.068 28); }
+
+/* the quick color button: this color and its accent, split down the middle. A click moves to the next color. */
+.colors { margin-block: var(--space-2xs) var(--space-sm); }
+.say { position: relative; }
+.card button.tint, .panel button.tint { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; }
+.panel .say .tint { top: var(--space-2xs); }
+.swatch { display: block; width: 20px; height: 20px; border-radius: 999px; background: linear-gradient(90deg, var(--sw-1) 50%, var(--sw-2) 50%); box-shadow: 0 0 0 2px var(--color-ink); transition: transform var(--t-out) var(--ease-out), box-shadow var(--t-out) var(--ease-out); }
+@media (hover: hover) { .tint:hover .swatch { transform: rotate(90deg); } }
+.tint:active .swatch { transform: rotate(90deg) scale(0.8); transition-duration: 40ms; }
+
+/* Settings: the same swatches in a row */
+.tints { display: flex; gap: var(--space-2xs); }
+.tints input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tints label { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; cursor: pointer; }
+.tints .swatch { box-shadow: 0 0 0 1px var(--color-ink); }
+@media (hover: hover) { .tints label:hover .swatch { transform: scale(1.15); } }
+.tints label:active .swatch { transform: scale(0.85); transition-duration: 40ms; }
+.tints input:checked + label .swatch { box-shadow: 0 0 0 2px var(--color-paper-2), 0 0 0 5px var(--color-accent); }
+.tints input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 1px; }
+.tint-name { margin-left: auto; font-weight: 700; }
+/* she sits beside her line here, which makes room for the color row */
+.view--settings .say { min-height: 72px; padding-right: 68px; }
+.view--settings .tint { display: none; }
+.view--settings .seam--set { height: var(--space-xl); margin-top: calc(-1 * var(--space-xl)); justify-content: flex-end; pointer-events: none; }
+.view--settings .seam--set .peek { height: var(--space-xl); padding: 0 var(--space-2xs) 0 0; }
+.is-still .swatch { transition: none; }
+@media (prefers-reduced-motion: reduce) { .swatch, .tint:hover .swatch, .tint:active .swatch, .tints label:hover .swatch, .tints label:active .swatch { transition: none; transform: none; } }
+@media (hover: none) { .card button.tint, .panel button.tint { width: 44px; height: 44px; top: -6px; right: -6px; } .tints label { width: 36px; height: 36px; } }

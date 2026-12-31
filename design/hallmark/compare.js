@@ -6,10 +6,14 @@
   const send = (act, value) => frames.forEach((f) => f.contentWindow.postMessage({ act, value }, '*'));
   const sync = window.Controls(document.getElementById('controls'), () => state, send);
   const ready = new Set();
+  const first = (f) => { ready.add(f); f.contentWindow.postMessage({ act: 'view', value: 'today' }, '*'); };
+  /* a frame that finished before this script ran has already said hello to nobody, so ask it again */
+  const late = () => frames.forEach((f) => { if (!ready.has(f)) first(f); });
+  if (document.readyState === 'complete') late(); else addEventListener('load', late);
   addEventListener('message', (e) => {
     const f = frames.find((x) => x.contentWindow === e.source);
     if (!f || !e.data || !e.data.sideEye) return;
-    if (!ready.has(f)) { ready.add(f); f.contentWindow.postMessage({ act: 'view', value: 'today' }, '*'); return; }
+    if (!ready.has(f)) { first(f); return; }
     if (e.data.sideEye === 'a') { state = e.data.state; sync(); }
   });
   /* a phone shows one at a time, all four kept in the same state */

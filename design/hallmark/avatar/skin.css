@@ -1,0 +1,16 @@
+/* Hallmark · shape: app screen · genre: playful · theme: none, Cece's colors under each version · nav: none · signature: one face, four wardrobes · states: six expressions
+ * axes: light/grotesk-sans/neutral · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, dark hair vanished on dark grounds; every wardrobe now has a backdrop that carries it */
+[data-theme="skin-a"] { --av-bg: oklch(71% 0.19 50); --av-skin: oklch(91.5% 0.014 92); --av-hair: oklch(17% 0.008 60); --av-hair2: oklch(65% 0.12 212); --av-line: oklch(17% 0.008 60); --av-white: oklch(97% 0.008 92); --av-dot: oklch(17% 0.008 60); --av-lid: oklch(65% 0.12 212); --av-lip: oklch(56% 0.17 40); --av-cloth: oklch(65% 0.12 212); --av-shade: oklch(83% 0.021 88); --av-ring: oklch(65% 0.12 212); --av-brow: oklch(17% 0.008 60); }
+[data-theme="skin-b"] { --av-bg: oklch(83% 0.115 56); --av-skin: oklch(97% 0.012 85); --av-hair: oklch(24% 0.05 160); --av-hair2: oklch(74% 0.15 46); --av-line: oklch(24% 0.05 160); --av-white: oklch(99.4% 0.004 90); --av-dot: oklch(24% 0.05 160); --av-lid: oklch(74% 0.15 46); --av-lip: oklch(62% 0.17 40); --av-cloth: oklch(47% 0.105 154); --av-shade: oklch(90% 0.03 75); --av-ring: oklch(74% 0.15 46); --av-brow: oklch(24% 0.05 160); }
+[data-theme="skin-c"] { --av-bg: oklch(77% 0.09 30); --av-skin: oklch(93% 0.022 85); --av-hair: oklch(20% 0.016 55); --av-hair2: oklch(67% 0.09 30); --av-line: oklch(20% 0.016 55); --av-white: oklch(98% 0.01 85); --av-dot: oklch(20% 0.016 55); --av-lid: oklch(67% 0.09 30); --av-lip: oklch(55% 0.13 25); --av-cloth: oklch(31% 0.02 50); --av-shade: oklch(84% 0.03 75); --av-ring: oklch(55% 0.13 25); --av-brow: oklch(20% 0.016 55); }
+[data-theme="skin-d"] { --av-bg: oklch(54% 0.205 18); --av-skin: oklch(96% 0.012 235); --av-hair: oklch(25% 0.075 268); --av-hair2: oklch(54% 0.205 18); --av-line: oklch(25% 0.075 268); --av-white: oklch(99.4% 0.004 235); --av-dot: oklch(25% 0.075 268); --av-lid: oklch(80% 0.062 236); --av-lip: oklch(54% 0.205 18); --av-cloth: oklch(80% 0.062 236); --av-shade: oklch(86% 0.048 235); --av-ring: oklch(80% 0.062 236); --av-brow: oklch(25% 0.075 268); }
+.avatar { display: block; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--av-bg); }
+.av-skin { fill: var(--av-skin); } .av-hair { fill: var(--av-hair); } .av-hair2 { fill: var(--av-hair2); } .av-white { fill: var(--av-white); }
+.av-dot { fill: var(--av-dot); } .av-lid { fill: var(--av-lid); } .av-lip { fill: var(--av-lip); } .av-cloth { fill: var(--av-cloth); } .av-shade { fill: var(--av-shade); }
+.av-line { fill: none; stroke: var(--av-line); } .av-gem { fill: var(--av-ring); } .av-ring { fill: none; stroke: var(--av-ring); } .av-brow { fill: var(--av-brow); stroke: var(--av-brow); }
+.ty-white { fill: var(--av-white); } .ty-dot { fill: var(--av-dot); } .ty-lid { fill: var(--av-lid); }
+.ty-alert { fill: var(--av-alert); } .ty-gap { fill: var(--av-gap, var(--bar-dark)); } [data-bar="light"] .ty-gap { fill: var(--bar-light); }
+:root { --av-alert: oklch(68% 0.2 35); }
+.ty-edge, .ty-rim { fill: none; stroke: var(--av-dot); }
+[data-bar="dark"] .ty-rim { stroke: var(--av-white); }

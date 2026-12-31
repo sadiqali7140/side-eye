@@ -30,17 +30,17 @@
   function wall(x, W, H, rest) {
     const list = x.t.apps.map((a, i) => ({ app: a, i, v: a[1] })).sort((p, q) => q.v - p.v), big = list.shift();
     if (rest) list.push({ v: x.t.rest, i: -1 });
-    const right = list.reduce((s, t) => s + t.v, 0), split = Math.min(0.56, Math.max(0.42, big.v / (big.v + right))), thin = 26;
+    const thin = 26, right = list.reduce((s, t) => s + t.v, 0), least = (t) => (rest && t.app && !t.app[2] ? 40 : thin), split = Math.min(0.56, Math.max(0.42, big.v / (big.v + right)));
     let spare = H, share = right;
     list.forEach((t) => (t.h = t.v / right * H));
-    list.filter((t) => t.h < thin).forEach((t) => { t.h = thin; t.fixed = true; spare -= thin; share -= t.v; });
+    list.filter((t) => t.h < least(t)).forEach((t) => { t.h = least(t); t.fixed = true; spare -= t.h; share -= t.v; });
     list.filter((t) => !t.fixed).forEach((t) => (t.h = Math.max(thin, t.v / share * spare)));
     const tile = (t, cls) => {
-      const kids = K.h('span', { class: 'tile-in' }, K.h('span', { class: 'app' }, t.i < 0 ? 'Everything else' : t.app[0]), rest && t.i >= 0 && K.h('span', { class: 'delta' }, K.diff(t.app[1], t.app[2]).replace(/ than| as/, '')), K.h('span', { class: 'time' }, K.time(t.v)));
+      const kids = K.h('span', { class: 'tile-in' }, K.h('span', { class: 'app' }, t.i < 0 ? 'Everything else' : t.app[0]), rest && t.i >= 0 && K.h('span', { class: 'delta' }, K.short(t.app[1], t.app[2])), K.h('span', { class: 'time' }, K.time(t.v)));
       const style = { '--th': (t.h || H).toFixed(1) + 'px' };
       return t.i < 0 ? K.h('p', { class: 'tile tile--rest is-strip', style }, kids) : x.app(t.i, { class: 'tile ' + cls, style }, kids);
     };
-    return K.h('div', { class: 'wall', style: { '--split': (split * 100).toFixed(1) + '%' } }, tile(big, 'tile--top'), K.h('div', { class: 'stack' }, list.map((t) => tile(t, t.h < 40 || (!rest && t.h < 64) ? 'is-strip' : t.h < 64 ? 'is-mid' : ''))));
+    return K.h('div', { class: 'wall', style: { '--split': (split * 100).toFixed(1) + '%' } }, tile(big, 'tile--top'), K.h('div', { class: 'stack' }, list.map((t) => tile(t, t.h < 40 || (!rest && t.h < 64) ? 'is-strip' : t.h < 72 ? 'is-mid' : ''))));
   }
   const foot = (x) => K.h('div', { class: 'foot' }, x.sum && K.h('b', {}, x.sum), x.read.node);
   const trio = (x) => K.h('div', { class: 'trio', role: 'group', 'aria-label': 'Top three apps' }, x.apps.map((a, i) => x.app(i, { class: 'mini' }, K.h('span', { class: 'app' }, a[0]), K.h('span', { class: 'time' }, K.time(a[1])))));

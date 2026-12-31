@@ -68,7 +68,8 @@
 .is-strip .time { font-size: 0.9375rem; text-align: right; }
 .is-mid .tile-in { grid-template: auto auto / minmax(0, 1fr) auto; align-content: center; padding-block: 0; }
 .is-mid .app { grid-column: 1 / -1; font-size: var(--k-line); }
-.is-mid .delta { grid-row: 2; align-self: baseline; }
+.is-mid .delta { grid-row: 2; align-self: baseline; letter-spacing: -0.02em; }
+.is-mid .tile-in { column-gap: var(--space-2xs); padding-inline: var(--space-xs); }
 .is-mid .time { grid-row: 2; font-size: var(--text-md); }
 .tile--rest { margin: 0; }
 .tile--rest .tile-in { background: transparent; }
