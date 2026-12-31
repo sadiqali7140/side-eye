@@ -1,0 +1,29 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "overprint",
+  "axes": "light/grotesk-heavy/cool",
+  "hero": "none",
+  "nav": "four text tabs on an ink bar",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "tray eye",
+  "fingerprint": "app screen/tabs/field/two-ink",
+  "sections": [
+   "eye",
+   "hover card",
+   "today",
+   "week",
+   "month",
+   "settings",
+   "menu"
+  ],
+  "signature": "two-ink eye with an orange lid",
+  "waived": [],
+  "prompt": "Side-eye tray app: eye icon, hover card, panel, narrated by Cece",
+  "date": "2026-12-31",
+  "mode": "build"
+ }
+]
