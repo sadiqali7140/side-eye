@@ -46,6 +46,14 @@ window.DATA = (function () {
     apps: [['Figma', 182, 140], ['YouTube', 70, 35], ['Chrome', 48, 52], ['Slack', 37, 31], ['Notion', 21, 0]],
     rest: 14
   };
+  /* Track websites off: YouTube's time, today and last Monday, counts as Chrome. Slack here is the desktop app. */
+  const TODAY_APPS_ONLY = {
+    total: 372, before: 278,
+    apps: [['Figma', 182, 140], ['Chrome', 118, 87], ['Slack', 37, 31], ['Notion', 21, 0]],
+    rest: 14
+  };
+  /* lines about a website; the shipped line data needs this as a tag, not a name match */
+  const aboutSite = (line) => /YouTube|WebMD|Your bank/.test(line);
   const LONG = {
     total: 372, before: 278,
     apps: [['Figma', 182, 140], ['Microsoft Visual Studio Code Insiders (Administrator)', 70, 35], ['Chrome', 48, 52], ['Slack', 37, 31], ['Notion', 21, 0], ['Windows Subsystem for Linux Settings', 9, 12]],
@@ -65,11 +73,11 @@ window.DATA = (function () {
     { label: '28 December to 3 January', days: DEC.slice(27, 31).concat(JAN.slice(0, 3)), apps: [['YouTube', 377], ['Chrome', 206], ['Figma', 148]], visited: ['Chrome', 74], stretch: ['YouTube', 96] },
     { label: '4 to 10 January', days: JAN.slice(3, 10), apps: [['Figma', 961], ['YouTube', 288], ['Slack', 217]], visited: ['Slack', 203], stretch: ['Figma', 141] },
     { label: '11 to 17 January', days: JAN.slice(10, 17), apps: [['Figma', 980], ['YouTube', 341], ['Slack', 192]], visited: ['Slack', 214], stretch: ['Figma', 130], line: SPECIAL.week },
-    { label: '18 to 24 January', days: [372, null, null, null, null, null, null], running: true, apps: [['Figma', 182], ['YouTube', 70], ['Chrome', 48]], visited: ['Slack', 41], stretch: ['Figma', 180] }
+    { label: '18 to 24 January', days: [372, null, null, null, null, null, null], running: true, apps: [['Figma', 182], ['YouTube', 70], ['Chrome', 48]], appsOnly: [['Figma', 182], ['Chrome', 118], ['Slack', 37]], visited: ['Slack', 41], stretch: ['Figma', 180] }
   ];
   const MONTHS = [
     { label: 'December 2026', name: 'December', first: 1, count: 31, days: DEC, apps: [['Figma', 3204], ['YouTube', 1010], ['Slack', 702]], visited: ['Slack', 731], stretch: ['Figma', 185], line: SPECIAL.month },
     { label: 'January 2027', name: 'January', first: 4, count: 31, days: JAN, running: true, apps: [['Figma', 2150], ['YouTube', 871], ['Slack', 480]], visited: ['Slack', 488], stretch: ['Figma', 180] }
   ];
-  return { LINES, SPECIAL, TODAY, LONG, WEEKS, MONTHS, day };
+  return { LINES, SPECIAL, TODAY, TODAY_APPS_ONLY, aboutSite, LONG, WEEKS, MONTHS, day };
 })();

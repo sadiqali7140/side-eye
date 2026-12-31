@@ -18,7 +18,7 @@
     view: 'none', data: 'normal', line: D.LINES.flirty[0], joke: true, unread: false,
     level: 'flirty', hush: false, bar: 'dark', desk: 'dusk', motion: 'system',
     week: 6, month: 0, day: null, pinned: true, overflow: false, sheet: false,
-    startup: false, answered: null, running: true, tried: false
+    sites: true, startup: false, answered: null, running: true, tried: false
   };
 
   /* ---------- small helpers ---------- */
@@ -82,7 +82,13 @@
     if (line) return Object.assign({ line, pose: 'you' }, extra);
     return Object.assign({ figure, under, pose: 'away' }, extra);
   }
-  const todayData = () => (S.data === 'long' ? D.LONG : D.TODAY);
+  const todayData = () => (S.data === 'long' ? D.LONG : S.sites ? D.TODAY : D.TODAY_APPS_ONLY);
+  /* with websites off she never names one, at any level */
+  const linesFor = (level) => D.LINES[level].filter((l) => S.sites || !D.aboutSite(l));
+  function setSites(on) {
+    S.sites = on;
+    if (!linesFor(S.level).includes(S.line) && D.aboutSite(S.line)) S.line = linesFor(S.level)[0];
+  }
 
   function todayMood(extra) {
     if (S.data === 'nothing') return mood(D.SPECIAL.nothing, 'Nothing yet', 'Recording starts with the next app you use', extra);
@@ -134,7 +140,7 @@
     const full = S.data === 'long';
     const m = todayMood({ width: 340, eye: full ? 72 : 84, glance, most: 33, less: 1 });
     if (S.data === 'nothing') return [field(m), h('div', { class: 'body' },
-      h('p', { class: 'note' }, 'An app shows up here after two seconds of use. Private browsing counts as the browser only.'))];
+      h('p', { class: 'note' }, 'An app shows up here after two seconds of use.' + (S.sites ? ' Private browsing counts as the browser only.' : '')))];
     const t = todayData(), top = Math.max(...t.apps.map((a) => Math.max(a[1], a[2])));
     return [field(m), h('div', { class: 'body' },
       m.line ? h('p', { class: 'total' }, h('b', {}, time(t.total)), h('span', {}, diff(t.total, t.before) + ' than last Monday'))
@@ -182,7 +188,7 @@
         h('span', { class: 'col' }, h('span', { class: 'col-value', style: { '--y': d ? (d / max * 100).toFixed(1) + '%' : '0%' } }, d == null ? '' : d ? time(d) : '0'), h('i', { class: 'col-bar pass-up', style: { '--h': d ? (d / max * 100).toFixed(1) + '%' : '0%' } })),
         h('span', { class: 'col-day' }, DAYS[i].slice(0, 3))))),
       wk.empty ? h('p', { class: 'note' }, wk.fresh ? 'Days fill in as you use the PC.' : 'No apps, no visits. The PC was off or nobody touched it.')
-        : [h('ul', { class: 'plain-rows', 'aria-label': 'Top three apps' }, wk.apps.map(plainRow)), facts(wk, DAYS[busy])])];
+        : [h('ul', { class: 'plain-rows', 'aria-label': 'Top three apps' }, (!S.sites && wk.appsOnly || wk.apps).map(plainRow)), facts(wk, DAYS[busy])])];
   }
 
   function month(glance) {
@@ -233,22 +239,23 @@
   /* ---------- settings ---------- */
   function settings() {
     /* her current line, so a new level shows itself at once; never a joke she would not make right now */
-    const size = { width: 340, eye: 72, most: 23, less: 1 };
+    const size = { width: 340, eye: 60, most: 19.2 };
     const m = S.hush && S.data !== 'broken' ? Object.assign({ figure: 'Hush', under: 'No jokes. Names and times stay.', pose: 'hush', tone: 'hush' }, size) : todayMood(size);
     return [field(m), h('div', { class: 'body body--settings' },
-      h('fieldset', { class: 'levels', 'aria-describedby': 'level-note' }, h('legend', {}, 'Joke level'), h('div', { class: 'seg' }, Object.keys(LEVELS).map((k) => [
-        h('input', { type: 'radio', name: 'level', id: 'level-' + k, value: k, checked: S.level === k, onchange: () => { S.level = k; S.line = D.LINES[k][0]; S.joke = true; render('page'); $('level-' + k).focus(); } }),
-        h('label', { for: 'level-' + k }, LEVELS[k][0])])),
-      h('p', { class: 'note', id: 'level-note' }, LEVELS[S.level][1])),
+      h('fieldset', { class: 'levels' }, h('legend', {}, h('span', {}, 'Joke level'), h('span', { class: 'level-note' }, LEVELS[S.level][1])), h('div', { class: 'seg' }, Object.keys(LEVELS).map((k) => [
+        h('input', { type: 'radio', name: 'level', id: 'level-' + k, value: k, checked: S.level === k, onchange: () => { S.level = k; S.line = linesFor(k)[0]; S.joke = true; render('page'); $('level-' + k).focus(); } }),
+        h('label', { for: 'level-' + k }, LEVELS[k][0])]))),
       toggle('hush', 'Hush', S.hush, (v) => { S.hush = v; }),
+      toggle('sites', 'Track websites', S.sites, setSites, !S.sites && 'Browsers count as one app. Online video stops at the idle limit.'),
       Object.keys(STEPS).map(stepper),
       toggle('startup', 'Start with Windows', S.startup, (v) => { S.startup = v; }),
       h('footer', { class: 'credits' }, h('p', {}, 'Side-eye 1.0, made by Sadiq Ali'), h('p', {}, 'Set in Anybody and Archivo. Nothing leaves this PC.')))];
   }
-  function toggle(id, label, on, set) {
-    return h('div', { class: 'row' }, h('span', { id: id + '-l' }, label),
-      h('button', { type: 'button', role: 'switch', class: 'switch', id: 'set-' + id, 'aria-checked': String(on), 'aria-labelledby': id + '-l', onclick: () => { set(!on); render('page'); $('set-' + id).focus(); } },
-        h('span', { class: 'switch-word' }, on ? 'On' : 'Off'), h('i', {})));
+  function toggle(id, label, on, set, help) {
+    return h('div', { class: 'row' + (help ? ' row--help' : '') }, h('span', { id: id + '-l' }, label),
+      h('button', { type: 'button', role: 'switch', class: 'switch', id: 'set-' + id, 'aria-checked': String(on), 'aria-labelledby': id + '-l', 'aria-describedby': help ? id + '-h' : null, onclick: () => { set(!on); render('page'); $('set-' + id).focus(); } },
+        h('span', { class: 'switch-word' }, on ? 'On' : 'Off'), h('i', {})),
+      help && h('p', { class: 'row-help', id: id + '-h' }, help));
   }
   function stepper(k) {
     const s = STEPS[k];
@@ -446,17 +453,18 @@
   pick.append(h('option', { value: 'none' }, 'No joke right now'), h('option', { value: D.SPECIAL.short }, 'Three words: I saw that.'), h('option', { value: D.SPECIAL.long }, 'About 90 characters: Figma, 11 hours…'));
   for (const k in D.LINES) pick.append(h('optgroup', { label: LEVELS[k][0] }, D.LINES[k].map((l) => h('option', { value: l }, l.replace('|', ' ')))));
   const arrive = h('button', { type: 'button', class: 'chip', onclick: () => {
-    const pool = D.LINES[S.level], next = pool[(pool.indexOf(S.line) + 1) % pool.length];
+    const pool = linesFor(S.level), next = pool[(pool.indexOf(S.line) + 1) % pool.length];
     Object.assign(S, { line: next, joke: true, hush: false, data: 'normal', running: true, view: 'none', unread: false });
     if (!S.pinned) S.pinned = true;
     render(); syncControls();
     setTimeout(() => { S.unread = true; render(); say('Cece has something to say.'); }, 350);
   } }, 'New remark arrives');
   const hush = h('button', { type: 'button', class: 'chip', onclick: () => { S.hush = !S.hush; reopen(); syncControls(); } }, 'Hush');
-  strip.push(() => hush.setAttribute('aria-pressed', String(S.hush)), () => (pick.value = S.joke ? S.line : 'none'));
+  strip.push(() => hush.setAttribute('aria-pressed', String(S.hush)), () => { pick.querySelectorAll('option').forEach((o) => (o.disabled = !S.sites && D.aboutSite(o.value))); pick.value = S.joke ? S.line : 'none'; });
   ctl.append(pick, h('div', { class: 'ctl-row' }, arrive, hush));
   $('controls').append(ctl);
 
+  group('Track websites', [[true, 'On'], [false, 'Off']], () => S.sites, (v) => { setSites(v); render('page'); });
   group('Taskbar', [['dark', 'Dark'], ['light', 'Light']], () => S.bar, (v) => { S.bar = v; render('page'); });
   group('Wallpaper', [['dusk', 'Mid'], ['dark', 'Dark'], ['light', 'Light']], () => S.desk, (v) => { S.desk = v; render('page'); });
   group('Icon', [['tray', 'By the clock'], ['hidden', 'Under the arrow']], () => (S.pinned ? 'tray' : 'hidden'), (v) => { S.pinned = v === 'tray'; S.overflow = !S.pinned; S.view = 'none'; S.running = true; render(); });
@@ -467,7 +475,7 @@
   /* ---------- state in the address, so any screen can be linked ---------- */
   function writeHash() {
     const o = { view: S.view, data: S.data, level: S.level, bar: S.bar, desk: S.desk, week: S.week, month: S.month };
-    if (S.hush) o.hush = 1; if (!S.joke) o.joke = 0; if (S.sheet) o.sheet = 1; if (S.motion === 'reduced') o.motion = 'reduced'; if (!S.pinned) o.pinned = 0;
+    if (S.hush) o.hush = 1; if (!S.sites) o.sites = 0; if (!S.joke) o.joke = 0; if (S.sheet) o.sheet = 1; if (S.motion === 'reduced') o.motion = 'reduced'; if (!S.pinned) o.pinned = 0;
     if (S.line === D.SPECIAL.long) o.line = 'long'; if (S.line === D.SPECIAL.short) o.line = 'short';
     try { history.replaceState(null, '', '#' + new URLSearchParams(o)); } catch (_) { /* some file viewers refuse */ }
   }
@@ -476,7 +484,8 @@
     has('view', ['none', 'card', 'today', 'week', 'month', 'settings', 'menu']);
     has('data', ['normal', 'first', 'nothing', 'long', 'broken']);
     has('bar', ['dark', 'light']); has('desk', ['dusk', 'dark', 'light']); has('motion', ['system', 'reduced']);
-    if (has('level', Object.keys(LEVELS))) S.line = D.LINES[S.level][0];
+    S.sites = q.get('sites') !== '0';
+    if (has('level', Object.keys(LEVELS))) S.line = linesFor(S.level)[0];
     if (q.get('week') in D.WEEKS) S.week = +q.get('week');
     if (q.get('month') in D.MONTHS) S.month = +q.get('month');
     S.hush = q.get('hush') === '1'; S.joke = q.get('joke') !== '0'; S.sheet = q.get('sheet') === '1'; S.pinned = q.get('pinned') !== '0';

@@ -8,7 +8,7 @@ Side-eye is a two-ink gig poster that happens to live by the clock: grey newspri
 
 ## How each line is set
 
-A joke has a fact and a turn. The fact is small, in plain type. The turn is large, in poster capitals. In the line data this is one mark, `61 visits to Slack.|Nobody's that interesting. I'd know.`, so all 169 lines need that mark placed by hand. A line with no split is set large in full.
+A joke has a fact and a turn. The fact is small, in plain type. The turn is large, in poster capitals. In the line data this is one mark, `61 visits to Slack.|Nobody's that interesting. I'd know.`, so all 500 or so lines need that mark placed by hand. A line with no split is set large in full.
 
 When Cece is quiet, the day's total takes the big space instead, and the eye looks away. That is why the card still looks finished without a joke.
 
@@ -88,6 +88,22 @@ One drawing in [eye.js](eye.js), controlled by two numbers: where she looks, and
 
 Settings labels, help text and the broken-state advice are also new.
 
+## Track websites
+
+A switch in Settings, on by default. The control strip has it too, and it works with every other state.
+
+When it is off:
+
+* Today and the card show YouTube's time under Chrome. Last Monday moves the same way, so the comparison still adds up: Chrome is 31m more, and the day is still 1h 34m more.
+* Lines about a website are skipped at every level. In this sample those are YouTube, WebMD and the bank. Slack stays, because here it is the desktop app.
+* If her current line names a site, she switches to one that doesn't.
+* The helper text appears under the switch. It is hidden when the switch is on, because it would not be true then.
+* Past weeks and both months keep their sites. The current week holds only today, so it matches Today.
+
+For the real app, each line needs a tag saying whether it is about a website. The prototype matches names, which will not scale to 500 lines.
+
+To make room, the joke in Settings is smaller (19 px) and the level description sits beside its label.
+
 ## Hard in Slint
 
 * **Tray animation.** Windows tray icons are bitmaps. The eye needs about 10 pre-drawn frames per look, for each size and taskbar color, swapped on a timer. Not tested.
@@ -101,7 +117,7 @@ Settings labels, help text and the broken-state advice are also new.
 
 ## Checks
 
-**Tested in Chrome, opened from disk, with a script.** 52 checks passed, with no console errors: hover, click, right-click, outside click, Escape, tab and arrow keys, the joke level, switches and steppers, paging, the month calendar, dragging the eye out, Quit, reduced motion, and page widths from 320 to 1920. Every line in the picker was also opened in the card, Today and Settings. All fit without scrolling except the 90-character line in Settings, where the credits scroll by 18 px.
+**Tested in Chrome, opened from disk, with a script.** 58 checks passed, with no console errors: hover, click, right-click, outside click, Escape, tab and arrow keys, the joke level, switches and steppers, Track websites on and off, paging, the month calendar, dragging the eye out, Quit, reduced motion, and page widths from 320 to 1920. Every line in the picker was also opened in the card, Today and Settings. All fit without scrolling with Track websites on. With it off, the 90-character line in Settings may scroll the credits.
 
 **Hallmark's sweep.** Floor 0 fails. Reflex 0 open, 2 waived (72 and 75, only in the long-text state). 1 finish note answered (F4) and 2 warnings dismissed (41). The reasons are at the top of [style.css](style.css). It ran on the desktop and on the main panel, card and menu states, not on every combination of states.
 
@@ -122,4 +138,4 @@ One was tried and dropped: keeping a sliver of orange lid in the taskbar when sh
 * Real Windows tray icons, display scaling, high contrast mode and screen readers
 * Anything in Slint
 
-**What would help most:** her real 169 lines with the split marked, so every one can be run through the size check.
+**What would help most:** her real lines with the split marked, so every one can be run through the size check.
