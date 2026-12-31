@@ -102,7 +102,7 @@ The right-click menu has three items: Hush, Settings and Quit.
 
 * **Design:** Hallmark version B, "Peek". Cece hides behind your biggest app.
 * **Colors:** night mode first, in the brown-black of the "Moon" version, then green, orange and blue. A quick switch sits beside Cece's name, and Settings has the same choice.
-* **Cece's face:** "Fringe", picked by Claude. The author can still overrule it.
+* **Cece's face:** "Knot", chosen by the author: a black bun, small hoops and a choker, in a loose ink line.
 
 The prototype is on the branch `claude/design-hallmark-5ae839`, in `design/hallmark/side-eye/`.
 
