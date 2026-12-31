@@ -72,11 +72,7 @@
 .tints input:checked + label .swatch { box-shadow: 0 0 0 2px var(--color-paper-2), 0 0 0 5px var(--color-accent); }
 .tints input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 .tint-name { margin-left: auto; font-weight: 700; }
-/* she sits beside her line here, which makes room for the color row */
-.view--settings .say { min-height: 72px; padding-right: 68px; }
 .view--settings .tint { display: none; }
-.view--settings .seam--set { height: var(--space-xl); margin-top: calc(-1 * var(--space-xl)); justify-content: flex-end; pointer-events: none; }
-.view--settings .seam--set .peek { height: var(--space-xl); padding: 0 var(--space-2xs) 0 0; }
 .is-still .swatch { transition: none; }
 @media (prefers-reduced-motion: reduce) { .swatch, .tint:hover .swatch, .tint:active .swatch, .tints label:hover .swatch, .tints label:active .swatch { transition: none; transform: none; } }
 @media (hover: none) { .card button.tint, .panel button.tint { width: 44px; height: 44px; top: -6px; right: -6px; } .tints label { width: 36px; height: 36px; } }

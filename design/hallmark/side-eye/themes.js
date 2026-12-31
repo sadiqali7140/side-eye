@@ -28,7 +28,7 @@
     const row = h('div', { class: 'row', role: 'radiogroup', 'aria-label': 'Color' }, h('span', {}, 'Color'), h('span', { class: 'tint-name' }, NAMES[now]), h('span', { class: 'tints' }, ORDER.map((k) => [
       h('input', { type: 'radio', name: 'tint', id: 'tint-' + k, value: k, checked: k === now, onchange: () => set(k) }),
       h('label', { for: 'tint-' + k, 'data-theme': k, title: NAMES[k] }, swatch(), h('span', { class: 'visually-hidden' }, NAMES[k]))])));
-    return draw(Object.assign({}, x, { rows: [row].concat(x.rows) }));
+    return draw(Object.assign({}, x, { color: row }));
   };
 
   document.documentElement.dataset.theme = now;
