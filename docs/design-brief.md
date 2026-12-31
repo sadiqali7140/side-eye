@@ -87,9 +87,21 @@ The author chose Hallmark over Impeccable and wants more range before settling. 
 
 Starts once the four versions are finished and shared, without waiting for the author's feedback on them. Claude explores several and picks one; the author can overrule it.
 
-* **Where it appears:** on the hover card, in the panel and at first launch. The eye stays as the taskbar icon, and the avatar should clearly belong with it.
-* **Who she is:** the goth girl next door with an executive assistant's name. Dry, observant and a little bored. An adult, fully dressed, never sexualized.
-* **How it looks:** a few flat shapes that work at 40 px and at 160 px. Simple and friendly, not creepy. No resemblance to a real person or an existing character.
-* **What it does:** neutral, side-eye, pleased, unimpressed, asleep for hush, and alarmed when recording breaks. Small moves between them, still in between.
-* **Choosing:** explore at least four different ideas, including one that isn't a face. Judge each on character at 40 px, fit with all four versions, how well it moves, and how easily Slint can draw it.
-* **Because the version isn't chosen yet:** draw it so its colors and line weight can change to suit any of the four.
+**Decided by the author**
+
+* **Form:** a simple face, made of a few flat shapes.
+* **Goth level:** only a hint, such as dark liner or a black fringe. Her voice does the rest.
+* **Resting expression:** bored side-eye. Half-closed eyes, looking off to one side.
+* **Movement:** small reactions. She blinks, glances, and raises an eyebrow on hover and click.
+* **Not:** too cute, and nothing Halloween (bats, skulls, cobwebs, coffins).
+* **Style:** must match the version that gets picked. Try all three: geometric, loose ink line and cut paper.
+* **Link to the taskbar eye:** explore both. (1) The taskbar shows one of her own eyes. (2) The eye is the app's logo, she is the person, and they share only a style.
+
+**Also required**
+
+* An adult, never sexualized. Simple and friendly, not creepy. No resemblance to a real person or an existing character.
+* Works at 40 px and 160 px, on the hover card, in the panel and at first launch.
+* Expressions: bored side-eye, smirk, unimpressed, pleased, asleep for hush, alarmed when recording breaks.
+* Colors and line weight can change to suit any of the four versions, because the version isn't chosen yet.
+
+**Choosing:** at least six faces: each of the three styles with each of the two eye links. Judge each on character at 40 px, fit with all four versions, how well she moves, and how easily Slint can draw her. Show the winner in all four versions, and keep the runners-up with the reason each lost.
