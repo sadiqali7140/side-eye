@@ -32,3 +32,16 @@ First batch, for judging the voice. Numbers are made up. Each level includes the
 - Six hours of YouTube. When you die, they'll recommend something similar.
 - Gone two hours. I'd started your eulogy. It was short.
 - Figma, 11 hours. They'll bury you with the file open and someone will still leave a comment.
+
+## Feral, second batch
+
+- Pornhub, 4 minutes. Finally, a deadline you hit.
+- Instagram, 1:50 AM. Whoever it is, they're asleep. Next to someone.
+- Friday, 11 PM, Figma. Your bloodline ends here, but it's beautifully kerned.
+- Your bank, four visits today. It's still dead. Stop poking it.
+- WebMD, six visits. Pick a disease and commit.
+- Nine hours a day in that chair. If you died there, Slack would notice first.
+- Uber Eats, third time today. The driver's going to speak at your funeral.
+- Excel at midnight. Your ancestors survived the plague for this.
+- Indeed, 45 minutes, at work. Cheating on your boss with someone who won't love you either.
+- Your calendar says you have a life. I've seen the footage.

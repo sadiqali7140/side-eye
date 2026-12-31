@@ -1,0 +1,60 @@
+# Side-eye: shared design brief
+
+Two design sessions work from this page: one with Impeccable, one with Hallmark. Both show the same content and states, so the comparison is about design. Layout, type, color, shape, motion and character are open.
+
+Read [the brief](concepts_brief.md) and [Cece's lines](cece.md) first.
+
+## Priorities
+
+1. It should be good enough to show other designers.
+2. Cece is the star. Her line is what people read first.
+3. It must feel tiny and quick: few controls, nothing to learn.
+
+## Design these
+
+| Surface | Must contain |
+|---|---|
+| **Eye icon** | Two states: looking away, and looking at you. Shown at 16, 20, 24 and 32 px, on light and dark taskbars, plus a hush version |
+| **Hover card** | Cece's name, her line, the day's total, top three apps with times. About 300 px wide |
+| **Panel: Today** | Total, her line, up to six apps with times and a comparison, "Everything else" |
+| **Panel: Week** | Total, seven days, top three apps, busiest day, most visited, longest stretch, her closing line, previous and next |
+| **Panel: Month** | The same for a month, with every day visible |
+| **Panel: Settings** | Joke level (Behaved, Flirty, Feral), Hush, idle limit, video and call limit, day start, Start with Windows; version and credits below |
+| **Right-click menu** | Hush, Settings, Quit |
+
+The panel is about 340 px wide, up to 560 px tall, and opens above the clock at the bottom right.
+
+## States
+
+* First launch: "I'm Cece. I'm copied on everything now." Asks about starting with Windows and shows how to drag the icon out from under the arrow.
+* Nothing recorded yet, and an empty week.
+* No joke right now: she stays quiet, and the card still looks finished.
+* Hush on: no jokes; app names and times remain.
+* A new remark arriving: the eye moves from away to you.
+* Long app name, long line (90 characters), and a line of three words.
+* Something is broken: "I can't read my notes. Nothing is being recorded."
+
+## Sample data
+
+* **Today, 6h 12m:** Figma 3h 02m, YouTube 1h 10m, Chrome 48m, Slack 37m, Notion 21m, Everything else 14m
+* **Week, 31h 05m:** Mon 4h 38m, Tue 6h 36m, Wed 4h 02m, Thu 7h 29m, Fri 5h 14m, Sat 53m, Sun 2h 13m. Figma 16h 20m, YouTube 5h 41m, Slack 3h 12m. Busiest: Thursday. Most visited: Slack, 214. Longest stretch: Figma, 2h 10m
+* **Month:** invent believable days and label them as sample data
+* **Lines:** use Cece's from `cece.md`. Show at least one from each level
+
+## Limits
+
+* The final app is built in Slint with a CPU-only renderer. Use solid colors, simple gradients, shapes, text, opacity, position and size. No blur, glass, web shaders, video or large images.
+* Bundle at most two font families, with licenses that allow it.
+* No looping animation. Motion lasts under 250 ms, except the eye, which may take up to 600 ms. Respect reduced motion.
+* Everything works by keyboard. Text contrast is at least 4.5:1.
+* It sits over any wallpaper, beside a light or dark Windows taskbar.
+* No em dashes, exclamation marks or emoji in the interface.
+
+## Deliver
+
+One folder with:
+
+* `index.html`: a working prototype that opens directly in Chrome. It shows a plain mock desktop with a taskbar. Hover the eye for the card, click for the panel, right-click for the menu. A small control strip outside the design switches states.
+* `notes.md`: the idea in three sentences, colors, fonts and sizes, motion, and anything that will be hard in Slint.
+
+Don't open the other session's work or anything in `docs/design/` and `docs/designs/`. Those are old and would bias the result.

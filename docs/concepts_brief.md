@@ -82,13 +82,30 @@ The right-click menu has three items: Hush, Settings and Quit.
 * **Out-of-Scope Non-Goals:**
   * Live text in the taskbar, or a wallpaper piece
   * HTML reports, exports, billing or projects
-  * AI-written remarks, accounts, internet access or Windows notifications
+  * AI-written remarks (planned for version two), accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
   * A config file, or any setting beyond the six above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
 **Light means:** under 40 MB of memory with nothing open, and close to no processor use. This is a target to test, not a measurement.
+
+## Planned for Version Two: Fresh Jokes from AI
+
+A scheduled background job writes new lines for Cece, based on your habits. You choose the AI: a Claude model, another online provider, or a model running on your PC, such as one tuned with Unsloth or a Hermes model.
+
+**What version one must do so this fits later**
+
+* Keep lines as data with a level, trigger and text, separate from the app's code.
+* Let new lines be added while the app is running.
+* Pick lines the same way, whoever wrote them.
+
+**What must be settled then**
+
+* An online AI would receive some of your habits, which breaks "everything stays on the PC". It must be off by default and show exactly what is sent. A local model avoids this.
+* A local model may need gigabytes of memory while it writes, so it should run only on a schedule and then close.
+* New lines need a check for quality and joke level before Cece uses them.
+* API keys must be stored in Windows Credential Manager, not in the data file.
 
 ## Alternatives Weighed
 
