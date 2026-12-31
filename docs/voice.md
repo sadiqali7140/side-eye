@@ -1,5 +1,7 @@
 # Side-eye: voice
 
+> **Superseded on 2027-01-01.** Written for an earlier idea. Do not build from this. See [the brief](concepts_brief.md).
+
 The goth girl next door. She notices everything, says very little, and likes you more than she admits.
 
 ## Rules

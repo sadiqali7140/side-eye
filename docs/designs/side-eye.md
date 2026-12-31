@@ -1,5 +1,7 @@
 # Side-eye
 
+> **Superseded on 2027-01-01.** Written for an earlier idea. Do not build from this. See [the brief](../concepts_brief.md).
+
 *   **Author:** Sadiq Ali
 *   **Status:** Draft
 *   **Date:** 2027-01-01
