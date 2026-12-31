@@ -66,7 +66,7 @@ Below Feral, she never jokes about health, money, job hunting, adult sites, lone
 
 ## Settings
 
-Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with seven controls: joke level, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with eight controls: joke level, color, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
 
 **Track websites** is on by default. When it is off:
 
@@ -92,11 +92,19 @@ The right-click menu has three items: Hush, Settings and Quit.
   * HTML reports, exports, billing or projects
   * AI-written remarks (planned for version two), accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
-  * A config file, or any setting beyond the seven above
+  * A config file, or any setting beyond the eight above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
 **Light means:** under 40 MB of memory with nothing open, and close to no processor use. This is a target to test, not a measurement.
+
+## Chosen Look
+
+* **Design:** Hallmark version B, "Peek". Cece hides behind your biggest app.
+* **Colors:** night mode first, in the brown-black of the "Moon" version, then green, orange and blue. A quick switch sits beside Cece's name, and Settings has the same choice.
+* **Cece's face:** "Fringe", picked by Claude. The author can still overrule it.
+
+The prototype is on the branch `claude/design-hallmark-5ae839`, in `design/hallmark/side-eye/`.
 
 ## Planned for Version Two: Fresh Jokes from AI
 
@@ -125,7 +133,7 @@ A scheduled background job writes new lines for Cece, based on your habits. You 
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; seven settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; eight settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 
