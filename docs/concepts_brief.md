@@ -2,7 +2,7 @@
 
 * **Author:** Sadiq Ali
 * **Date:** 2027-01-01
-* **Status:** Waiting for the author's approval
+* **Status:** Approved by the author on 2027-01-01, with the changes now included
 
 ## Overview
 
@@ -23,7 +23,7 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 | A styled card on hover needs more than Slint offers | Solved in principle. Slint's own icon allows only a plain tooltip, but Windows tells an app when to open and close its own hover card. We make the icon with Windows' tools and draw the card in Slint. **Not tested yet.** |
 | Cece is hidden until you hover | Reduced. The eye signals a new remark. |
 | The jokes run out | Reduced. 169 lines, with rules against early repeats. |
-| "Day total" is undefined | Settled below, and adjustable in a config file. |
+| "Day total" is undefined | Settled below, and adjustable in Settings. |
 | Hush leaves app names visible | Accepted by the author. Hush hides only the jokes. |
 
 **What could still make this fail**
@@ -35,28 +35,39 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 
 ## Cece
 
-* **Voice:** the goth girl next door. Dry, observant, flirty and never explicit. She notices everything and likes you more than she admits.
+* **Voice:** the goth girl next door. Dry, observant and flirty. She notices everything and likes you more than she admits.
 * **Sample lines:** "61 visits to Slack. Nobody's that interesting. I'd know." and "You left at 5:30 yesterday. Are they cute?"
 * **169 lines**, drafted and selected by Claude. The author can veto any of them.
 * **Rare lines:** some appear only for unusual moments, so there is always something unseen.
 * **She stays quiet** when there is nothing worth saying.
-* **Off limits:** health, money, job hunting, adult sites, loneliness and body. Private browsing never triggers a joke.
-* **Editable:** lines live in a text file, so they can change without rebuilding the app.
+* **Private browsing** never triggers a joke, at any level.
+
+**Joke level** is a setting. Each level adds to the one before it, and the 169 lines are split across all three.
+
+| Level | What it adds | Lines |
+|---|---|---|
+| Behaved | Dry and safe for work | 55 |
+| Flirty (default) | Teasing and forward, never explicit | 57 |
+| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 57 |
+
+Below Feral, she never jokes about health, money, job hunting, adult sites, loneliness or bodies.
 
 ## What Counts as Time
 
-These are starting values in the config file.
+| Rule | Default | In Settings |
+|---|---|---|
+| No mouse or keyboard input | Stops after 5 minutes, counted back to the last input | Yes |
+| Video sites, video players and calls | Keep counting for up to 1 hour without input | Yes |
+| A new day starts | 4:00 AM, so a late night belongs to the day before | Yes |
+| Lock, sleep and shutdown | Stop at once | No |
+| Switches under 2 seconds | Ignored | No |
+| Private browsing | Counted as the browser only, where it can be detected | No |
 
-| Rule | Default |
-|---|---|
-| No mouse or keyboard input | Stops after 3 minutes, counted back to the last input |
-| Video sites, video players and calls | Keep counting for up to 2 hours without input |
-| Lock, sleep and shutdown | Stop at once |
-| Switches under 2 seconds | Ignored |
-| A new day starts | 4:00 AM, so a late night belongs to the day before |
-| Private browsing | Counted as the browser only, where it can be detected |
+## Settings
 
-The config file also holds the site list, how many new remarks Cece makes a day, and the hover delay. The right-click menu stays short: Hush, Start with Windows, Edit config, About, Quit.
+Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with six controls: joke level, hush, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+
+The right-click menu has three items: Hush, Settings and Quit.
 
 ## Goals vs. Non-Goals
 
@@ -67,13 +78,13 @@ The config file also holds the site list, how many new remarks Cece makes a day,
   * A designed panel: Today, Week and Month
   * Cece's 169 lines, based on real numbers
   * A line from Cece when last week or last month is complete
-  * Hush, and a config file
+  * Hush, and one short Settings view
 * **Out-of-Scope Non-Goals:**
   * Live text in the taskbar, or a wallpaper piece
   * HTML reports, exports, billing or projects
   * AI-written remarks, accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
-  * A settings screen
+  * A config file, or any setting beyond the six above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
@@ -89,13 +100,10 @@ The config file also holds the site list, how many new remarks Cece makes a day,
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; 169 lines; hush hides only jokes; time rules in a config file; no wallpaper piece in version one.
-
-**Proposed here, and approved with this brief:** the time rules above, the 4:00 AM day, the off-limits topics and the short menu.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; 169 lines; hush hides only jokes; six settings, all in the interface; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 
-1. The author approves this brief.
-2. The spec is drafted and approved one section at a time, then reviewed.
-3. Impeccable and Hallmark each design the card, panel and eye in their own session. The author compares both in Chrome.
-4. Early tests, before the full build: the hover card on a real icon, the eye at real size, and the first batch of lines.
+1. The spec is drafted and approved one section at a time, then reviewed.
+2. Impeccable and Hallmark each design the card, panel, settings and eye in their own session. The author compares both in Chrome.
+3. Early tests, before the full build: the hover card on a real icon, the eye at real size, and the first batch of lines.
