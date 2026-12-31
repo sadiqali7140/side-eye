@@ -103,6 +103,9 @@
 .switch-word, .tint-name { color: var(--soft); font-weight: 700; }
 .switch[aria-checked="true"] .switch-word { color: var(--color-accent); }
 .row-help { padding-bottom: 0; color: var(--soft); font-size: var(--text-xs); }
+/* the extra help line borrows its room from the groups, so nothing has to scroll */
+.view--settings:has(.row--help) .slab--set, .is-hush .view--settings .slab--set { padding-block: var(--space-2xs); }
+.view--settings:has(.row--help) .group-name { margin-bottom: 0; }
 /* three limits side by side: what it is, then less, the value, more */
 .dials { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--space-2xs); margin-inline: calc(-1 * var(--space-2xs)); }
 .dials .row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; align-content: start; gap: var(--space-3xs); padding: var(--space-2xs); border-radius: 12px; background: var(--color-paper); }

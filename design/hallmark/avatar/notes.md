@@ -1,5 +1,7 @@
 # Cece's face
 
+**Decided:** the author chose **Knot**, from a second round of faces in Bun's ink line. She is in [faces-ink.js](faces-ink.js). The rest of this page is the record of round one, where Fringe was my pick.
+
 Open [index.html](index.html). It works from disk and on a phone.
 
 ## The pick

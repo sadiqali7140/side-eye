@@ -1,7 +1,7 @@
 /* Puts the chosen face where each version had its large eye, and her own eye in the taskbar.
    The versions themselves are not changed. */
 (function () {
-  const asked = new URLSearchParams(location.hash.slice(1)).get('face'), FACE = window.FACES[asked] ? asked : window.CECE || 'fringe', V = window.VERSION, Eye = window.Eye, Avatar = window.Avatar, S = () => V.kit.S;
+  const asked = new URLSearchParams(location.hash.slice(1)).get('face'), FACE = window.FACES[asked] ? asked : 'knot', V = window.VERSION, Eye = window.Eye, Avatar = window.Avatar, S = () => V.kit.S;
   /* size of the old eye to size of the face, for each version */
   const SIZE = {
     a: (n) => (n >= 90 ? 116 : n >= 70 ? 96 : n >= 60 ? 68 : 58), b: (n) => (n >= 44 ? 92 : n >= 40 ? 84 : n >= 30 ? 68 : 42),

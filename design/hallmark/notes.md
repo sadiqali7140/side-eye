@@ -24,9 +24,9 @@ The author picked B and asked for a night mode first, then other colors, and a f
 
 **Checks:** 26 checks pass for the color switch with mouse, keyboard and touch. Every state was drawn in all four colors, and nothing scrolls or gets cut off.
 
-**Polish, at the author's request.** Text color now has four jobs: bright for the number, soft for names, amber for more, green-blue for less. The big tile also shows its share, visits and longest stretch. The week has an average line. Settings is in three groups. A fresh reviewer had five findings: four are fixed. Settings can still scroll by up to 26 px with Track websites off. The font credit moved to a tooltip on the version line.
+**Polish, at the author's request.** Text color now has four jobs: bright for the number, soft for names, amber for more, green-blue for less. The big tile also shows its share, visits and longest stretch. The week has an average line. Settings is in three groups. A fresh reviewer had five findings: four are fixed. The font credit moved to a tooltip on the version line.
 
-**Her face is Knot for now,** one of four new faces in Bun's ink style. The author hasn't chosen yet. Add `&face=marks` (or any other face name) to the page's address to try one.
+**Her face is Knot,** chosen by the author: Bun's ink line with filled-in hair, small hoops and a choker. Add `&face=marks` (or any other face name) to the page's address to see another.
 
 Cece's face has its own page and notes in [avatar/](avatar/index.html).
 

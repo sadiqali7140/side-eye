@@ -1,5 +1,5 @@
 (function () {
-  const F = window.FACES, A = window.Avatar, $ = (id) => document.getElementById(id), PICK = 'fringe';
+  const F = window.FACES, A = window.Avatar, $ = (id) => document.getElementById(id), PICK = 'knot';
   const MOODS = { bored: 'Bored side-eye', smirk: 'Smirk', flat: 'Unimpressed', pleased: 'Pleased', asleep: 'Asleep', alarmed: 'Alarmed' };
   const SCORES = { fringe: [5, 5, 3, 4], crop: [4, 4, 5, 3], profile: [4, 4, 3, 5], bun: [3, 3, 5, 3], specs: [4, 4, 4, 4], bob: [3, 4, 4, 5] };
   const WHY = window.WHY;
