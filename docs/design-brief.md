@@ -82,3 +82,14 @@ The author chose Hallmark over Impeccable and wants more range before settling. 
 * Press responds within 100 ms. Hover and release take 80 to 180 ms.
 * Hovering or focusing an app or a day shows something useful, such as visits or the exact time. Nothing essential is available only on hover.
 * Things that do nothing when clicked must not look clickable.
+
+## Cece's avatar
+
+Starts once the four versions are finished and shared, without waiting for the author's feedback on them. Claude explores several and picks one; the author can overrule it.
+
+* **Where it appears:** on the hover card, in the panel and at first launch. The eye stays as the taskbar icon, and the avatar should clearly belong with it.
+* **Who she is:** the goth girl next door with an executive assistant's name. Dry, observant and a little bored. An adult, fully dressed, never sexualized.
+* **How it looks:** a few flat shapes that work at 40 px and at 160 px. Simple and friendly, not creepy. No resemblance to a real person or an existing character.
+* **What it does:** neutral, side-eye, pleased, unimpressed, asleep for hush, and alarmed when recording breaks. Small moves between them, still in between.
+* **Choosing:** explore at least four different ideas, including one that isn't a face. Judge each on character at 40 px, fit with all four versions, how well it moves, and how easily Slint can draw it.
+* **Because the version isn't chosen yet:** draw it so its colors and line weight can change to suit any of the four.
