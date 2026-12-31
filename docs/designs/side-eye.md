@@ -23,7 +23,7 @@ It is easy to finish a day at a PC with no idea where the time went. Existing tr
 *   Show today's total and at most one remark on the wallpaper.
 *   Show Today, Week and Month inside the same window.
 *   Stay within the budgets in [Non-Functional Requirements](#non-functional-requirements).
-*   Be worth keeping: still running and looked at after two weeks of use.
+*   Be worth keeping: the author opens it on at least 8 of the first 14 days, judged by hand.
 
 ## Non-Goals
 
@@ -90,9 +90,10 @@ It is easy to finish a day at a PC with no idea where the time went. Existing tr
 *   Sessions shorter than 2 seconds are discarded, so Alt+Tab does not create noise.
 *   **Short detours:** returning to the same target after a discarded session, or after an unrecorded window such as the taskbar, starts a new session that is not a visit. The detour itself is not counted.
 *   A **stretch** is a run of sessions in the same target with gaps under 60 seconds. Remarks and facts about long stretches use this, and its length leaves out the gaps.
-*   **Idle:** after 3 minutes without input, the session ends at the time of the last input. For targets marked `passive` (video sites, video players and call apps), the limit is 60 minutes. The cost is accepted: a video left playing in an empty room can add up to 60 minutes, and long reading without scrolling is cut short.
+*   **Idle, most targets:** after 3 minutes without input, the session ends at the last input. Until then, time is saved and shown only up to the last input, so totals never go backwards. Long reading without scrolling is cut short.
+*   **Idle, `passive` targets** (video sites, video players and call apps): time keeps counting without input for up to 120 minutes, then the session ends at that point. A video in an empty room can therefore add 120 minutes, and a longer film watched without touching the mouse stops there. Both are accepted.
 *   **Lock, sleep and shutdown** end the session. If the 5-second timer finds that more than 30 seconds passed since it last ran, the session ends at the previous tick.
-*   **Midnight** splits a session in two. A day is a local calendar day, and each session stores its local date when written. Changing time zone does not rewrite old days.
+*   **Midnight** splits a session in two, once its counted time passes midnight. A day is a local calendar day, and each session stores its local date when written. Changing time zone does not rewrite old days.
 *   **Visits** count only sessions started by switching to a target. Sessions resumed after idle, lock or midnight do not count.
 *   The desktop, taskbar, lock screen and Side-eye itself are never recorded.
 
@@ -100,7 +101,7 @@ It is easy to finish a day at a PC with no idea where the time went. Existing tr
 
 The app name is the program file's description, or its file name if there is none. If Windows will not say which program owns a window, the target is "Unknown app".
 
-For Chrome, Edge, Firefox, Brave, Opera and Vivaldi, Side-eye reads the window title in memory, removes the browser's own ending, and compares the last part with a built-in list. For example, `Lo-fi beats - YouTube - Google Chrome` becomes YouTube. The title is then dropped. It is never written to disk or to a log.
+For Chrome, Edge, Firefox, Brave, Opera and Vivaldi, Side-eye reads the window title in memory, removes the browser's own ending, and compares the last part with a built-in list. Exact steps are in [Recognition data](#recognition-data). For example, `Lo-fi beats - YouTube - Google Chrome` becomes YouTube. The title is then dropped. It is never written to disk or to a log.
 
 *   No match: the time counts under the browser's name.
 *   Private windows: counted under the browser's name when the browser marks them in its title. This marker varies by browser and language and is unproven. Phase 1 checks each browser, and the About window names any where a site name can still be recorded.
@@ -122,10 +123,11 @@ Remarks are fixed lines in [voice.md](../voice.md), chosen by rules over real nu
 | `late_start` | 8 | Today's first activity was between 12:00 and 17:00, within the last 30 minutes | `{time}` of first activity |
 | `weekend` | 9 | It is Saturday or Sunday with 3 hours or more | `{h}` today's total, `{t}` today's top target, `{weekday}` today |
 
-*   The lowest priority number wins. Lines within a rule are picked at random from those not shown in the last 30 days. If none remain, that rule is skipped.
+*   The lowest priority number wins. Within a rule, the line shown longest ago is used, with unseen lines first in random order. A rule therefore never runs dry.
 *   If two targets satisfy a rule, the one with more time today wins, then alphabetical order.
-*   At most three remarks a day, at least two hours apart. The same rule waits three days before firing again.
+*   At most three remarks a day, at least two hours apart. The same rule waits three days before firing again. Expect roughly three to ten remarks a week.
 *   `week_ready` and `month_ready` ignore those limits. The line stays until the period is opened or the day ends, so it cannot block other remarks for long. If both are waiting, month shows first.
+*   Clock times read like `2:14 AM`.
 *   Numbers are fixed when a remark is chosen. A remark stays until another replaces it or midnight passes.
 *   With no remark, or with hush on, the widget says "Mostly {top target}." Below 1 minute of activity today, it shows only the total.
 
@@ -158,7 +160,7 @@ All three views share a header: Today, Week and Month tabs, a hush button and a 
 *   **Week:** total, seven daily bars, top three targets, three facts, closing line.
 *   **Month:** the same, with one bar per day of the month.
 *   **Facts:** busiest day, most visited target, longest stretch. Ties go to the earlier day or to alphabetical order.
-*   **Closing line:** compares the total with the period before it. For a period still in progress, it is hidden.
+*   **Closing line:** compares the total with the period before it. For a period still in progress, it is hidden. The line is chosen from the period's start date, so it never changes.
 *   Week and Month have previous and next buttons. They stop at the first recorded period and the current one.
 *   Bars are scaled to the largest value in the view. Times read `3h 40m`, `37m`, or `<1m`.
 
@@ -186,7 +188,17 @@ The layout, sizes and behavior above are shared. Both directions are flat, opaqu
 | Gothic through | Reference and restraint | Darkness and warmth |
 | Risk | Bright on a dark wallpaper | Closer to familiar dark-mode apps |
 
-The accent color marks only the selected tab, focus outline and top target.
+The accent color marks only the selected tab, the focus outline, the top target and the tallest day.
+
+| Shared measure | Value |
+|---|---|
+| Total, collapsed / expanded | 26 px / 38 px, weight 500 |
+| Remark, collapsed / expanded | A: 14 / 16 px. B: 19 / 23 px |
+| Rows, tabs, facts / day labels | 13 px / 12 px, weight 400; selected tab 500 |
+| Padding, including border | 18 px (A), 17 px (B) |
+| Target row / bar | 37 px tall in total / 4 px bar |
+| Day chart | 72 px tallest bar, 8 px gaps in Week, 2 px in Month |
+| Buttons | 16 px icon in a 32 px target |
 
 ### Motion
 
@@ -214,7 +226,8 @@ CREATE TABLE session (id INTEGER PRIMARY KEY, target_id INTEGER NOT NULL REFEREN
                       start_utc INTEGER NOT NULL,   -- seconds
                       end_utc INTEGER NOT NULL,
                       utc_offset_min INTEGER NOT NULL,
-                      is_visit INTEGER NOT NULL);
+                      is_visit INTEGER NOT NULL,
+                      CHECK (end_utc >= start_utc));
 CREATE INDEX session_day ON session(day, target_id);
 CREATE INDEX session_target ON session(target_id, end_utc);
 CREATE TABLE remark  (id INTEGER PRIMARY KEY, rule TEXT NOT NULL, line INTEGER NOT NULL,
@@ -222,7 +235,18 @@ CREATE TABLE remark  (id INTEGER PRIMARY KEY, rule TEXT NOT NULL, line INTEGER N
 CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ```
 
-A session is inserted once it reaches 2 seconds, and its end time is updated every 60 seconds and when it closes. A crash loses at most about 60 seconds. History is kept until the user picks **Forget everything**.
+A session is inserted once it reaches 2 seconds, and its end time is updated every 60 seconds and when it closes. A crash loses at most about 60 seconds, and never adds time. History is kept until the user picks **Forget everything**.
+
+| Setting | Format | Default |
+|---|---|---|
+| `hush`, `show_on_desktop`, `onboarded` | `0` or `1` | `0`, `1`, `0` |
+| `position` | `x,y` in physical pixels | None: use the first-run position |
+| `opened_week` | Monday's date | None |
+| `opened_month` | `YYYY-MM` | None |
+
+Start with Windows is read from the registry, not stored here.
+
+**Forget everything** deletes all targets, sessions, remarks, `opened_week` and `opened_month`, then shrinks the file and empties its WAL file. It keeps `hush`, `show_on_desktop`, `onboarded` and `position`. The tracker thread does it. "Hi. Have we met?" then replaces the remark until the next remark or midnight.
 
 ## Alternatives Considered
 
@@ -230,7 +254,7 @@ A session is inserted once it reaches 2 seconds, and its end time is updated eve
 
 *   **Pros**: Lowest expected memory; sharp Windows text.
 *   **Cons**: Every design change is a code change, with no live preview.
-*   **Reason for Rejection**: Rejected by author: being able to restyle the interface matters more than the smallest memory use.
+*   **Reason for Rejection**: Rejected by author: being able to restyle the interface with a live preview matters more than the smallest memory use.
 
 ### Alternative B: Tauri
 
@@ -253,8 +277,27 @@ A session is inserted once it reaches 2 seconds, and its end time is updated eve
 ### Alternative E: Plain text log instead of SQLite
 
 *   **Pros**: No database code in the program.
-*   **Cons**: Week, Month and 30-day lookups need hand-written indexing and crash repair.
+*   **Cons**: Period totals and remark history need hand-written indexing and crash repair.
 *   **Reason for Rejection**: SQLite adds roughly 1 to 2 MB and removes that work.
+
+### Alternative F: Read the address bar, or install a browser extension
+
+*   **Pros**: Knows the real site, even when the title does not name it.
+*   **Cons**: Reading the address bar uses Windows' accessibility interface, which can slow browsers and breaks when their layout changes. An extension must be installed in every browser and can see every page.
+*   **Reason for Rejection**: Both cost more, in weight or privacy, than some unrecognized sites do.
+
+--------------------------------------------------------------------------------
+
+## Risks and Mitigations
+
+| Risk | How we find out | Response |
+|---|---|---|
+| Widget disappears with Show Desktop | Phase 0 exit check | Author picks tray-only (drops CUJ 1 and the wallpaper goal) or always on top (drops "behind other windows") |
+| Slint uses too much memory | Phase 0 measurement | Over 40 MB with an empty window: return to the Direct2D decision |
+| Titles do not identify sites | Phase 1 title collection | Drop that site; its time counts under the browser |
+| A private window's site name is recorded | Phase 1 check per browser | Name the browser in About, and let the author decide whether to turn off its site recognition |
+| Windows hides the tray icon | Expected on Windows 11 | First launch says where to find it; the widget still works |
+| The voice gets old | Two-week test | Write more lines, or lower the daily limit |
 
 --------------------------------------------------------------------------------
 
@@ -274,7 +317,7 @@ These are targets, not measurements. Phase 0 measures memory with an empty windo
 
 **Privacy:** Any program running as the same Windows user can read the data file. It holds app names, known site names and times. It is not encrypted, and the About window says so.
 
-**Failure handling:** If the data file cannot be opened, tracking stops and the widget says so. The file is never replaced or deleted automatically. A newer `user_version` than the program knows is treated the same way.
+**Failure handling:** If the data file cannot be opened, tracking stops and the widget says so. If a write fails, the tracker keeps up to 10 minutes of writes in memory and retries every 5 seconds. After that it drops them and shows the same message until a write succeeds. The file is never replaced or deleted automatically. A newer `user_version` than the program knows is treated the same way.
 
 **Support:** Windows 11 23H2 or later, 64-bit. Windows 10 may work but is untested.
 
@@ -298,14 +341,81 @@ Work in order. Each phase must build and pass its checks before the next begins.
 
 | Crate | Version | Features |
 |---|---|---|
-| `slint` and `slint-build` | 1.19 | `slint`: no defaults; `std`, `compat-1-2`, `backend-winit`, `renderer-software`, `accessibility`, `system-tray`, `raw-window-handle-06` |
-| `windows` | latest at Phase 0, then pinned | Only the Win32 modules used |
-| `rusqlite` | latest at Phase 0, then pinned | `bundled` |
-| `chrono` | 0.4 | no defaults; `clock` |
-| `serde`, `toml` | 1, latest | `derive` for serde |
-| `fastrand` | 2 | default |
+| `slint` | 1.19.1 | no defaults; `std`, `compat-1-2`, `backend-winit`, `renderer-software`, `accessibility`, `system-tray`, `raw-window-handle-06` |
+| `slint-build` | 1.19.1 | default, build only |
+| `winresource` | 0.1.34 | default, build only; embeds icon and version |
+| `windows` | 0.101.0 | `Win32_Foundation`, `Win32_Graphics_Dwm`, `Win32_Graphics_Gdi`, `Win32_Storage_FileSystem`, `Win32_System_LibraryLoader`, `Win32_System_Power`, `Win32_System_Registry`, `Win32_System_RemoteDesktop`, `Win32_System_Threading`, `Win32_UI_Accessibility`, `Win32_UI_Input_KeyboardAndMouse`, `Win32_UI_Shell`, `Win32_UI_WindowsAndMessaging` |
+| `raw-window-handle` | 0.6.2 | default |
+| `rusqlite` | 0.44.0 | `bundled` |
+| `chrono` | 0.4.46 | no defaults; `clock` |
+| `serde` / `toml` | 1.0.230 / 1.2.3 | `derive` / default |
+| `fastrand` | 2.5.0 | default |
 
-Needs Rust 1.95 or later and the Visual Studio C++ Build Tools. `Cargo.lock` is committed. Release profile: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
+Versions were current on 2027-01-01. If the compiler asks for one more `windows` feature, adding it is allowed; adding a crate is not. Needs Rust 1.95 or later and the Visual Studio C++ Build Tools. `Cargo.lock` is committed. Release profile: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
+
+### Shared types
+
+```rust
+struct Target { key: String, label: String, video: bool, passive: bool }
+enum Event { Focus(Target), FocusNone, Tick { last_input: i64 }, Lock, Unlock, Suspend, Resume, Stop }
+enum Write { Open { target: Target, start: i64, end: i64, is_visit: bool },  // becomes the open row
+             Extend { end: i64 },                                        // open row only
+             Close { end: i64 } }                                        // open row only
+struct Stretch { key: String, label: String, passive: bool, secs: i64 }
+struct Row { key: String, label: String, video: bool, passive: bool, secs: i64, visits: u32 }
+struct Totals { secs: i64, rows: Vec<Row>, days: Vec<(NaiveDate, i64)>, first: Option<i64>, longest: Option<Stretch> }
+struct Facts { now: DateTime<Local>, today: Totals, since_midnight: i64, stretch: Option<Stretch>,
+               week_waiting: bool, month_waiting: bool }
+struct Shown { rule: String, line: usize, at: i64 }
+struct Remark { rule: String, line: usize, text: String }
+enum ToTracker { Forget, Stop }
+enum ToUi { Changed { stretch: Option<Stretch> }, Foreground(isize), Forgot, StoreFailed, StoreOk }
+```
+
+Times are UTC seconds. `store.rs` remembers the id of the open row, so `SessionMachine` never sees database ids. It also splits writes at local midnight. The UI sends `ToTracker` through a standard Rust channel, then wakes the tracker with `PostThreadMessageW`. The tracker sends `ToUi` through `upgrade_in_event_loop`.
+
+```rust
+// store.rs
+fn open(path) -> Result<Store>;             fn apply(&mut self, &[Write]) -> Result<()>;
+fn totals(&self, from: NaiveDate, to: NaiveDate) -> Result<Totals>;
+fn first_day(&self) -> Result<Option<NaiveDate>>;
+fn shown(&self) -> Result<Vec<Shown>>;      fn save_remark(&self, &Remark, now) -> Result<()>;
+fn get(&self, key) -> Result<Option<String>>;  fn set(&self, key, value) -> Result<()>;
+fn forget(&mut self) -> Result<()>;
+```
+
+### Recognition data
+
+**Steps:** remove invisible characters; remove the first matching browser ending; for Edge, also remove a trailing profile name and `and N more pages`; split on ` - `, ` – `, ` — `, ` | `, ` · `, ` / ` and ` : `; take the last part; trim it; remove a leading `(n)`; compare without case. If nothing matches and the browser is Chrome, Edge or Brave, try once more without the last part, because it may be a profile name.
+
+| Browser | Program | Ending | Private marker to check |
+|---|---|---|---|
+| Chrome | `chrome.exe` | `- Google Chrome` | `Incognito` |
+| Edge | `msedge.exe` | `- Microsoft Edge` | `InPrivate` |
+| Firefox | `firefox.exe` | `— Mozilla Firefox` | `Private Browsing` |
+| Brave | `brave.exe` | `- Brave` | `Private` |
+| Opera | `opera.exe` | `- Opera` | `Private` |
+| Vivaldi | `vivaldi.exe` | `- Vivaldi` | `Private` |
+
+These endings and markers are expected values, to be confirmed in Phase 1.
+
+For most entries, the title to match is the label itself: Gmail, Google Docs, Google Sheets, Google Slides, Google Drive, Google Calendar, GitHub, Claude, ChatGPT, LinkedIn, X, Instagram, Facebook, Pinterest, Behance, Dribbble, Wikipedia, Stack Overflow. The slug is the label in lower case with hyphens. The rest:
+
+| Label | Titles | Apps | Flag |
+|---|---|---|---|
+| YouTube, Netflix, Twitch, Disney+ | The label | None | `video` |
+| Prime Video | `Prime Video`, `Amazon Prime Video` | None | `video` |
+| Reddit | `Reddit`, or starts with `r/` | None | None |
+| Amazon | Starts with `Amazon.` | None | None |
+| Figma | The label | `figma.exe` | None |
+| Notion | The label | `notion.exe` | None |
+| Slack | The label | `slack.exe` | None |
+| Discord | The label | `discord.exe` | None |
+| WhatsApp | The label | `whatsapp.exe` | None |
+| Zoom | None | `zoom.exe` | `passive` |
+| Microsoft Teams | None | `ms-teams.exe` | `passive` |
+| VLC | None | `vlc.exe` | `video` |
+| mpv | None | `mpv.exe` | `video` |
 
 ### Phase 0: Prove the risky parts
 
@@ -332,8 +442,7 @@ Needs Rust 1.95 or later and the Visual Studio C++ Build Tools. `Cargo.lock` is 
     *   `send_to_back()`: `SetWindowPos` with `HWND_BOTTOM` and no activation.
     *   `on_foreground_changed()`, while collapsed: ignore the taskbar and Start menu. If the desktop (`Progman` or `WorkerW`) came forward, walk the top-level windows from front to back. If the one containing `SHELLDLL_DefView` comes before Side-eye, make Side-eye topmost. For any other window, remove topmost and send Side-eye to the back.
     *   `expand(origin)` and `collapse()`: apply the size, position and layer table. Collapse when the window loses focus. Ignore a tray click within 300 ms of that collapse, so the tray icon can close the window.
-    *   Save the position after a drag. Recheck it on `WM_DISPLAYCHANGE`.
-    *   For direction B only, ask Windows for rounded corners.
+    *   Remember the position after a drag, in memory only for now. Recheck it on `WM_DISPLAYCHANGE`.
 
 **Exit check:** on Windows 11, a plain rectangle stays visible after Win+D, after Win+D again, after clicking the Show Desktop corner, after clicking the taskbar and Start menu while the desktop is showing, and after Explorer restarts. The tray icon both opens and closes the window. It never covers an open window. Memory is recorded in `docs/measurements.md` (Create). If this fails after one day of work, stop and ask the author to choose between tray-only and always on top.
 
@@ -347,57 +456,71 @@ Needs Rust 1.95 or later and the Visual Studio C++ Build Tools. `Cargo.lock` is 
 #### 6. `src/session.rs` (Create)
 
 *   **Type / Scope**: Pure logic, no Windows calls
-*   **Proposed Changes**: `SessionMachine::handle(Event, now) -> Vec<Write>`, implementing [What counts as time](#what-counts-as-time). `Event` is `Focus(Target)`, `FocusNone`, `Tick { last_input }`, `Lock`, `Unlock`, `Suspend`, `Resume` or `Stop`. After idle or unlock, the next input or focus event starts a non-visit session if the target is unchanged, or a visit if it changed. The machine also reports the current stretch.
+*   **Proposed Changes**: `SessionMachine::handle(Event, now) -> Vec<Write>`, implementing [What counts as time](#what-counts-as-time). After idle or unlock, the next input or focus event starts a non-visit session if the target is unchanged, or a visit if it changed. The machine also reports the current stretch.
 
 #### 7. `src/identify.rs` and `data/sites.toml` (Create)
 
 *   **Type / Scope**: Recognition
-*   **Proposed Changes**: Turn a window handle into a `Target`. For Windows Store apps hosted by `ApplicationFrameHost.exe`, use the child window's process. Site keys are `site:<slug>`, app keys are `app:<file name in lower case>`. Each entry has `slug`, `label`, `titles`, `apps`, `video` and `passive`; either list may be empty. `video` implies `passive`. Split the cleaned title on ` - `, ` – `, ` — `, ` | ` and ` · `, then compare the last part without case. Before fixing this rule, collect three real titles from each site in `tests/titles.toml` (Create). Remove any site whose titles do not identify it. X, Reddit and GitHub are the likeliest to fail. First list: YouTube*, Netflix*, Twitch*, Prime Video*, Disney+*, Gmail, Google Docs, Google Sheets, Google Slides, Google Drive, Google Calendar, Figma, Notion, GitHub, Claude, ChatGPT, LinkedIn, Reddit, X, Instagram, Facebook, WhatsApp, Slack, Discord, Pinterest, Behance, Dribbble, Amazon, Wikipedia, Stack Overflow. An asterisk means `video = true`. App-only entries: VLC and mpv as `video`; Zoom and Microsoft Teams as `passive`.
+*   **Proposed Changes**: Turn a window handle into a `Target`. For Windows Store apps hosted by `ApplicationFrameHost.exe`, use the child window's process. Keys are `site:<slug>` for listed entries and `app:<file name in lower case>` for everything else. `sites.toml` holds [Recognition data](#recognition-data): `slug`, `label`, `titles`, `prefixes`, `apps`, `video` and `passive`. `video` implies `passive`.
+*   **Author task**: Record real titles in `tests/titles.toml` (Create), with personal details replaced. Cover each browser with one tab, several tabs, a second profile and a private window, and each site the author uses. Sites the author cannot check stay in the list, marked `checked = false`.
 
 #### 8. `src/store.rs` (Create)
 
 *   **Type / Scope**: SQLite
-*   **Proposed Changes**: Create or check the schema; apply `Write` values; read day and period totals; read and write settings; forget everything in one transaction, followed by `VACUUM`.
+*   **Proposed Changes**: Create or check the schema; apply `Write` values; the functions in [Shared types](#shared-types); `forget` runs in one transaction, followed by `VACUUM` and a truncating WAL checkpoint.
 
 #### 9. `src/main.rs` (Modify)
 
 *   **Type / Scope**: Program entry
 *   **Proposed Changes**: Open the data file and start the tracker before the window. On exit, stop the tracker and close its session.
 
+#### 10. `src/desktop.rs` (Modify)
+
+*   **Type / Scope**: Window placement
+*   **Proposed Changes**: Load and save `position`.
+
+**Exit check:** session, recognition and storage tests pass, the privacy check passes, and one real day is within 5% of a hand-written log.
+
 ### Phase 2: Remarks
 
-#### 10. `src/remarks.rs` and `data/lines.toml` (Create)
+#### 11. `src/remarks.rs` and `data/lines.toml` (Create)
 
 *   **Type / Scope**: Pure logic and text
-*   **Proposed Changes**: `pick(&Facts, &History, now, &mut Rng) -> Option<Remark>`, implementing [Remarks](#remarks). `lines.toml` copies `docs/voice.md` exactly. If a filled-in line is over 90 characters, try another line, then skip the rule.
+*   **Proposed Changes**: `pick(&Facts, &[Shown], &mut Rng) -> Option<Remark>`, implementing [Remarks](#remarks). `lines.toml` copies `docs/voice.md` exactly. If a filled-in line is over 90 characters, try another line, then skip the rule. `main.rs` (Modify) calls it once a minute and shows the text in the placeholder window.
+
+**Exit check:** remark tests pass, and a remark appears in the placeholder window using a test data file.
 
 ### Phase 3: Interface
 
 Build the widget, Today, Week, hush and tray first, with instant changes. Then add Month, previous and next, and motion.
 
-#### 11. `ui/app.slint` (Modify), `ui/theme.slint`, `ui/widget.slint`, `ui/panel.slint`, `ui/parts.slint`, `ui/about.slint` (Create)
+#### 12. `ui/app.slint` (Modify), `ui/theme.slint`, `ui/widget.slint`, `ui/panel.slint`, `ui/parts.slint`, `ui/about.slint` (Create)
 
 *   **Type / Scope**: Slint interface
 *   **Proposed Changes**: `app` holds the window and tray icon. `theme` holds every color, font, size and duration. `widget` is the collapsed view and `panel` the expanded one. `parts` holds the tab, icon button, bar row, day bars and rolling number. `about` holds version, privacy note and `AboutSlint`.
+*   **Properties set by Rust**: `expanded`, `view`, `total`, `remark`, `fallback`, `rows` (label, time, fraction, top), `days` (label, fraction, tallest), `facts` (label, value), `closing`, `period-label`, `can-go-back`, `can-go-forward`, `hush`, `onboarding`, `error`, `reduce-motion`.
+*   **Callbacks to Rust**: `toggle()`, `collapse()`, `pick-view(int)`, `step(int)`, `toggle-hush()`, `answer-startup(bool)`, `drag-start()`, `show-about()`.
 
-#### 12. `src/ui.rs` (Create)
+#### 13. `src/ui.rs` (Create)
 
 *   **Type / Scope**: Connects data to the interface
-*   **Proposed Changes**: Refresh the widget once a minute and on tracker changes, at most once a second. Refresh an open panel every minute. Handle tabs, hush, period buttons and menu items. Start with Windows adds or removes one value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Confirm Forget everything with a Windows message box that defaults to No, then send `Forget` to the tracker.
+*   **Proposed Changes**: Refresh the widget once a minute and on tracker changes, at most once a second. Refresh an open panel every minute. Handle tabs, hush, period buttons and menu items. Start with Windows adds or removes the value `Side-eye` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding the quoted program path. Confirm Forget everything with a Windows message box that defaults to No, then send `Forget` to the tracker.
 
-#### 13. `ui/fonts/`, `ui/icons/`, `THIRD_PARTY.md` (Create), `build.rs` (Modify)
+#### 14. `ui/fonts/`, `ui/icons/`, `THIRD_PARTY.md` (Create), `build.rs` and `src/desktop.rs` (Modify)
 
 *   **Type / Scope**: Assets and licenses
-*   **Proposed Changes**: The chosen direction's two fonts, app and tray icons, four interface icons, and the license text for each. `build.rs` embeds the program icon and version details.
+*   **Proposed Changes**: The chosen direction's two fonts, app and tray icons, five interface icons from Lucide (`eye`, `eye-off`, `chevron-down`, `chevron-left`, `chevron-right`), and the license text for each. Fonts come from Google Fonts. `build.rs` embeds the program icon and version details. If direction B is chosen, `desktop.rs` asks Windows for rounded corners.
+
+**Exit check:** the manual checks and all five budgets pass.
 
 ### Verification Plan
 
 *   **Compilation/Build**: `cargo build --release`
 *   **Static Analysis & Linting**: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
 *   **Unit Tests**: `cargo test`, covering:
-    *   Sessions: under 2 seconds, idle at 3 and 60 minutes, lock, sleep gap, midnight, daylight saving change, resume without a visit, a 1-second detour, a taskbar detour, forget during an open session.
+    *   Sessions: under 2 seconds, idle at 3 minutes (ends at last input), passive idle at 120 minutes (ends there), last input at 23:59, lock, sleep gap, midnight, daylight saving change, resume without a visit, a 1-second detour, a taskbar detour, forget during an open session.
     *   Recognition: one title per site, an unknown site, private windows for each browser, notification counts such as `(3)`, a video whose title contains "Gmail".
-    *   Remarks: every rule just below and at its threshold, priority order, daily limit, spacing, no repeats, hush, every line under 90 characters with long names.
+    *   Remarks: every rule just below and at its threshold, priority order, daily limit, spacing, line rotation, `week_ready` on six Mondays in a row, hush, every line under 90 characters with long names.
     *   Storage: new file, reopen, newer version, damaged file, forget everything.
 *   **Privacy check**: browse with a unique word in a page title, quit, and confirm the word is not in the data folder.
 *   **Manual**: the five journeys above, two screens at different scaling, keyboard only, Narrator, and a full day of real use compared with a hand-written log. The daily total should be within 5%.

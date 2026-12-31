@@ -13,7 +13,7 @@ It is for one person: a designer who wants an honest record of where the day wen
 
 **What could make this fail**
 
-* **The jokes wear out.** A remark is funny once. Remarks must be rare, tied to real numbers, and never repeated within 30 days. Silence is an allowed result.
+* **The jokes wear out.** A remark is funny once. Remarks must be rare, tied to real numbers, and rotated so none repeats soon. Silence is an allowed result.
 * **The widget hides when you look for it.** Windows' Show Desktop (Win+D) can cover an ordinary window with the desktop. This is the largest technical risk and must be proven first.
 * **The numbers are wrong in a way you notice.** Walking away from the PC, or watching a long video without touching the mouse, both look like "no input". Each needs its own rule.
 * **Site recognition is partial.** Side-eye reads tab titles, and some sites do not put their name in the title. Those count under the browser's name.
