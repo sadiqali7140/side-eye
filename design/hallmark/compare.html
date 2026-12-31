@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side-eye: four versions side by side</title>
+<meta name="description" content="Four Side-eye concepts in the same state, with one set of controls.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="compare.css">
+</head>
+<body>
+<main class="page">
+  <aside class="strip" aria-label="Shared controls">
+    <h1 class="strip-title">Compare four versions</h1>
+    <p class="strip-note">These controls move all four at once. You can also use each one directly. Weeks other than 11 to 17 January, both months, and all visit counts except Slack’s 214 are sample data. <a href="index.html">See round one</a></p>
+    <div id="controls"></div>
+  </aside>
+  <div class="four">
+    <figure class="one">
+      <h2>A: Poster</h2>
+      <iframe src="a/index.html?embed" title="Version A, Poster" data-version="a"></iframe>
+      <figcaption><p>A two-ink gig poster. The joke is the headline, and orange crossing teal shows today against last Monday.</p><a href="a/index.html">Open Poster on its own</a></figcaption>
+    </figure>
+    <figure class="one">
+      <h2>B: Peek</h2>
+      <iframe src="b/index.html?embed" title="Version B, Peek" data-version="b"></iframe>
+      <figcaption><p>A wall of tiles sized by time. She hides behind your biggest app and peeks over the top.</p><a href="b/index.html">Open Peek on its own</a></figcaption>
+    </figure>
+    <figure class="one">
+      <h2>C: Moon</h2>
+      <iframe src="c/index.html?embed" title="Version C, Moon" data-version="c"></iframe>
+      <figcaption><p>A quiet night. She is a moon, and so is every app and day: the fuller it is, the longer you were on.</p><a href="c/index.html">Open Moon on its own</a></figcaption>
+    </figure>
+    <figure class="one">
+      <h2>D: Texts</h2>
+      <iframe src="d/index.html?embed" title="Version D, Texts" data-version="d"></iframe>
+      <figcaption><p>Your day is what you sent. She texts back twice: the fact, then the joke.</p><a href="d/index.html">Open Texts on its own</a></figcaption>
+    </figure>
+  </div>
+</main>
+<noscript><p class="noscript">The comparison needs JavaScript.</p></noscript>
+<script src="shared/data.js"></script>
+<script src="shared/controls.js"></script>
+<script src="compare.js"></script>
+</body>
+</html>

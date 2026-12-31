@@ -1,18 +1,131 @@
-# Side-eye, the Hallmark version
+# Side-eye, Hallmark designs
+
+Open [compare.html](compare.html) in Chrome to see all four versions side by side. No server is needed.
+
+## Round two: four versions
+
+| Version | In one sentence | Direction | Her line |
+|---|---|---|---|
+| [A: Poster](a/index.html) | A two-ink gig poster where orange is Cece, teal is you, and moss is where last Monday and today cross | Overprint, kept from round one | A headline in wide capitals |
+| [B: Peek](b/index.html) | Your day is a wall of tiles sized by time, and she hides behind the biggest one | Squeeze, dealt 1 of 3 | Big and plain, straight on the green |
+| [C: Moon](c/index.html) | A quiet night where she is a moon, and so is every app and day: fuller means longer | Spore, dealt 3 of 3 | A caption under the moon |
+| [D: Texts](d/index.html) | Your day is what you sent, and she texts back twice: the fact, then the joke | Custom, not a dealt theme | Two messages |
+
+### What was dealt and rejected
+
+The tool deals three themes at a time. All the pictures behind the choices were looked at first.
+
+| Deal | Theme | Decision |
+|---|---|---|
+| Playful, second deal | **Squeeze** | **Chosen for B.** Solid green, soft tiles and heavy round type suit someone hiding behind things |
+| | Hum | Rejected again. It reads as a children's app and needs paper texture |
+| | Halftone | Rejected. Cream, black and one red is too close to A's poster, and dot screens are slow to draw |
+| Atmospheric, third deal | **Spore** | **Chosen for C.** A brown-black night with parchment and a little pink. The moons need a dark ground, and this one isn't purple |
+| | Terminal | Rejected. Green code on black says developer tool, not Cece |
+| | Ultraviolet | Rejected. Purple on black is the obvious goth look |
+
+The other six deals were read as text only and passed over: Arcade, Paste-up, Ribbon, Manifesto, Newsprint, Brutal, Formwork, Editorial, Wayfind, Console, Sticker, Furrow, Blueprint, Terrazzo, Lumen and Bloom. Most were square, printed and close to A.
+
+D is a custom direction, because no dealt theme staged her line as a reply. The first idea for it was passing paper notes, which looked too much like A.
+
+### Fonts and colors
+
+All fonts are free under the SIL Open Font License. The license files are in [fonts/](fonts/).
+
+| Version | Fonts | Ground | Text | Hers | Yours |
+|---|---|---|---|---|---|
+| A | Anybody, Archivo | Newsprint `oklch(91.5% 0.014 92)` | Ink `oklch(17% 0.008 60)` | Orange `oklch(71% 0.19 50)` | Teal `oklch(65% 0.12 212)` |
+| B | Gabarito, Manrope | Forest green `oklch(41% 0.1 154)` | Warm white `oklch(99% 0.005 90)` | Peach lids and controls `oklch(83% 0.115 56)` | Lighter green tiles, one pale tile |
+| C | Young Serif, Instrument Sans | Brown-black `oklch(15% 0.012 60)` | Parchment `oklch(93% 0.022 85)` | Parchment moon | Parchment phases; pink `oklch(77% 0.09 30)` when chosen |
+| D | Solway, Hanken Grotesk | Sky `oklch(91% 0.035 235)` | Navy `oklch(25% 0.075 268)` | Red `oklch(54% 0.205 18)` | White rows with blue fill |
+
+Every value is in that version's `tokens.css`. Joke sizes run from about 18 to 44 px and step down until the line fits.
+
+### The eye
+
+| Version | Drawing | Looking away | Looking at you | Hush | Broken |
+|---|---|---|---|---|---|
+| A | A disc, a dot and an orange lid | Lid lower, dot to the side | Half-lidded, dot in the middle | Lid shut, grey | Cross |
+| B | Two discs, two dots, two peach lids | Lids half down | Lids up | Two closed curves | Two bare crosses |
+| C | One moon, cut flat across the top, and a dot | Cut lower, dot to the side | Dot in the middle | Whole moon, dimmed, one closed curve | Cross |
+| D | A round red face with two flat-topped eyes and a flat mouth | Eyes slide aside and narrow | Eyes open and level | Two lines, no longer red | Two crosses, no longer red |
+
+**How it moves,** the same in all four:
+
+* Blinks once every 5 to 10 seconds, only in the card and panel. In the taskbar it doesn't.
+* Glances in one of eight directions when the pointer is within 190 px, then goes back.
+* For a new remark: blinks, then opens looking at you. About 410 ms.
+* Hover opens the lid, press squints, click blinks.
+* Reduced motion: no blinking or glancing. Poses change without moving.
+
+### Interaction
+
+* Every control has its own look for rest, hover, press, chosen, chosen and hovered, and keyboard focus.
+* Press shows within 40 ms, hover takes 110 ms and release takes 160 ms.
+* Pointing at an app shows its visits and longest stretch. Pointing at a day shows its exact time and how far it is from average.
+* Clicking an app or day keeps that detail in view. Clicking again lets go. Arrow keys move through them.
+* Clicking an app in the hover card opens Today with that app already chosen.
+* "Everything else" does nothing, so it has no button look.
+
+### Sample data
+
+Today and the week of 11 to 17 January are the brief's numbers. Everything else is invented: other days, weeks and months, last Monday's split, every visit count except Slack's 214, and every longest stretch except Figma's 2h 10m.
+
+In B, tiles match time by area until one gets thinner than 26 px, then it stays 26 px so it can be read.
+
+### Hard in Slint
+
+**All four**
+
+* **Tray eyes** need pre-drawn frames for each size and taskbar color. Not tested.
+* **Glancing** only works while the pointer is over Side-eye's own window. Outside it, the app would have to ask Windows where the pointer is.
+* **Moving from the icon onto the hover card** needs the app to keep the card open itself. Windows won't do it.
+* **Joke fitting** needs text measured in Rust.
+
+**One version only**
+
+| Version | What will be hard |
+|---|---|
+| A | Clipping the lid to a circle. Wide fixed font files, not a variable font |
+| B | Cutting the eyes off at the tile edge. Working out the tile sizes in Rust |
+| C | The moon phases are curved paths. Draw about 20 once and reuse them |
+| D | Message corners have different sizes. Check that Slint's CPU renderer draws those well |
+
+### Checks
+
+**In Chrome, opened from disk, with real pointer and keyboard input.** 413 scripted checks pass across the four versions and the comparison page, with no console errors. They cover hover, press, click, right-click, dragging the eye out, every tab and setting, arrow keys, Escape, focus rings, blinking, glancing, reduced motion, text contrast while pressed, and page widths from 320 to 1920. All 30 states were also rendered in each version. Nothing scrolls, and every line in the picker fits.
+
+**Hallmark's sweep.** 0 fails and nothing left open on five screens per version. Two rules are waived, with reasons at the top of each `style.css`: tight line spacing on long jokes (75), and tile height in B (39b). B also waives tile padding (72).
+
+**Fresh reviewers,** one per version. They found 23 things, and all are fixed. The main ones:
+
+* **All:** week and month totals disappeared when you pointed at a day. They now stay.
+* **A:** two pressed buttons had unreadable text. Orange and moss marked the busiest day as well as last Monday. Now they mean only last Monday.
+* **B:** days off looked the same as short days. "Broken" looked like "looking at you" in the taskbar.
+* **C:** the moon's curved lid looked like horns. It's now cut straight.
+* **D:** bars ran under the text. Cece had a message bubble even when quiet.
+
+The reviewers read code and screenshots. They didn't see the motion.
+
+**Not tested:** a real Windows tray, display scaling, high contrast mode, screen readers, touch, and anything in Slint.
+
+## Round one
+
+This is the first design, kept as it was. Open [index.html](index.html).
 
 Open [index.html](index.html) in Chrome. No server is needed.
 
-## The idea
+### The idea
 
 Side-eye is a two-ink gig poster that happens to live by the clock: grey newsprint, black liner, one orange ink and one teal ink. Orange is Cece and teal is you, so where her copy of your day crosses the real thing, the ink prints dark moss, and that overlap draws the charts and her eye. Almost nothing moves except the eye, which has a heavy orange lid, a winged liner and a habit of looking at the clock until she has something to say.
 
-## How each line is set
+### How each line is set
 
 A joke has a fact and a turn. The fact is small, in plain type. The turn is large, in poster capitals. In the line data this is one mark, `61 visits to Slack.|Nobody's that interesting. I'd know.`, so all 500 or so lines need that mark placed by hand. A line with no split is set large in full.
 
 When Cece is quiet, the day's total takes the big space instead, and the eye looks away. That is why the card still looks finished without a joke.
 
-## How the direction was chosen
+### How the direction was chosen
 
 Hallmark's own tool dealt three themes. All three pictures were looked at before choosing.
 
@@ -31,7 +144,7 @@ There was no second deal. Dark purple was avoided: the goth part is the liner, t
 * The theme sets nothing in motion. The brief wanted the card and panel to move, so they get one short entrance.
 * The theme bans shapes drawn to show off the overlap. The eye is the app's icon, not decoration, so it stays.
 
-## Colors
+### Colors
 
 | Name | Value | Job |
 |---|---|---|
@@ -44,7 +157,7 @@ There was no second deal. Dark purple was avoided: the goth part is the liner, t
 
 Hush replaces the orange field with a darker paper. A broken recorder replaces it with ink. All values are in [tokens.css](tokens.css). Slint needs them converted to hex.
 
-## Fonts and sizes
+### Fonts and sizes
 
 | Font | Used for |
 |---|---|
@@ -56,7 +169,7 @@ Both are under the SIL Open Font License, and the license files are in [fonts/](
 
 Sizes in px: 12, 13, 14, 16, 19, 23, 28, 33, 44. A joke takes the biggest size at which its longest word fits and it stays within its line count: 44 or 33 up to two lines, 28 up to three, 23 up to four, then 19. Below that it would drop to 16, which no sample line needs.
 
-## Motion
+### Motion
 
 | What | How | Time |
 |---|---|---|
@@ -68,11 +181,11 @@ Sizes in px: 12, 13, 14, 16, 19, 23, 28, 33, 44. A joke takes the biggest size a
 
 Tabs, buttons and switches change at once. Nothing loops. With reduced motion on, everything jumps to its end state.
 
-## The eye
+### The eye
 
 One drawing in [eye.js](eye.js), controlled by two numbers: where she looks, and how far the lid is down. Line weight and iris size change at 16, 20 and 24 px and up. States: away, at you, hush (shut), and broken (crossed out). In the card she keeps a slightly heavy lid even when looking at you. In the taskbar the eye opens fully, so the two states differ in shape and not just in color.
 
-## Sample data
+### Sample data
 
 * Today and the week of 11 to 17 January are the brief's numbers.
 * **Invented:** last Monday's split by app, every other day and week, December and January, all visit counts except Slack's 214, and all stretches except Figma's 2h 10m.
@@ -88,7 +201,7 @@ One drawing in [eye.js](eye.js), controlled by two numbers: where she looks, and
 
 Settings labels, help text and the broken-state advice are also new.
 
-## Track websites
+### Track websites
 
 A switch in Settings, on by default. The control strip has it too, and it works with every other state.
 
@@ -104,7 +217,7 @@ For the real app, each line needs a tag saying whether it is about a website. Th
 
 To make room, the joke in Settings is smaller (19 px) and the level description sits beside its label.
 
-## Hard in Slint
+### Hard in Slint
 
 * **Tray animation.** Windows tray icons are bitmaps. The eye needs about 10 pre-drawn frames per look, for each size and taskbar color, swapped on a timer. Not tested.
 * **The eye in the card.** The iris and moss are clipped to a curved shape. If Slint's software renderer cannot clip to a path, use the same pre-drawn frames at card size.
@@ -115,7 +228,7 @@ To make room, the joke in Settings is smaller (19 px) and the level description 
 * **Long app names.** They cut off with an ellipsis. The full name shows on hover here, and would need a small tooltip in Slint.
 * **Dragging the eye out.** The prototype lets you try it. The real app can only show the picture, because Windows owns that area.
 
-## Checks
+### Checks
 
 **Tested in Chrome, opened from disk, with a script.** 58 checks passed, with no console errors: hover, click, right-click, outside click, Escape, tab and arrow keys, the joke level, switches and steppers, Track websites on and off, paging, the month calendar, dragging the eye out, Quit, reduced motion, and page widths from 320 to 1920. Every line in the picker was also opened in the card, Today and Settings. All fit without scrolling with Track websites on. With it off, the 90-character line in Settings may scroll the credits.
 

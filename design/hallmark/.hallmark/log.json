@@ -2,6 +2,122 @@
  {
   "scope": "app",
   "shape": "app screen",
+  "theme": "custom",
+  "axes": "light/slab-serif/chromatic-red",
+  "hero": "none",
+  "nav": "four text tabs",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "tray eye",
+  "fingerprint": "chat with filled rows",
+  "sections": [
+   "eye",
+   "card",
+   "today",
+   "week",
+   "month",
+   "settings",
+   "menu"
+  ],
+  "signature": "two-message joke beside a typed face",
+  "waived": [
+   "75"
+  ],
+  "prompt": "Side-eye round two",
+  "date": "2026-12-31",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "spore",
+  "axes": "dark/roman-serif/warm",
+  "hero": "none",
+  "nav": "four text tabs",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "tray eye",
+  "fingerprint": "centred caption over moon phases",
+  "sections": [
+   "eye",
+   "card",
+   "today",
+   "week",
+   "month",
+   "settings",
+   "menu"
+  ],
+  "signature": "a moon with a flat lid",
+  "waived": [
+   "75"
+  ],
+  "prompt": "Side-eye round two",
+  "date": "2026-12-31",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "squeeze",
+  "axes": "mid/geometric-sans/warm",
+  "hero": "none",
+  "nav": "four text tabs",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "tray eye",
+  "fingerprint": "bare line over a tile wall",
+  "sections": [
+   "eye",
+   "card",
+   "today",
+   "week",
+   "month",
+   "settings",
+   "menu"
+  ],
+  "signature": "eyes peeking over the biggest tile",
+  "waived": [
+   "75"
+  ],
+  "prompt": "Side-eye round two",
+  "date": "2026-12-31",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "overprint",
+  "axes": "light/grotesk-heavy/cool",
+  "hero": "none",
+  "nav": "four text tabs",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "tray eye",
+  "fingerprint": "poster field over bars",
+  "sections": [
+   "eye",
+   "card",
+   "today",
+   "week",
+   "month",
+   "settings",
+   "menu"
+  ],
+  "signature": "flat disc eye with an orange lid",
+  "waived": [
+   "75"
+  ],
+  "prompt": "Side-eye round two",
+  "date": "2026-12-31",
+  "mode": "build"
+ },
+ {
+  "scope": "app",
+  "shape": "app screen",
   "theme": "overprint",
   "axes": "light/grotesk-heavy/cool",
   "hero": "none",
