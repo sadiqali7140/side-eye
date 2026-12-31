@@ -48,7 +48,7 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 |---|---|---|
 | Behaved | Dry and safe for work | 125 |
 | Flirty (default) | Teasing and forward, never explicit | 128 |
-| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 250 |
+| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 247 |
 
 Below Feral, she never jokes about health, money, job hunting, adult sites, loneliness or bodies.
 
