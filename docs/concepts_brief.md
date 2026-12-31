@@ -22,7 +22,7 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 | The backup icon may never appear, or offers less | Gone. The icon is the only home. |
 | A styled card on hover needs more than Slint offers | Solved in principle. Slint's own icon allows only a plain tooltip, but Windows tells an app when to open and close its own hover card. We make the icon with Windows' tools and draw the card in Slint. **Not tested yet.** |
 | Cece is hidden until you hover | Reduced. The eye signals a new remark. |
-| The jokes run out | Reduced. 169 lines, with rules against early repeats. |
+| The jokes run out | Reduced. About 600 lines, with rules against early repeats. |
 | "Day total" is undefined | Settled below, and adjustable in Settings. |
 | Hush leaves app names visible | Accepted by the author. Hush hides only the jokes. |
 
@@ -37,18 +37,19 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 
 * **Voice:** the goth girl next door. Dry, observant and flirty. She notices everything and likes you more than she admits.
 * **Sample lines:** "61 visits to Slack. Nobody's that interesting. I'd know." and "You left at 5:30 yesterday. Are they cute?"
-* **169 lines**, drafted and selected by Claude. The author can veto any of them.
+* **About 600 lines**, drafted and selected by Claude. They live in [data/lines](../data/lines/README.md). The author can veto any of them.
+* **Favorite apps get their own lines:** Claude, Stremio, Figma, YouTube, Blender and Discord. Stremio counts as video.
 * **Rare lines:** some appear only for unusual moments, so there is always something unseen.
 * **She stays quiet** when there is nothing worth saying.
 * **Private browsing** never triggers a joke, at any level.
 
-**Joke level** is a setting. Each level adds to the one before it, and the 169 lines are split across all three.
+**Joke level** is a setting. Each level adds to the one before it, and the lines are split across all three.
 
 | Level | What it adds | Lines |
 |---|---|---|
-| Behaved | Dry and safe for work | 55 |
-| Flirty (default) | Teasing and forward, never explicit | 57 |
-| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 57 |
+| Behaved | Dry and safe for work | 161 |
+| Flirty (default) | Teasing and forward, never explicit | 164 |
+| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 283 |
 
 Below Feral, she never jokes about health, money, job hunting, adult sites, loneliness or bodies.
 
@@ -65,7 +66,14 @@ Below Feral, she never jokes about health, money, job hunting, adult sites, lone
 
 ## Settings
 
-Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with six controls: joke level, hush, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with eight controls: joke level, color, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+
+**Track websites** is on by default. When it is off:
+
+* All browser time counts under the browser's name, and page titles are not read at all.
+* Cece makes no jokes about specific sites. Jokes about desktop apps still work.
+* Online video stops counting at the normal idle limit, because the app can't tell it is video. The setting says so.
+* Sites already recorded stay in the history.
 
 The right-click menu has three items: Hush, Settings and Quit.
 
@@ -76,7 +84,7 @@ The right-click menu has three items: Hush, Settings and Quit.
   * An eye icon that signals a new remark
   * A designed hover card: remark and top three apps
   * A designed panel: Today, Week and Month
-  * Cece's 169 lines, based on real numbers
+  * Cece's 600 or so lines, based on real numbers
   * A line from Cece when last week or last month is complete
   * Hush, and one short Settings view
 * **Out-of-Scope Non-Goals:**
@@ -84,11 +92,19 @@ The right-click menu has three items: Hush, Settings and Quit.
   * HTML reports, exports, billing or projects
   * AI-written remarks (planned for version two), accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
-  * A config file, or any setting beyond the six above
+  * A config file, or any setting beyond the eight above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
 **Light means:** under 40 MB of memory with nothing open, and close to no processor use. This is a target to test, not a measurement.
+
+## Chosen Look
+
+* **Design:** Hallmark version B, "Peek". Cece hides behind your biggest app.
+* **Colors:** night mode first, in the brown-black of the "Moon" version, then green, orange and blue. A quick switch sits beside Cece's name, and Settings has the same choice.
+* **Cece's face:** "Knot", chosen by the author: a black bun, small hoops and a choker, in a loose ink line.
+
+The prototype is on the branch `claude/design-hallmark-5ae839`, in `design/hallmark/side-eye/`.
 
 ## Planned for Version Two: Fresh Jokes from AI
 
@@ -117,7 +133,7 @@ A scheduled background job writes new lines for Cece, based on your habits. You 
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; 169 lines; hush hides only jokes; six settings, all in the interface; three joke levels; no wallpaper piece in version one.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; eight settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 

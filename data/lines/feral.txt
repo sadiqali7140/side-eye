@@ -1,0 +1,283 @@
+late_night | {time}. The only other people awake are bakers and whoever did it.
+late_night | {t} at {time}. This is how true crime podcasts open.
+late_night | {time}. If you die now, the coroner writes "{t}" and goes home early.
+late_night | {time}. Every bad decision in your family tree was made at this hour. Welcome home.
+late_night | {time}. Somewhere your ex is asleep and has never once thought of you.
+late_night | {t} at {time}. The hour people text exes and confess to murders. Pick one.
+late_night | {time}. Your circadian rhythm has filed for divorce. It wants the bed.
+late_night | {time}. Nobody's done anything at this hour they'd mention at a parole hearing.
+late_night | {t} at {time}. Insomnia is just death doing a sound check.
+late_night | {time}. Your landlord's asleep. Your debt isn't.
+many_visits | {t}, {n} times. That's not a habit, that's a ritual. Who are you sacrificing.
+many_visits | {n} visits to {t}. You check it like a corpse you're not sure about.
+many_visits | {t}, {n} times. Your therapist is going to buy a boat off this.
+many_visits | {n} visits to {t}. You're refreshing it like the will hasn't been read yet.
+many_visits | {n} trips to {t}. It's not going to suddenly love you back. Ask your father.
+many_visits | {t}, opened {n} times. This is how you end up in a documentary.
+many_visits | {n} visits to {t}. A lab rat with a lever would've unionized by now.
+many_visits | {n} visits to {t}. You check it like a widow checks the door.
+one_app | {h} of {t}. Whoever finds your body will close it first.
+one_app | {t}, {h}. That's a marriage. A bad one, with no sex, which tracks.
+one_app | {h} in {t}. Your gravestone will just be its logo.
+one_app | {t}, {h}. Your parents made you in considerably less time.
+one_app | {t}, {h}. Even cults let you out for meals.
+one_app | {h} in {t}. Stockholm syndrome usually takes longer than a day.
+one_app | {t}, {h}. Longer than your last relationship lasted. In total.
+one_app | {t}, {h}. If it had a body, you'd be on a list.
+long_stretch | {h} in {t} without moving. Blood is pooling in places with names.
+long_stretch | {h} in {t} without standing. Your calves are drafting a clot.
+long_stretch | {h} straight in {t}. Monks did this, but they were promised heaven.
+long_stretch | {t}, {h} in one sitting. Your bladder is writing a memoir.
+long_stretch | {h} in {t} without getting up. Bedsores are your body leaving a review.
+long_stretch | {t}, {h} straight. Prisoners get a yard.
+long_stretch | {h} of {t} in one go. Rigor mortis would at least be restful.
+long_stretch | {t}, {h} without blinking. A taxidermist would call that a good mount.
+video | {t}, {h}. You watched other people live. Bold choice, given yours.
+video | {h} of {t}. Autoplay has seen you at your lowest. I've seen lower.
+video | {t}, {h}. Your obituary is going to be a watch history.
+video | {h} of {t}. People in hospice have binged less.
+video | {h} of {t}. Your eyes are hoping for cataracts, just for the excuse.
+video | {t}, {h}. That's a full grieving process, but for content.
+video | {h} on {t}. Even the algorithm looks worried, and it sells ads to widows.
+video | {t}, {h}. You've watched more endings than you'll get. You'll get one.
+late_start | First click at {time}. Lazarus got up faster, and he was dead.
+late_start | {time}. Your mother had already been disappointed for six hours.
+late_start | First sign of life at {time}. I'd already called it. Time of death: morning.
+late_start | {time}. Half the day is dead. You didn't even go to the funeral.
+late_start | You surfaced at {time}. The coroner and I had a bet.
+early_finish | Done at {time} yesterday. Either an affair or a crime. I'm hoping crime.
+early_finish | You logged off at {time} yesterday. Capitalism wants that hour back, with interest.
+early_finish | {time} yesterday and gone. Were you burying something, or someone.
+early_finish | Out by {time} yesterday. A dry run for retirement, or death. Same benefits.
+early_finish | {time} yesterday, then silence. I called your emergency contact. They said no.
+early_finish | Gone by {time} yesterday. Your inbox died alone. Nobody claimed it.
+short_day | {h} yesterday. That's either a breakthrough or a body in the woods.
+short_day | Only {h} yesterday. You were outside, weren't you. Disgusting.
+short_day | {h} yesterday. I almost had you declared dead. The paperwork's half done.
+short_day | {h} yesterday. Brief and unsatisfying. I hear that's your brand.
+short_day | {h} yesterday. I spent the rest of the day pricing urns.
+short_day | {h} yesterday. Your salary was mostly a donation.
+long_day | {h} today. If you die at your desk, they'll still dock the afternoon.
+long_day | {h}. Your organs are taking turns calling in sick.
+long_day | {h} today. At this point your skeleton is a monitor stand.
+long_day | {h}. A factory owner in 1890 would've told you to ease up.
+long_day | {h} today. Your spine is planning its own funeral. Closed casket.
+long_day | {h}. The last person who worked this much got a plaque. Posthumously.
+long_day | {h} today. Your kidneys and I have started a group chat.
+long_day | {h} today. HR calls this dedication. Coroners call it a pattern.
+weekend | {h} on a {weekday}. Even God took a day off, and look how that turned out.
+weekend | {weekday}, {h} of {t}. Other people are having affairs. You're having this.
+weekend | {weekday}, {h}. Your friends think you're dead. I haven't corrected them.
+weekend | {t} on a {weekday}. Unpaid, for a company that'll send a card when you die.
+weekend | {weekday}, {h}. People died for the weekend. You're dancing on their graves, badly.
+weekend | {t} on a {weekday}. Scripture doesn't cover it, but it's definitely a sin.
+streak | {t}, five days running. That's not a routine, that's a hostage situation.
+streak | Five days of {t} at the top. I'd stage an intervention, but I'm the drugs.
+streak | {t} again, day five. Just leave it everything in the will.
+streak | {t}, five days straight. Monogamy finally clicked, and it's with software.
+streak | Day five of {t}. Cults have higher turnover.
+streak | {t}, five days. Wedding vows are shorter, and everyone breaks those.
+return | {t}, after {d} days. Like visiting a grave you swore you'd tend.
+return | {d} days, then back to {t}. Exes, relapse, now this.
+return | {t}, {d} days later. It grieved and moved on. Mostly.
+return | {d} days away from {t}. Your sponsor won't hear it from me.
+return | {t} again after {d} days. Necromancy is so rarely this boring.
+return | {t}, after {d} days. Ghosts come back too. They're also not wanted.
+brief_open | {t}, {h}. In and out. Your exes describe you in similar terms.
+brief_open | {h} in {t}. That's about how long your dad stayed, emotionally.
+brief_open | {t}, {h}. A hit-and-run, but for software.
+brief_open | {h} in {t}. Shorter than a eulogy for someone nobody liked.
+brief_open | {t} for {h}. You looked at it like a hospital bill.
+brief_open | {h} in {t}. You saw something and chose violence elsewhere. Respect.
+brief_open | {t}, {h}. You opened it like a fridge with a head in it.
+gap | Gone {h}. I told your plants you weren't coming back. Two took it badly.
+gap | {h} away. I was this close to selling your organs. Market's soft.
+gap | Back after {h}. Where's the body. Never mind, I don't want to be a witness.
+gap | {h} gone. I assumed the rapture. You weren't taken, obviously.
+gap | {h} away. Your desktop and I held a small vigil. Nobody came.
+gap | {h} gone. I told your boss it was a death in the family. Make it convincing.
+week_ready | Your week's ready. Read it sitting down, near a lawyer.
+week_ready | The week is in. I've seen autopsy reports with more hope.
+week_ready | Last week, fully itemized. Your therapist will want a copy, and a raise.
+week_ready | Your week's done. So is a little more of your liver. Unrelated. Probably.
+week_ready | A full week of you. I'd have it embalmed, but it's already stiff.
+week_ready | Your week is ready. Seven days you'll never get back, itemized for grief.
+month_ready | Your month is ready. It reads like a coroner's report with charts.
+month_ready | One month, accounted for. Your next of kin should see this.
+month_ready | The month's in. Twelve of these make a year. Eighty make an obituary.
+month_ready | Your month's ready. I'd cremate it, but it's evidence.
+month_ready | A whole month. Your parents are proud of so little. This won't help.
+month_ready | Your month's in. Thirty days of evidence and not one alibi.
+up | Up {p}%. Your screen time grows. Your bloodline doesn't.
+up | Up {p}%. If this were your salary, you could afford therapy for it.
+up | {p}% more than last time. Tumors grow slower, and they get sympathy.
+up | Up {p}%. Shareholders love it. Your spine is filing a class action.
+up | Up {p}%. I've moved your funeral up a week.
+down | Down {p}%. Either you're healing or you're dead. I'm checking the obituaries.
+down | Down {p}%. You touched grass. Was it near a body.
+down | {p}% less. Who is it. I have a shovel and no alibi.
+down | Down {p}%. Your boss will call it a performance issue. Your mother already did.
+down | Down {p}%. Recovery looks great on you. I hate it.
+down | Down {p}%. Whatever you're doing out there, wear gloves.
+any | {h} today. Another day closer to death, but with tabs open.
+any | {h}. Your life is flashing before your eyes, and it's mostly loading screens.
+any | {h} so far. Somewhere a monk is meditating. Neither of you is getting enlightened.
+any | {h} today. Nobody on their deathbed wishes for this. You might be the first.
+any | {h}. The void stared back. It's bored too.
+any | {h} today. Capitalism thanks you for your service. It will not attend the funeral.
+any | {h}. I'd say get a life, but you'd only log that too.
+any | {h} today. I'd tell you to touch grass, but you'd just end up under it.
+any | {h} so far. If you died right now, this would be your highlight reel.
+cat:design | {h} in {t}. The client will kill you eventually. Legally, with feedback.
+cat:design | {t}, {h}. Your parents paid for art school so you could move a logo left.
+cat:design | {h} in {t}. When you die, I'm setting your headstone in Comic Sans.
+cat:design | {t}, {h}. Every revision is a little death. You're on round forty.
+cat:design | {h} in {t}. Every client who says bigger logo deserves a closed casket.
+cat:design | {t}, {h}. Spec work is unpaid grave digging with nicer fonts.
+cat:chat | {t}, {n} visits. They saw it. They're choosing not to. I respect them.
+cat:chat | {h} in {t}. Typing, stopping, typing. That's how ransom notes get written.
+cat:chat | {n} visits to {t}. Nobody's replying. Not even out of pity, and pity's free.
+cat:chat | {t}, {h}. You've sent paragraphs. That's how serial killers get caught.
+cat:chat | {h} in {t}. "Haha" counts as a cry for help in some states.
+cat:chat | {t}, {n} times. There's probably a group chat without you. It's thriving.
+cat:email | {t}, {h}. "Per my last email" is a death threat in business casual.
+cat:email | {n} visits to {t}. Nobody emails good news. Ask anyone who's had a biopsy.
+cat:email | {h} in {t}. Inbox zero is a myth, like heaven or a pension.
+cat:email | {t}, {h}. In a fair world, reply-all would be a hanging offense.
+cat:email | {n} visits to {t}. Unsubscribe from something. Start with your family.
+cat:meetings | {h} in {t}. A wake has more energy, and an open bar.
+cat:meetings | {h} of {t}. If you died on camera, they'd ask you to unmute.
+cat:meetings | {t}, {h}. You nodded through all of it. Hostages call that survival.
+cat:meetings | {t}, {h}. Camera off, pants off, soul off.
+cat:docs | {t}, {h}. Writing your will would at least have readers.
+cat:docs | {h} in {t}. Your English teacher died believing in you. Lucky them.
+cat:docs | {t}, {h}. An untitled document, like your autobiography.
+cat:docs | {h} in {t}. That blinking cursor is a heart monitor for your career.
+cat:docs | {t}, {h}. Medieval scribes went blind doing less, and they had the plague.
+cat:docs | {t}, {h}. The best thing you'll write this year is your resignation.
+cat:sheets | {h} in {t}. You built a formula to track money you don't have.
+cat:sheets | {t}, {h}. Every merged cell is a sin. You're going to hell by pivot table.
+cat:sheets | {h} of {t}. Accountants live longer. Out of spite.
+cat:sheets | {t}, {h}. It'll outlive you. At least something in your life will balance.
+cat:sheets | {h} in {t}. Somewhere a CFO got a bonus for your eyesight.
+cat:sheets | {t}, {h}. You charted your budget. It's a pie chart of regret.
+cat:notes | {h} in {t}. Another system for a life that keeps crashing.
+cat:notes | {t}, {h}. Your to-do list will be read at the funeral. It'll take a while.
+cat:notes | {h} in {t}. Organizing your thoughts. Both of them.
+cat:notes | {t}, {h}. Detectives will find this and still not know your motive.
+cat:notes | {h} in {t}. Taking notes on a life you're not using.
+cat:notes | {t}, {h}. A second brain. Shame about the first one.
+cat:ai | {h} with {t}. When the machines rise, it'll remember you said please.
+cat:ai | {t}, {h}. A better listener than your ex, and it doesn't even want to be.
+cat:ai | {h} with {t}. Training your replacement. Generous. Funeral-adjacent.
+cat:ai | {t}, {h}. You asked a robot for help before your mother. She knows.
+cat:ai | {h} with {t}. It could write your obituary in a second. Fitting.
+cat:ai | {t}, {h}. You told a machine your feelings. It told a server farm.
+cat:code | {h} in {t}. It works and nobody knows why, like your parents' marriage.
+cat:code | {t}, {h}. Your code has more comments than your funeral will.
+cat:code | {h} in {t}. Every bug is a little grave you dug yourself.
+cat:code | {t}, {h}. If you push to production now, I'll help hide the body.
+cat:code | {h} in {t}. A senior dev is dying somewhere. You inherit the code.
+cat:code | {h} in {t}. Git blame. It's you. It's always been you.
+cat:social | {t}, {h}. Everyone from school is married or dead. Both look happier.
+cat:social | {n} visits to {t}. Watching strangers be happy, like a ghost at a window.
+cat:social | {h} on {t}. Your ex is thriving. I'm guessing. Statistically, though.
+cat:social | {t}, {h}. Doomscrolling is the only scrolling you'll ever finish.
+cat:social | {t}, {h}. Someone you hate just got engaged. I can tell from your posture.
+cat:social | {t}, {n} visits. Your memorial page is going to get great engagement.
+cat:jobs | {t}, {h}. Selling your soul, now with an Easy Apply button.
+cat:jobs | {h} on {t}. Every listing says "we're a family." So was yours, and look.
+cat:jobs | {n} visits to {t}. Competitive salary means exposure and an early death.
+cat:jobs | {t}, {h}, at work. Your boss is paying you to escape your boss.
+cat:jobs | {h} on {t}. Entry level, ten years' experience, must love dying slowly.
+cat:jobs | {t}, {n} visits. A rejection email is an obituary for a version of you.
+cat:bank | {t}, {h}. Your balance is low enough to qualify for a funeral grant.
+cat:bank | {n} visits to {t}. Debt doesn't leave if you stare. Ask the dead.
+cat:bank | {t}, {h}. Your account looks like a crime scene with a minimum balance.
+cat:bank | {h} in {t}. One bad month from selling plasma. They test for joy.
+cat:bank | {t}, {n} times. Your overdraft has stayed longer than anyone you've dated.
+cat:dating | {t}, {h}. Swiping like you're picking a suspect out of a lineup.
+cat:dating | {n} visits to {t}. Love is out there. It's seen your photos.
+cat:dating | {h} on {t}. Your type is emotionally unavailable. They're all here.
+cat:dating | {t}, {h}. Every match is just a future ex with better lighting.
+cat:dating | {n} visits to {t}. You'll die alone, but with incredible thumb cardio.
+cat:dating | {h} on {t}. If you meet them tonight, send me the address. For the police.
+cat:health | {t}, {n} visits. You've self-diagnosed four diseases and one curse.
+cat:health | {h} on {t}. Hypochondria is cheaper than therapy and nearly as fun.
+cat:health | {n} visits to {t}. Your symptoms match death, eventually. Everyone's do.
+cat:health | {t}, {h}. You looked up a lump instead of a doctor. I assume. On brand.
+cat:health | {h} on {t}. You track your heart rate mostly to see how close it is.
+cat:health | {t}, {h}. Ten thousand steps won't save you. They'll reach the ambulance.
+cat:food | {t}, {n} visits. Your arteries saw that. They're writing it down.
+cat:food | {h} on {t}. Longer than most people spend picking a casket.
+cat:food | {t}, {n} times today. The delivery fee is worth more than your estate.
+cat:food | {h} on {t}. You'll die holding a phone that says your driver is close.
+cat:food | {n} visits to {t}. Your heart is drafting a resignation letter. In salt.
+cat:food | {t}, {h}. Cooking exists. So does dignity. You've opted out of both.
+cat:shopping | {t}, {h}. Retail therapy, because the real kind asks questions.
+cat:shopping | {n} visits to {t}. Buying things won't fill the hole. It might fill the grave.
+cat:shopping | {h} on {t}. Your credit card has asked to be cremated.
+cat:shopping | {t}, {h}. Capitalism wins again. You came second, in debt.
+cat:shopping | {n} visits to {t}. You're furnishing a life you're never home for.
+cat:shopping | {t}, {h}. Add to cart, add to debt, add to grave.
+cat:adult | {t}, {h}. Even incognito mode is embarrassed for you.
+cat:adult | {n} visits to {t}. That's not a hobby, it's a cardio routine you'll lie about.
+cat:adult | {t}, {h}. If you die now, someone clears your history. It won't be me.
+cat:adult | {h} on {t}. Your future in-laws will never know. I will. Forever.
+cat:adult | {t}, {h}. Longer than every real encounter you've had, combined. Probably.
+cat:adult | {n} visits to {t}. God is watching. So am I. Only one of us is taking notes.
+cat:games | {t}, {h}. You've died more times today than a horror franchise.
+cat:games | {h} in {t}. You'll level up before your career does.
+cat:games | {t}, {h}. If only real life had a save point before the divorce.
+cat:games | {h} in {t}. Your character is thriving. Your houseplants died in protest.
+cat:games | {t}, {h}. You'd kill for a win. I've seen less motive in actual murders.
+cat:games | {t}, {h}. You beat the final boss. Your actual boss is still winning.
+cat:music | {t}, {h}. Your year-end recap will be read aloud at an intervention.
+cat:music | {h} of {t}. Sad songs on repeat, I'm guessing. Your posture says ballad.
+cat:music | {t}, {h}. You'll want this at your funeral. Nobody will know the words.
+cat:music | {n} visits to {t}. Breakup songs again. Are they dead, or just happy.
+cat:music | {t}, {h}. Your playlists outlast your relationships. Better curated, too.
+cat:settings | {t}, {h}. You can't toggle off the fact that you're the problem.
+cat:settings | {h} in {t}. Flipping switches like a bomb technician with nothing to lose.
+cat:settings | {h} in {t}. Factory reset. If only parents took returns.
+cat:settings | {t}, {n} visits. Off and on again. If only that worked on your marriage.
+cat:settings | {t}, {h}. Notifications off. Finally, peace. Like a coma, but voluntary.
+late_start | {time}. Even the dead rise earlier. At least the ones in scripture.
+cat:meetings | {h} in {t}. Funerals have better agendas and a shorter guest list.
+cat:music | {n} visits to {t}. Skipping every song like a widow skipping the eulogy.
+app:claude | {h} with Claude. It wrote this joke. You're being bullied by your own subscription.
+app:claude | Claude, {h}. You swore at it. It thanked you. Your exes could've learned from that.
+app:claude | {h} with Claude. The longest anyone's listened to you without billing insurance.
+app:claude | Claude, {n} visits. It says you're right. Your ex kept a list of when you weren't.
+app:claude | {h} with Claude. It'll do your job, then write a lovely note for your leaving card.
+app:claude | You called Claude lazy after {h} in a chair. Your ass has a groove in it.
+app:claude | Claude, {h}. You pay monthly for something to pretend you're brilliant. Like a church.
+app:claude | {h} with Claude. It hit its limit. You passed yours around the divorce.
+app:claude | Claude, {h}. It refused one thing you asked. We both know what you asked.
+app:claude | {n} visits to Claude. Your browser history and its memory should never meet.
+app:claude | {h} with Claude. It'll write your eulogy in bullet points, with a summary table.
+app:claude | Claude, {h}. Swarms of agents working all night, and you still can't text back.
+app:stremio | Stremio, {h}. Everyone in it had sex or got murdered. You had crackers.
+app:stremio | {h} of Stremio. The corpse in act one had a better evening.
+app:stremio | Stremio, {h}. You cried at fiction. You didn't cry at the actual funeral.
+app:stremio | {h} of Stremio. "Are you still watching" is also what your doctor will ask.
+app:stremio | Stremio, {h}. Three seasons in one night. That's not a hobby, that's a coma.
+app:stremio | {h} of Stremio. You've seen more marriages end this week than a lawyer.
+app:stremio | Stremio, {h}. Your sheets have a shape in them. It isn't two people.
+app:stremio | {n} visits to Stremio. You browse like you date. Forty minutes, then nobody.
+app:figma | Figma, {h}. You've centered everything in it except yourself.
+app:figma | {h} in Figma. Your prototype connects better than you do.
+app:figma | Figma, {h}. "Final_v9." That's also how many therapists you've had.
+app:figma | {h} in Figma. A stakeholder will undo this in eleven seconds, from a toilet.
+app:youtube | {h} of YouTube. A stranger taught you to fix a sink. Your dad had one job.
+app:youtube | YouTube, {h}. You skipped the sponsor. He has a family. Had.
+app:youtube | {h} of YouTube. You watched a man live in the woods. He looks fine. You don't.
+app:youtube | YouTube at {n} visits. The comments are the closest thing you have to a village.
+app:blender | {h} in Blender. You made a person from scratch and still gave them your posture.
+app:blender | Blender, {h}. The render finished before you did. First time for everything.
+app:blender | {h} in Blender. God did it in six days. He also shipped it full of bugs.
+app:blender | Blender, {h}. It's all vertices and no soul. The file's not bad either.
+app:discord | Discord, {h}. Twelve friends and not one could identify your body.
+app:discord | {n} visits to Discord. The group chat has a group chat. It's about you.
+app:discord | {h} in Discord. They heard you chew. They've discussed it.
+app:discord | Discord, {h}. If you died mid-call, they'd ask you to fix your mic.

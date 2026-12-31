@@ -1,0 +1,161 @@
+late_night | {time}. Nothing good has ever been exported at this hour.
+late_night | It's {time}. Tomorrow has been informed.
+late_night | {time}. The only thing you're beating is the birds.
+late_night | {time}. You said one more thing two hours ago.
+late_night | {time}. This counts as yesterday. I'm being generous.
+late_night | {t} at {time}. Neither of you is at your best.
+many_visits | {n} visits to {t}. It hasn't changed.
+many_visits | {t}, {n} times. A doorbell gets less attention.
+many_visits | You've opened {t} {n} times. Closing it seems to be the issue.
+many_visits | {n} trips to {t}. Consider moving in.
+many_visits | {t} again. That's {n}. I'm only the messenger.
+many_visits | {n} visits to {t}. Nobody's that interesting. I'd know.
+one_app | {h} of {t}. A bold interpretation of a balanced day.
+one_app | {t}, {h}. Other apps have started asking about you.
+one_app | Today was {t}. That's the whole report.
+one_app | {h} in {t}. You do own other software.
+one_app | {t} took {h}. The rest of the day was a rounding error.
+long_stretch | {h} in {t} without a break. The chair filed a complaint.
+long_stretch | {h} straight in {t}. Look at something far away. A wall counts.
+long_stretch | {t}, {h}, no interruptions. I didn't want to ruin it.
+long_stretch | {h} of {t} in one sitting. Standing is still available.
+long_stretch | You've been in {t} for {h}. The sun came and went. It asked about you.
+video | {h} of {t}. I've logged it as research.
+video | {t}, {h}. The algorithm sends its regards.
+video | {h} of {t}. Yes, you are still watching.
+video | You gave {t} {h}. It would have settled for less.
+video | {t}, {h}. I hope it had a good ending.
+late_start | First click at {time}. Good morning, technically.
+late_start | {time}. The morning went ahead without you.
+late_start | You arrived at {time}. I've told everyone you were in a meeting.
+late_start | {time}. A strong start to the end of the day.
+late_start | First sign of life, {time}.
+early_finish | Done by {time} yesterday. I checked twice.
+early_finish | You stopped at {time} yesterday. Is that allowed?
+early_finish | {time} yesterday, and then nothing. It was very peaceful.
+early_finish | You left at {time} yesterday. The work is still here. I kept it warm.
+early_finish | Finished at {time} yesterday. Let's not make it weird by noticing.
+short_day | {h} yesterday. Efficient, or somewhere else.
+short_day | Only {h} yesterday. I had to make my own entertainment.
+short_day | {h} yesterday. I've framed it.
+short_day | Yesterday came to {h}. The graph looks shy.
+short_day | {h} yesterday. Outside must have been good.
+long_day | {h} today. That's a shift and its sequel.
+long_day | {h}. The screen would like a turn looking away.
+long_day | {h} today. I've run out of graph.
+long_day | {h} so far. The day has a finite number of these.
+long_day | {h}. Even I've started blinking.
+weekend | {h} on a {weekday}. The weekend sends its apologies.
+weekend | It's {weekday}. {t} doesn't know that, but you do.
+weekend | {h} on a {weekday}. I'll mark it as a hobby.
+weekend | {weekday}, {h}. A classic misunderstanding of the word.
+weekend | {t} on a {weekday}. One of you should have said no.
+streak | {t}, five days running. I've stopped checking the others.
+streak | Five days of {t} at number one. The results were not contested.
+streak | {t} wins again. The ceremony gets shorter each time.
+streak | {t}, day five. This is what a routine looks like from outside.
+return | {t}, after {d} days. It kept your settings. Out of hope.
+return | {d} days without {t}. Do you still know where everything is?
+return | You're back in {t}. {d} days. There will be updates.
+return | {t} again, after {d} days. Nobody say anything.
+brief_open | {t}, {h}. We don't have to talk about it.
+brief_open | You opened {t} for {h}. I assume that was a mistake.
+brief_open | {h} in {t}. Just checking it still exists.
+brief_open | {t}, {h}. A drive-by.
+gap | You were gone {h}. Nothing happened. I watched it.
+gap | {h} away. The cursor didn't move once. I'm fairly sure.
+gap | Back after {h}. I didn't touch anything.
+gap | {h}. That was either lunch or a decision.
+gap | Gone {h}. The screensaver and I have grown close.
+week_ready | Your week's ready. I've read it. Take a seat.
+week_ready | Last week, itemized. No refunds.
+week_ready | The week is in. It's mostly what you'd expect.
+week_ready | I've finished your week. You nearly did too.
+week_ready | Your week, with charts. I kept the commentary short.
+month_ready | A whole month, in bars. Some of them are tall.
+month_ready | Your month's ready. There are patterns. I've circled nothing.
+month_ready | The month is in. I'd start with a drink of water.
+month_ready | One month, fully accounted for. Unlike most of us.
+up | Up {p}%. Nobody asked for growth.
+up | {p}% more than last time. I've alerted the chair.
+up | Up {p}%. If this were money, we'd celebrate.
+up | {p}% up. The line goes one way.
+down | Down {p}%. I've checked the cables.
+down | {p}% less than last time. Something out there is working.
+down | Down {p}%. I'll try not to take it as feedback.
+down | Down {p}%. The graph is resting.
+any | {h} so far. I have no notes. That's rare.
+any | {h}. A perfectly ordinary day. I looked everywhere.
+any | {h} today. I've seen worse. From you.
+any | {h}. Carry on. I am.
+any | {h} on the clock. The clock has no opinion. I'm not the clock.
+cat:design | {t}, {h}. The rectangle was fine the first time.
+cat:design | {h} in {t}. Somewhere, a pixel feels very seen.
+cat:design | {t}, {h}. Two pixels left, two pixels right. A full day.
+cat:design | {h} in {t}. Final. Final 2. Final final.
+cat:design | {t} for {h}. It was the padding. It's always the padding.
+cat:design | {h} in {t}. The client will ask for the first one.
+cat:chat | {t}, {n} visits. Someone is typing. It's never for you.
+cat:chat | {h} in {t}. That could have been a silence.
+cat:chat | {n} visits to {t}. The little dot has trained you well.
+cat:chat | {t}, {h}. Quick question. It never is.
+cat:email | {t}, {n} visits. Refreshing it doesn't make them reply.
+cat:email | {h} in {t}. I hope this finds you well. It didn't.
+cat:email | {h} of {t}. Per your last eleven emails.
+cat:meetings | {h} in {t}. You were on mute for the good part.
+cat:meetings | {t}, {h}. Let's take this offline. Please.
+cat:meetings | {h} of {t}. Everyone agreed to meet again.
+cat:docs | {h} in {t}. Most of it was the title.
+cat:docs | {t}, {h}. The cursor blinked first.
+cat:sheets | {t}, {h}. Brave. Somewhere, a cell says REF.
+cat:sheets | {h} in {t}. You merged cells. I saw.
+cat:notes | {h} in {t}. The plan is beautiful. Shame about the work.
+cat:notes | {t}, {h}. A new system. This one will be different.
+cat:ai | {h} with {t}. You said please. I noticed.
+cat:ai | {t}, {h}. It says you raise a great point. It says that to everyone.
+cat:code | {h} in {t}. It was a comma.
+cat:code | {t}, {h}. It works now. Don't touch it. Don't ask it.
+cat:social | {t}, {h}. You've reached the end. There's more.
+cat:social | {n} visits to {t}. Everyone's still on holiday but you.
+cat:food | {t}, {h}. The longest part of dinner is the menu.
+cat:shopping | {t}, {h}. It's still in the cart. It can hear you.
+cat:games | {t}, {h}. One more turn, eleven times.
+cat:music | {h} of {t}. You skipped the song you put on.
+cat:settings | {t}, {h}. It's not the computer.
+cat:settings | {h} in {t}. Everything is now slightly different. Well done.
+app:claude | {h} with Claude. You said "quick question" at the start.
+app:claude | Claude, {n} visits. It still doesn't remember your birthday.
+app:claude | {h} with Claude. You typed "don't be lazy" to something that doesn't sit down.
+app:claude | Claude, {h}. It called your idea interesting. So was the last one.
+app:claude | {h} with Claude. The plan has a plan now.
+app:claude | Claude, {h}. You hired an assistant to talk to your assistant. Hello.
+app:claude | {n} visits to Claude. You've approved things you didn't read.
+app:claude | Claude, {h}. "One small change." There were nine.
+app:claude | {h} with Claude. It wrote the code. You wrote "hmm."
+app:claude | Claude, {h}. You asked for an ETA. It was also guessing.
+app:claude | {h} with Claude. Somewhere in there was the original task.
+app:claude | Claude, {n} visits. It apologized for most of them.
+app:stremio | {h} of Stremio. Forty minutes of that was choosing.
+app:stremio | Stremio, {h}. "One episode" is a unit nobody has verified.
+app:stremio | {h} of Stremio. The credits rolled. You did not.
+app:stremio | Stremio, {h}. It was buffering. You were loyal.
+app:stremio | {n} visits to Stremio. You paused it to come and work. Allegedly.
+app:stremio | Stremio, {h}. You've rewatched it. You know how it ends. So do I.
+app:stremio | {h} of Stremio. The subtitles were two seconds off. You stayed.
+app:stremio | Stremio, {h}. Your watchlist is longer than your week.
+app:figma | Figma, {h}. The auto layout did exactly what you told it. That was the problem.
+app:figma | {h} in Figma. "Frame 1,204." A lovely name.
+app:figma | Figma, {h}. You zoomed in to fix it and zoomed out to regret it.
+app:figma | {h} in Figma. Detach instance. We all have a limit.
+app:youtube | YouTube, {h}. You came for a tutorial. You left with a history of canals.
+app:youtube | {h} of YouTube. At double speed, so really it's worse.
+app:youtube | YouTube, {n} visits. "Watch later" is a lovely lie.
+app:youtube | {h} of YouTube. You now know how to restore an axe.
+app:blender | {h} in Blender. It's a donut. It's always a donut first.
+app:blender | Blender, {h}. You hit one wrong key and met a new interface.
+app:blender | {h} in Blender. Most of it was light. One light.
+app:blender | Blender, {h}. The default cube never did anything to you.
+app:discord | Discord, {n} visits. Forty servers. You read two.
+app:discord | {h} in Discord. You were "just listening."
+app:discord | Discord, {h}. Someone typed "@everyone." It wasn't for everyone.
+app:discord | {n} visits to Discord. Your status says busy. It's half right.
