@@ -14,3 +14,4 @@
 :root { --av-alert: oklch(68% 0.2 35); }
 .ty-edge, .ty-rim { fill: none; stroke: var(--av-dot); }
 [data-bar="dark"] .ty-rim { stroke: var(--av-white); }
+.av-scratch { fill: none; stroke: var(--av-bg); }

@@ -174,7 +174,7 @@ window.TRAY_EYES = (function () {
     fringe: { shape: 'M1.5 18 L8 9.5 L20 7 L30.5 14.5 L25 23.5 L12 26 Z', edge: (y) => 'M0.5 ' + (y + 1.6) + ' L31.5 ' + (y - 1.6), top: 7 }
   };
   return function (kind) {
-    const k = kinds[kind];
+    const k = kinds[kind] || kinds.bun;
     return {
       poses: { away: { gx: 1, gy: 0.3, lid: 0.45 }, you: { gx: 0, gy: 0.1, lid: 0.2 }, hush: { gx: 0, gy: 0.4, lid: 1 }, dead: { gx: 0, gy: 0, lid: 0, dead: true } },
       build(svg, size, el) {

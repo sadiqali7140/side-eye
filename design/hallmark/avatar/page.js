@@ -24,7 +24,7 @@
   ['dark', 'light'].forEach((bar) => { const r = el('div', 'tray-row', bar === 'dark' ? 'Taskbar' : 'Light', ...['away', 'you', 'hush', 'dead'].flatMap((p) => [trayEye(16, p), trayEye(24, p)])); r.dataset.bar = bar; $('trays').append(r); });
 
   for (const k in F) {
-    $('six').append(el('figure', '', el('div', 'pair', A.make(k, 160, 'bored', true), A.make(k, 40, 'bored')), el('h3', '', F[k].name), el('p', '', F[k].style), el('p', '', F[k].link === 'Her own eye' ? 'Taskbar shows her own eye' : 'Taskbar eye stays a separate logo')));
+    $(k in SCORES ? 'six' : 'more').append(el('figure', '', el('div', 'pair', A.make(k, 160, 'bored', true), A.make(k, 40, 'bored')), el('h3', '', F[k].name), el('p', '', F[k].style), el('p', '', F[k].link === 'Her own eye' ? 'Taskbar shows her own eye' : 'Taskbar eye stays a separate logo')));
     $('grid').append(el('div', 'mood-row', el('h3', '', F[k].name), el('div', 'mood-strip', ...Object.entries(MOODS).map(([m, t]) => el('div', 'mood', el('span', '', A.make(k, 96, m), A.make(k, 40, m)), t)))));
   }
   Object.keys(SCORES).sort((a, b) => sum(b) - sum(a)).forEach((k) => {
