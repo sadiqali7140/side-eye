@@ -30,7 +30,7 @@ D is a custom direction, because no dealt theme staged her line as a reply. The 
 
 ### Fonts and colors
 
-All fonts are free under the SIL Open Font License. The license files are in [fonts/](fonts/).
+All fonts are free under the SIL Open Font License. The license files are in [fonts/](fonts/). Each version also carries its fonts inside its own `fonts.css`, because font files are blocked when a page is shown in a locked-down frame, such as a published copy. Slint should use the files.
 
 | Version | Fonts | Ground | Text | Hers | Yours |
 |---|---|---|---|---|---|
@@ -67,6 +67,19 @@ Every value is in that version's `tokens.css`. Joke sizes run from about 18 to 4
 * Clicking an app in the hover card opens Today with that app already chosen.
 * "Everything else" does nothing, so it has no button look.
 
+### On a phone
+
+This is for viewing the prototype only. The app itself is for Windows.
+
+* [compare.html](compare.html) shows one version at a time, with an A to D switch at the top. All four stay in the same state, so switching compares like with like. I chose this over four stacked versions, which would mean scrolling past three to compare two.
+* The controls fold away behind one button, so the design comes first.
+* Each version on its own opens on the hover card, because an empty desktop looks broken on a small screen.
+* **Tap** the eye for the card, **tap again** for the panel, and **hold** for the menu. Tapping outside closes it. Tapping an app or day keeps its detail in view.
+* A tap near Cece gets one glance.
+* Hover colors are off on touch, or they would stick after a tap.
+* App rows and calendar days keep their Windows size, so they are smaller than usual for a finger.
+* Round one's page is not adapted for phones.
+
 ### Sample data
 
 Today and the week of 11 to 17 January are the brief's numbers. Everything else is invented: other days, weeks and months, last Monday's split, every visit count except Slack's 214, and every longest stretch except Figma's 2h 10m.
@@ -95,6 +108,8 @@ In B, tiles match time by area until one gets thinner than 26 px, then it stays 
 
 **In Chrome, opened from disk, with real pointer and keyboard input.** 413 scripted checks pass across the four versions and the comparison page, with no console errors. They cover hover, press, click, right-click, dragging the eye out, every tab and setting, arrow keys, Escape, focus rings, blinking, glancing, reduced motion, text contrast while pressed, and page widths from 320 to 1920. All 30 states were also rendered in each version. Nothing scrolls, and every line in the picker fits.
 
+**At 390 px with touch,** using Chrome's phone emulation: 85 more checks pass. They cover tap, tap again, hold, tapping apps, days and settings, the folding controls, the A to D switch, and no sideways scrolling.
+
 **Hallmark's sweep.** 0 fails and nothing left open on five screens per version. Two rules are waived, with reasons at the top of each `style.css`: tight line spacing on long jokes (75), and tile height in B (39b). B also waives tile padding (72).
 
 **Fresh reviewers,** one per version. They found 23 things, and all are fixed. The main ones:
@@ -107,7 +122,7 @@ In B, tiles match time by area until one gets thinner than 26 px, then it stays 
 
 The reviewers read code and screenshots. They didn't see the motion.
 
-**Not tested:** a real Windows tray, display scaling, high contrast mode, screen readers, touch, and anything in Slint.
+**Not tested:** a real Windows tray, display scaling, high contrast mode, screen readers, a real phone, and anything in Slint.
 
 ## Round one
 

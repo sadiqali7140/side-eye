@@ -7,11 +7,9 @@
 /* Hallmark · dismissed F7 · every round row, night and day is a button; the round shape is the moon, the one idea this version has */
 /* Hallmark · waive 75 · .turn is 19px or larger, Young Serif · the joke is a centred headline of four lines at most, and Spore leads its heads at 1.02 to 1.1 */
 @import url("./tokens.css");
+@import url("./fonts.css");
 @import url("../shared/base.css");
 @import url("../shared/shell.css");
-@font-face { font-family: "Young Serif"; src: url("../fonts/YoungSerif-Regular.ttf"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Instrument Sans"; src: url("../fonts/InstrumentSans-Regular.ttf"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Instrument Sans"; src: url("../fonts/InstrumentSans-SemiBold.ttf"); font-weight: 600; font-display: swap; }
 .card, .panel, .menu { background: var(--color-paper); color: var(--color-ink-2); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--color-rule); }
 .card { padding: var(--space-md) 20px var(--space-sm); }
 .view { padding: 0 var(--space-lg) var(--space-sm); margin-inline: 1px; }
@@ -55,13 +53,14 @@
 .delta { color: var(--color-muted); font-size: var(--k-line); white-space: nowrap; }
 .moon-row--rest .app { font: 400 var(--text-sm)/1.4 var(--font-body); color: var(--color-ink-2); }
 /* hover brings the row up a step and lights its moon; press dims; chosen turns the moon pink */
-.moon-row:not(.moon-row--rest):hover, .mini:hover, .night:hover, .day:hover { background: var(--color-paper-3); }
-.panel .moon-row:hover .phase-lit, .night:hover .phase-lit, .day:hover .phase-lit { fill: var(--color-ink); }
-.panel .moon-row--rest:hover .phase-lit { fill: var(--color-ink-2); }
+@media (hover: hover) { .moon-row:not(.moon-row--rest):hover, .mini:hover, .night:hover, .day:hover { background: var(--color-paper-3); } }
+@media (hover: hover) { .panel .moon-row:hover .phase-lit, .night:hover .phase-lit, .day:hover .phase-lit { fill: var(--color-ink); } }
+@media (hover: hover) { .panel .moon-row--rest:hover .phase-lit { fill: var(--color-ink-2); } }
 .panel .moon-row[type]:active, .card .moon-row[type]:active, .panel .mini:active, .panel .night:active, .panel .day:active { background: var(--color-rule); opacity: 0.7; }
-[aria-pressed="true"] .phase-lit, .panel [aria-pressed="true"]:hover .phase-lit { fill: var(--color-accent); }
+[aria-pressed="true"] .phase-lit { fill: var(--color-accent); }
+@media (hover: hover) { .panel [aria-pressed="true"]:hover .phase-lit { fill: var(--color-accent); } }
 .moon-row[aria-pressed="true"], .mini[aria-pressed="true"], .night[aria-pressed="true"], .day[aria-pressed="true"] { background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-ink-2); }
-.panel [aria-pressed="true"]:not(.btn):hover { background: var(--color-paper-3); }
+@media (hover: hover) { .panel [aria-pressed="true"]:not(.btn):hover { background: var(--color-paper-3); } }
 .panel button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
 
 .pager { margin-top: var(--space-xs); }
@@ -88,21 +87,21 @@
 
 .tabs { padding: var(--space-xs) var(--space-md) 0; }
 .panel .tab { min-height: 32px; border-radius: 999px; color: var(--color-muted); font: 400 var(--text-sm)/1 var(--font-display); }
-.panel .tab:hover { color: var(--color-ink); background: var(--color-paper-2); }
+@media (hover: hover) { .panel .tab:hover { color: var(--color-ink); background: var(--color-paper-2); } }
 .panel .tab:active { background: var(--color-rule); }
 .panel .tab[aria-selected="true"] { background: var(--color-ink); color: var(--color-paper); }
-.panel .tab[aria-selected="true"]:hover { background: var(--color-accent-2); }
+@media (hover: hover) { .panel .tab[aria-selected="true"]:hover { background: var(--color-accent-2); } }
 .panel .square { border-radius: 999px; color: var(--color-ink-2); }
-.panel .square:hover { background: var(--color-paper-3); color: var(--color-ink); }
+@media (hover: hover) { .panel .square:hover { background: var(--color-paper-3); color: var(--color-ink); } }
 .panel .square:active { background: var(--color-accent); color: var(--color-accent-ink); }
 .panel .square:disabled { background: transparent; color: var(--color-ink-2); }
 .panel .btn { border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--color-ink-2); color: var(--color-ink); font-weight: 600; }
-.panel .btn:hover { background: var(--color-paper-3); }
+@media (hover: hover) { .panel .btn:hover { background: var(--color-paper-3); } }
 .panel .btn:active { background: var(--color-rule); opacity: 0.7; }
 .panel .btn[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
-.panel .btn[aria-pressed="true"]:hover { background: var(--color-accent-2); }
+@media (hover: hover) { .panel .btn[aria-pressed="true"]:hover { background: var(--color-accent-2); } }
 .panel .btn--primary { justify-self: center; margin-top: var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); box-shadow: none; }
-.panel .btn--primary:hover { background: var(--color-accent-2); }
+@media (hover: hover) { .panel .btn--primary:hover { background: var(--color-accent-2); } }
 .panel .btn--primary:active { background: var(--color-accent); }
 .view--first .btn--primary { margin-top: var(--space-xs); }
 .levels { margin-top: var(--space-sm); }
@@ -110,9 +109,9 @@
 .level-note { color: var(--color-muted); font-size: var(--k-line); }
 .seg { padding: var(--space-2xs); border-radius: 999px; background: var(--color-paper-3); }
 .seg label { min-height: 28px; border-radius: 999px; font-family: var(--font-display); }
-.panel .seg label:hover { color: var(--color-ink); background: var(--color-rule); }
+@media (hover: hover) { .panel .seg label:hover { color: var(--color-ink); background: var(--color-rule); } }
 .panel .seg label:active { opacity: 0.6; }
-.panel .seg input:checked + label:hover { background: var(--color-accent-2); color: var(--color-accent-ink); }
+@media (hover: hover) { .panel .seg input:checked + label:hover { background: var(--color-accent-2); color: var(--color-accent-ink); } }
 .seg input:checked + label { background: var(--color-accent); color: var(--color-accent-ink); }
 .seg input:focus-visible + label { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .rows { margin-top: var(--space-2xs); }
@@ -124,12 +123,13 @@
 .switch i::after { width: 14px; height: 14px; left: 4px; top: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--color-ink-2); }
 .switch[aria-checked="true"] i { background: var(--color-accent); box-shadow: none; }
 .switch[aria-checked="true"] i::after { background: var(--color-paper); box-shadow: none; transform: translateX(18px); }
-.switch:hover i { background: var(--color-paper-3); }
-.switch[aria-checked="true"]:hover i { background: var(--color-accent-2); }
+@media (hover: hover) { .switch:hover i { background: var(--color-paper-3); } }
+@media (hover: hover) { .switch[aria-checked="true"]:hover i { background: var(--color-accent-2); } }
 .switch:active i { opacity: 0.6; }
 .credits { margin-top: var(--space-2xs); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); color: var(--color-muted); text-align: center; }
 .menu button { border-radius: 10px; color: var(--color-ink); }
-.menu button:hover, .menu button:focus-visible { background: var(--color-paper-3); }
+.menu button:focus-visible { background: var(--color-paper-3); }
+@media (hover: hover) { .menu button:hover { background: var(--color-paper-3); } }
 .menu button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .menu button:active { background: var(--color-accent); color: var(--color-accent-ink); }
 .menu-state { opacity: 0.8; }

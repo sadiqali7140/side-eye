@@ -22,7 +22,10 @@
     bar: 'dark', desk: 'dusk', motion: 'system', week: 6, month: 0, pinned: true, overflow: false, sheet: false,
     sites: true, startup: false, answered: null, running: true, tried: false, pick: {}
   };
-  const EMBED = new URLSearchParams(location.search).has('embed');
+  const EMBED = window.name === 'side-eye' || new URLSearchParams(location.search).has('embed');
+  /* the last thing that touched the page: a finger has no hover, so it gets tap, tap again and hold */
+  let touch = matchMedia('(hover: none)').matches;
+  const mouse = (f) => (e) => { if (e.pointerType !== 'touch') f(e); };
   document.documentElement.classList.toggle('is-embed', EMBED);
 
   /* ---------- helpers ---------- */
@@ -113,7 +116,7 @@
     return (i, attrs, ...kids) => {
       const b = h('button', Object.assign({
         type: 'button', 'aria-pressed': String(held === i), 'aria-label': say(i), tabindex: i === (held != null && held < count ? held : 0) ? '0' : '-1',
-        onpointerenter: () => read.hover(brief(i)), onpointerleave: () => read.hover(null),
+        onpointerenter: mouse(() => read.hover(brief(i))), onpointerleave: mouse(() => read.hover(null)),
         onfocus: () => { if (b.matches(':focus-visible')) read.focus(brief(i)); }, onblur: () => read.focus(null),
         onclick: () => {
           const on = b.getAttribute('aria-pressed') !== 'true';
@@ -243,12 +246,12 @@
 
   /* ---------- surfaces ---------- */
   function card(glance) {
-    const t = todayData(), m = Object.assign(todayMood(), { glance }), plain = S.data === 'broken' ? 'Click ' + (V.noun || 'the eye') + ' to see what to do.' : S.data === 'nothing' ? (S.hush ? 'No apps to show yet.' : 'An app shows up here after two seconds of use.') : null;
+    const t = todayData(), m = Object.assign(todayMood(), { glance }), plain = S.data === 'broken' ? (touch ? 'Tap ' : 'Click ') + (V.noun || 'the eye') + ' to see what to do.' : S.data === 'nothing' ? (S.hush ? 'No apps to show yet.' : 'An app shows up here after two seconds of use.') : null;
     const top3 = t.apps.slice(0, 3), read = reader(m.line ? 'Today' : 'Where most of it went'), pick = S.pick; S.pick = {};
     const make = group('card', 3, 1, read, appSay(top3, null), appBrief(top3, null)); S.pick = pick;
     /* a row on the card opens Today with that app held */
-    const app = (i, attrs, ...kids) => { const b = make(i, attrs, ...kids).cloneNode(true); b.tabIndex = -1; b.removeAttribute('aria-pressed'); b.addEventListener('pointerenter', () => read.hover(appBrief(top3, null)(i))); b.addEventListener('pointerleave', () => read.hover(null)); b.addEventListener('click', () => { S.pick.today = i; open('today'); }); return b; };
-    return h('div', { class: 'card is-' + m.tone, id: 'card', role: 'group', 'aria-label': 'Side-eye, today', onpointerenter: () => clearTimeout(hoverT), onpointerleave: leave }, V.card({ m, t, plain, app, read, apps: top3, total: time(t.total), top: top3[0][1] }));
+    const app = (i, attrs, ...kids) => { const b = make(i, attrs, ...kids).cloneNode(true); b.tabIndex = -1; b.removeAttribute('aria-pressed'); b.addEventListener('pointerenter', mouse(() => read.hover(appBrief(top3, null)(i)))); b.addEventListener('pointerleave', mouse(() => read.hover(null))); b.addEventListener('click', () => { S.pick.today = i; open('today'); }); return b; };
+    return h('div', { class: 'card is-' + m.tone, id: 'card', role: 'group', 'aria-label': 'Side-eye, today', onpointerenter: mouse(() => clearTimeout(hoverT)), onpointerleave: mouse(leave) }, V.card({ m, t, plain, app, read, apps: top3, total: time(t.total), top: top3[0][1] }));
   }
   function panel(glance) {
     const first = S.data === 'first', broken = S.data === 'broken' && S.view !== 'settings';
@@ -277,21 +280,26 @@
   }
 
   /* ---------- the tray ---------- */
-  let hoverT, trayBtn, hold = false, dragged = false;
+  let hoverT, holdT, trayBtn, hold = false, dragged = false, held = false;
   const trayPose = () => (S.data === 'broken' ? 'dead' : S.hush ? 'hush' : S.unread || (S.view !== 'none' && S.view !== 'menu' && (S.joke || !['normal', 'long'].includes(S.data))) ? 'you' : 'away');
   const leave = () => { clearTimeout(hoverT); if (S.view === 'card') hoverT = setTimeout(() => S.view === 'card' && close(), 220); };
   function makeTray() {
     const svg = Eye.make(16, trayPose(), { tray: true });
     return h('button', {
       type: 'button', class: 'tray-btn tray-eye', 'aria-haspopup': 'dialog',
-      onpointerenter: () => { clearTimeout(hoverT); if (S.view === 'none') { Eye.react(svg, 'hover'); hoverT = setTimeout(() => S.view === 'none' && open('card'), 120); } },
-      onpointerleave: () => { Eye.react(svg, 'rest'); leave(); },
+      onpointerenter: mouse(() => { clearTimeout(hoverT); if (S.view === 'none') { Eye.react(svg, 'hover'); hoverT = setTimeout(() => S.view === 'none' && open('card'), 120); } }),
+      onpointerleave: (e) => { Eye.react(svg, 'rest'); clearTimeout(holdT); if (e.pointerType !== 'touch') leave(); },
       onfocus: () => { if (S.view === 'none' && !hold && trayBtn.matches(':focus-visible')) open('card'); },
-      onblur: () => { if (S.view === 'card' && !trayBtn.matches(':hover') && !document.querySelector('.card:hover')) close(); },
-      onclick: () => { clearTimeout(hoverT); if (dragged) { dragged = false; return; } isPanel(S.view) ? close(true) : open('today'); Eye.blink(svg); },
-      oncontextmenu: (e) => { e.preventDefault(); clearTimeout(hoverT); open('menu'); },
+      onblur: () => { if (!touch && S.view === 'card' && !trayBtn.matches(':hover') && !document.querySelector('.card:hover')) close(); },
+      onclick: () => { clearTimeout(hoverT); if (dragged || held) { dragged = held = false; return; } isPanel(S.view) ? close(true) : open(touch && S.view !== 'card' ? 'card' : 'today'); Eye.blink(svg); },
+      oncontextmenu: (e) => { e.preventDefault(); clearTimeout(hoverT); if (S.view !== 'menu' && !dragged) open('menu'); },
       onkeydown: (e) => { if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); open('menu'); } },
-      onpointerdown: (e) => { Eye.react(svg, 'press'); drag(e); }
+      onpointerdown: (e) => {
+        Eye.react(svg, 'press'); drag(e);
+        held = false;
+        if (e.pointerType === 'touch') holdT = setTimeout(() => { if (!dragged) { held = true; open('menu'); } }, 480);
+      },
+      onpointerup: () => clearTimeout(holdT), onpointercancel: () => clearTimeout(holdT)
     }, svg);
   }
   function renderTray() {
@@ -315,16 +323,16 @@
     if (S.pinned || e.button !== 0) return;
     const x0 = e.clientX, y0 = e.clientY, btn = trayBtn;
     const move = (m) => {
-      if (Math.hypot(m.clientX - x0, m.clientY - y0) > 4) { dragged = true; clearTimeout(hoverT); if (S.view === 'card') { S.view = 'none'; $('flyouts').replaceChildren(); } }
+      if (Math.hypot(m.clientX - x0, m.clientY - y0) > (m.pointerType === 'touch' ? 10 : 4)) { dragged = true; clearTimeout(hoverT); clearTimeout(holdT); if (S.view === 'card') { S.view = 'none'; $('flyouts').replaceChildren(); } }
       btn.style.transform = 'translate(' + (m.clientX - x0) + 'px,' + (m.clientY - y0) + 'px)';
     };
     const up = (m) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       btn.style.transform = '';
       if (dragged && m.clientY >= $('taskbar').getBoundingClientRect().top) { S.pinned = true; S.overflow = false; render(); say('The eye is on the taskbar.'); }
       setTimeout(() => (dragged = false), 0);
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
 
   /* ---------- open, close, render ---------- */
@@ -375,9 +383,10 @@
     if (e.key !== 'Escape') return;
     if (S.view !== 'none') { e.preventDefault(); close(S.view !== 'card'); } else if (S.overflow) { S.overflow = false; render(); }
   });
+  addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
   document.addEventListener('pointerdown', (e) => {
-    if (S.view === 'none' || S.view === 'card') return;
-    if (!e.target.closest('.panel, .menu, .tray-eye, .strip')) close();
+    if (S.view === 'none' || (S.view === 'card' && e.pointerType !== 'touch')) return;
+    if (!e.target.closest('.card, .panel, .menu, .tray-eye, .strip')) close();
   });
   $('arrow').addEventListener('click', () => { S.overflow = !S.overflow; S.view = 'none'; render(); });
 
@@ -431,6 +440,7 @@
     sync();
     const o = {}; PUBLIC.forEach((k) => (o[k] = S[k]));
     if (EMBED) { parent.postMessage({ sideEye: V.id, state: o }, '*'); return; }
+    if (location.protocol !== 'file:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
     const q = new URLSearchParams({ view: S.view, data: S.data, level: S.level, bar: S.bar, desk: S.desk, week: S.week, month: S.month });
     if (S.hush) q.set('hush', 1); if (!S.joke) q.set('joke', 0); if (!S.sites) q.set('sites', 0); if (S.sheet) q.set('sheet', 1); if (S.motion === 'reduced') q.set('motion', 'reduced'); if (!S.pinned) q.set('pinned', 0);
     if (S.line === D.SPECIAL.long) q.set('line', 'long'); if (S.line === D.SPECIAL.short) q.set('line', 'short');
@@ -453,6 +463,8 @@
   }
   Object.assign(V.kit, { h, icon, time, line, eye, short, diff, S, D });
   readHash();
+  /* on a phone an empty desktop looks broken, so start on the card */
+  if (!EMBED && !location.hash && innerWidth <= 832) S.view = 'card';
   const go = () => (S.view === 'none' ? render() : open(S.view));
   addEventListener('hashchange', () => { readHash(); go(); });
   /* her line is measured in its own face, so wait for it once */

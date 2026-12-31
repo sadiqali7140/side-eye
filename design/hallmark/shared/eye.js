@@ -70,7 +70,7 @@
   function wake(svg) {
     BIG.add(svg);
     svg.style.pointerEvents = 'auto';
-    svg.addEventListener('pointerenter', () => react(svg, 'hover'));
+    svg.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && react(svg, 'hover'));
     svg.addEventListener('pointerleave', () => react(svg, 'rest'));
     svg.addEventListener('pointerdown', () => react(svg, 'press'));
     svg.addEventListener('pointerup', () => react(svg, 'click'));
@@ -86,7 +86,7 @@
     }, 4500 + Math.random() * 5000);
   }
   /* a glance when the pointer comes near, in eight directions, so it never tracks you smoothly */
-  document.addEventListener('pointermove', (e) => {
+  function glance(e) {
     BIG.forEach((svg) => {
       if (!svg.isConnected || moody(svg) || reduced() || svg.matches(':hover')) return;
       const b = svg.getBoundingClientRect(), dx = e.clientX - b.left - b.width / 2, dy = e.clientY - b.top - b.height / 2, d = Math.hypot(dx, dy);
@@ -96,6 +96,14 @@
       const r = rest(svg);
       tween(svg, near ? { gx: Math.cos(a * Math.PI / 4) * 0.8, gy: Math.sin(a * Math.PI / 4) * 0.8, lid: Math.min(r.lid, 0.3) } : r, 180);
     });
+  }
+  document.addEventListener('pointermove', glance);
+  /* a tap near her earns one look, then she goes back */
+  let backT;
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clearTimeout(backT); glance(e);
+    backT = setTimeout(() => glance({ clientX: -9999, clientY: -9999 }), 900);
   });
   window.Eye = { make, look, react, blink, setReduced(f) { reduced = f; } };
 })();

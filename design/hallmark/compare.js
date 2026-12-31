@@ -12,5 +12,18 @@
     if (!ready.has(f)) { ready.add(f); f.contentWindow.postMessage({ act: 'view', value: 'today' }, '*'); return; }
     if (e.data.sideEye === 'a') { state = e.data.state; sync(); }
   });
+  /* a phone shows one at a time, all four kept in the same state */
+  const box = document.getElementById('switch'), cards = [...document.querySelectorAll('.one')];
+  function show(i) {
+    cards.forEach((c, n) => c.classList.toggle('is-shown', n === i));
+    box.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+  }
+  cards.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = c.querySelector('h2').textContent.replace(/^(.): /, '$1 ');
+    b.addEventListener('click', () => show(i));
+    box.append(b);
+  });
+  show(0);
   sync();
 })();

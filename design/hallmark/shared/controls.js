@@ -2,6 +2,9 @@
    get() returns the current state, send(action, value) asks for a change. */
 window.Controls = function (root, get, send) {
   const D = window.DATA, sync = [];
+  /* on a phone the strip folds away so the design comes first */
+  const drawer = root.closest('details'), small = matchMedia('(max-width: 52rem)');
+  if (drawer) { const fold = () => { drawer.open = !small.matches; }; fold(); small.addEventListener('change', fold); }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   const chip = (label, on, run) => {
     const b = el('button', 'chip', label); b.type = 'button'; b.addEventListener('click', run);

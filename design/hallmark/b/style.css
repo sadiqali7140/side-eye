@@ -9,11 +9,9 @@
 /* Hallmark · waive 39b · .tile is a button as tall as its share of the day · the height is the chart, so a tile cannot be held to 40px */
 /* Hallmark · answered F19 · the 400 weight is the mock taskbar and the control strip, neither of which is the design */
 @import url("./tokens.css");
+@import url("./fonts.css");
 @import url("../shared/base.css");
 @import url("../shared/shell.css");
-@font-face { font-family: "Gabarito"; src: url("../fonts/Gabarito-ExtraBold.ttf"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "Manrope"; src: url("../fonts/Manrope-Medium.ttf"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Manrope"; src: url("../fonts/Manrope-Bold.ttf"); font-weight: 700; font-display: swap; }
 .card, .panel, .menu { background: var(--color-paper); color: var(--color-ink); border-radius: 20px; font-weight: 500; }
 .card { padding: var(--space-md); }
 .view { padding: var(--space-2xs) var(--space-md) var(--space-md); }
@@ -75,12 +73,12 @@
 .tile--rest { margin: 0; }
 .tile--rest .tile-in { background: transparent; }
 /* hover lifts a shade, press shrinks, chosen sinks and takes the peach ring */
-.tile:hover .tile-in { background: var(--color-rule); }
-.tile--rest:hover .tile-in { background: transparent; }
-.tile--top:hover .tile-in { background: var(--color-heat-3); }
+@media (hover: hover) { .tile:hover .tile-in { background: var(--color-rule); } }
+@media (hover: hover) { .tile--rest:hover .tile-in { background: transparent; } }
+@media (hover: hover) { .tile--top:hover .tile-in { background: var(--color-heat-3); } }
 .panel .tile[type]:active, .card .tile[type]:active { transform: scale(0.96); }
 .tile[aria-pressed="true"] .tile-in { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 3px var(--color-accent); }
-.tile[aria-pressed="true"]:hover .tile-in { background: var(--color-paper); }
+@media (hover: hover) { .tile[aria-pressed="true"]:hover .tile-in { background: var(--color-paper); } }
 .panel .tile:focus-visible { outline: 0; }
 .tile:focus-visible .tile-in { outline: 3px solid var(--color-focus); outline-offset: -5px; }
 .tile--top:focus-visible .tile-in { outline-color: var(--color-card-ink); }
@@ -106,18 +104,18 @@
 .col.is-busy i { background: var(--color-card); }
 .col-day, .col-time { display: block; line-height: 1.3; font-weight: 700; white-space: nowrap; letter-spacing: -0.03em; }
 .col-time { font-weight: 500; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.col:hover i { background: var(--color-rule); }
-.col.is-busy:hover i { background: var(--color-heat-3); }
+@media (hover: hover) { .col:hover i { background: var(--color-rule); } }
+@media (hover: hover) { .col.is-busy:hover i { background: var(--color-heat-3); } }
 .panel .col:active, .panel .mini:active, .panel .day:active { transform: scale(0.95); }
 .col[aria-pressed="true"] { background: var(--color-paper-3); box-shadow: inset 0 0 0 3px var(--color-accent); }
-.panel .col[aria-pressed="true"]:hover, .panel .mini[aria-pressed="true"]:hover, .panel .day[aria-pressed="true"]:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .col[aria-pressed="true"]:hover, .panel .mini[aria-pressed="true"]:hover, .panel .day[aria-pressed="true"]:hover { background: var(--color-paper); } }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2xs); margin-top: var(--space-xs); }
 .panel .mini { display: grid; padding: var(--space-2xs) var(--space-xs); border-radius: 12px; background: var(--color-paper-2); line-height: 1.3; }
 .mini .app { font-size: var(--k-line); font-weight: 700; }
 .mini .time { font: 800 var(--text-md)/1.2 var(--font-display); }
-.panel .mini:hover { background: var(--color-rule); }
+@media (hover: hover) { .panel .mini:hover { background: var(--color-rule); } }
 .panel .mini[aria-pressed="true"] { background: var(--color-paper-3); box-shadow: inset 0 0 0 3px var(--color-accent); }
-.panel .mini[aria-pressed="true"]:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .mini[aria-pressed="true"]:hover { background: var(--color-paper); } }
 .panel button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 .facts { margin-top: var(--space-xs); }
 .facts dt { color: var(--color-muted); }
@@ -132,52 +130,54 @@
 .panel .heat-3 { background: var(--color-heat-3); color: var(--color-card-ink); }
 .panel .heat-4 { background: var(--color-card); color: var(--color-card-ink); }
 .panel .heat-later { color: var(--color-muted); font-weight: 500; }
-.panel .day:hover { box-shadow: inset 0 0 0 2px var(--color-ink); }
-.panel .heat-3:hover, .panel .heat-4:hover, .panel .heat-2:hover { box-shadow: inset 0 0 0 2px var(--color-card-ink); }
-.panel .day[aria-pressed="true"], .panel .day[aria-pressed="true"]:hover { background: var(--color-paper-3); color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-accent); z-index: var(--z-base); position: relative; }
-.panel .day[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px var(--color-ink); }
+@media (hover: hover) { .panel .day:hover { box-shadow: inset 0 0 0 2px var(--color-ink); } }
+@media (hover: hover) { .panel .heat-3:hover, .panel .heat-4:hover, .panel .heat-2:hover { box-shadow: inset 0 0 0 2px var(--color-card-ink); } }
+.panel .day[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-accent); z-index: var(--z-base); position: relative; }
+@media (hover: hover) { .panel .day[aria-pressed="true"]:hover { background: var(--color-paper-3); color: var(--color-ink); box-shadow: 0 0 0 3px var(--color-accent); z-index: var(--z-base); position: relative; } }
+@media (hover: hover) { .panel .day[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px var(--color-ink); } }
 
 .tabs { gap: var(--space-2xs); padding: var(--space-xs); }
 .panel .tab { min-height: 32px; border-radius: 999px; font-weight: 700; color: var(--color-ink); }
-.panel .tab:hover { background: var(--color-paper-2); }
+@media (hover: hover) { .panel .tab:hover { background: var(--color-paper-2); } }
 .panel .tab:active, .panel .btn:active, .panel .square:active { transform: scale(0.95); }
 .panel .tab[aria-selected="true"] { background: var(--color-paper-3); box-shadow: inset 0 0 0 2px var(--color-accent); }
-.panel .tab[aria-selected="true"]:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .tab[aria-selected="true"]:hover { background: var(--color-paper); } }
 .panel .square { border-radius: 12px; background: var(--color-paper-2); }
-.panel .square:hover { background: var(--color-rule); }
+@media (hover: hover) { .panel .square:hover { background: var(--color-rule); } }
 .slab .square { background: var(--color-paper); }
 .panel .square:active { background: var(--color-accent); color: var(--color-accent-ink); }
 .panel .square:disabled { transform: none; background: transparent; color: var(--color-ink); }
 .panel .btn { border-radius: 14px; box-shadow: inset 0 0 0 2px var(--color-ink); font-weight: 700; }
-.panel .btn:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .btn:hover { background: var(--color-paper); } }
 .panel .btn[aria-pressed="true"] { background: var(--color-paper-3); box-shadow: inset 0 0 0 3px var(--color-accent); }
-.panel .btn[aria-pressed="true"]:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .btn[aria-pressed="true"]:hover { background: var(--color-paper); } }
 .panel .btn--primary { margin-top: var(--space-xs); justify-self: start; background: var(--color-accent); color: var(--color-accent-ink); box-shadow: none; }
-.panel .btn--primary:hover { background: var(--color-accent-2); }
+@media (hover: hover) { .panel .btn--primary:hover { background: var(--color-accent-2); } }
 .slab .btn--primary { margin-top: 0; }
 .slab--set { gap: 0; padding: var(--space-xs) var(--space-sm); }
 .levels legend { font-weight: 700; }
 .level-note { font-size: var(--text-xs); letter-spacing: -0.02em; white-space: nowrap; }
 .seg { gap: var(--space-2xs); padding: var(--space-2xs); border-radius: 14px; background: var(--color-paper-3); }
 .seg label { min-height: 30px; border-radius: 11px; font-weight: 700; }
-.panel .seg label:hover { background: var(--color-paper); }
+@media (hover: hover) { .panel .seg label:hover { background: var(--color-paper); } }
 .panel .seg label:active { transform: scale(0.96); }
 .seg input:checked + label { background: var(--color-accent); color: var(--color-accent-ink); }
-.panel .seg input:checked + label:hover { background: var(--color-accent-2); }
+@media (hover: hover) { .panel .seg input:checked + label:hover { background: var(--color-accent-2); } }
 .seg input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .stepper output, .switch-word { font-weight: 700; }
 .switch i { border-radius: 999px; background: var(--color-paper-3); }
 .switch i::after { width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 999px; background: var(--color-ink); }
 .switch[aria-checked="true"] i { background: var(--color-accent); }
 .switch[aria-checked="true"] i::after { background: var(--color-accent-ink); }
-.switch:hover i { box-shadow: 0 0 0 2px var(--color-ink); }
+@media (hover: hover) { .switch:hover i { box-shadow: 0 0 0 2px var(--color-ink); } }
 .switch:active i::after { transform: scale(0.8); }
 .switch[aria-checked="true"]:active i::after { transform: translateX(22px) scale(0.8); }
 .row { min-height: 33px; letter-spacing: -0.02em; }
 .credits { margin-top: var(--space-xs); color: var(--color-muted); }
 .menu { border-radius: 16px; }
 .menu button { border-radius: 12px; font-weight: 700; }
-.menu button:hover, .menu button:focus-visible { background: var(--color-paper-2); }
+.menu button:focus-visible { background: var(--color-paper-2); }
+@media (hover: hover) { .menu button:hover { background: var(--color-paper-2); } }
 .menu button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .menu button:active { background: var(--color-accent); color: var(--color-accent-ink); transform: scale(0.98); }
 .howto { border-radius: 12px; overflow: clip; background: var(--color-paper); }
