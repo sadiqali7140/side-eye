@@ -13,6 +13,7 @@ SLOTS = {"late_night": "time t", "many_visits": "t n", "one_app": "t h", "long_s
          "up": "p", "down": "p", "any": "h"}
 CATS = set("design chat email meetings docs sheets notes ai code social jobs bank dating health "
            "food shopping adult games music settings".split())
+APPS = {"app:" + name for name in "claude stremio figma youtube blender discord".split()}
 
 seen, problems, total = {}, 0, 0
 for level in ("behaved", "flirty", "feral"):
@@ -25,6 +26,8 @@ for level in ("behaved", "flirty", "feral"):
         issues = []
         if trigger.startswith("cat:") and trigger[4:] in CATS:
             allowed = {"t", "h", "n"}
+        elif trigger in APPS:
+            allowed = {"h", "n"}
         elif trigger in SLOTS:
             allowed = set(SLOTS[trigger].split())
         else:

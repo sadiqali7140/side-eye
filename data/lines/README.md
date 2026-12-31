@@ -25,6 +25,9 @@ One line per row: `trigger | line`. Three files, one per joke level. A higher le
 | `week_ready`, `month_ready` | A finished week or month | none |
 | `up`, `down` | Total against the period before | p |
 | `any` | Any ordinary day | h |
+| `app:NAME` | Time or visits in one named app. Picked before a matching `cat:` line | h, n |
 | `cat:NAME` | Time or visits in one kind of app | t, h, n |
 
 **Kinds of app for `cat:`** `design`, `chat`, `email`, `meetings`, `docs`, `sheets`, `notes`, `ai`, `code`, `social`, `jobs`, `bank`, `dating`, `health`, `food`, `shopping`, `adult`, `games`, `music`, `settings`
+
+**Named apps for `app:`** `claude`, `stremio`, `figma`, `youtube`, `blender`, `discord`. Claude counts in the desktop app, a browser tab or a terminal it runs in, where that can be recognized. Stremio counts as video.

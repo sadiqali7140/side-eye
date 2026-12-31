@@ -123,3 +123,39 @@ cat:games | {t}, {h}. One more turn, eleven times.
 cat:music | {h} of {t}. You skipped the song you put on.
 cat:settings | {t}, {h}. It's not the computer.
 cat:settings | {h} in {t}. Everything is now slightly different. Well done.
+app:claude | {h} with Claude. You said "quick question" at the start.
+app:claude | Claude, {n} visits. It still doesn't remember your birthday.
+app:claude | {h} with Claude. You typed "don't be lazy" to something that doesn't sit down.
+app:claude | Claude, {h}. It called your idea interesting. So was the last one.
+app:claude | {h} with Claude. The plan has a plan now.
+app:claude | Claude, {h}. You hired an assistant to talk to your assistant. Hello.
+app:claude | {n} visits to Claude. You've approved things you didn't read.
+app:claude | Claude, {h}. "One small change." There were nine.
+app:claude | {h} with Claude. It wrote the code. You wrote "hmm."
+app:claude | Claude, {h}. You asked for an ETA. It was also guessing.
+app:claude | {h} with Claude. Somewhere in there was the original task.
+app:claude | Claude, {n} visits. It apologized for most of them.
+app:stremio | {h} of Stremio. Forty minutes of that was choosing.
+app:stremio | Stremio, {h}. "One episode" is a unit nobody has verified.
+app:stremio | {h} of Stremio. The credits rolled. You did not.
+app:stremio | Stremio, {h}. It was buffering. You were loyal.
+app:stremio | {n} visits to Stremio. You paused it to come and work. Allegedly.
+app:stremio | Stremio, {h}. You've rewatched it. You know how it ends. So do I.
+app:stremio | {h} of Stremio. The subtitles were two seconds off. You stayed.
+app:stremio | Stremio, {h}. Your watchlist is longer than your week.
+app:figma | Figma, {h}. The auto layout did exactly what you told it. That was the problem.
+app:figma | {h} in Figma. "Frame 1,204." A lovely name.
+app:figma | Figma, {h}. You zoomed in to fix it and zoomed out to regret it.
+app:figma | {h} in Figma. Detach instance. We all have a limit.
+app:youtube | YouTube, {h}. You came for a tutorial. You left with a history of canals.
+app:youtube | {h} of YouTube. At double speed, so really it's worse.
+app:youtube | YouTube, {n} visits. "Watch later" is a lovely lie.
+app:youtube | {h} of YouTube. You now know how to restore an axe.
+app:blender | {h} in Blender. It's a donut. It's always a donut first.
+app:blender | Blender, {h}. You hit one wrong key and met a new interface.
+app:blender | {h} in Blender. Most of it was light. One light.
+app:blender | Blender, {h}. The default cube never did anything to you.
+app:discord | Discord, {n} visits. Forty servers. You read two.
+app:discord | {h} in Discord. You were "just listening."
+app:discord | Discord, {h}. Someone typed "@everyone." It wasn't for everyone.
+app:discord | {n} visits to Discord. Your status says busy. It's half right.

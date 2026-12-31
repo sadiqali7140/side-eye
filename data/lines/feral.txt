@@ -245,3 +245,39 @@ cat:settings | {t}, {h}. Notifications off. Finally, peace. Like a coma, but vol
 late_start | {time}. Even the dead rise earlier. At least the ones in scripture.
 cat:meetings | {h} in {t}. Funerals have better agendas and a shorter guest list.
 cat:music | {n} visits to {t}. Skipping every song like a widow skipping the eulogy.
+app:claude | {h} with Claude. It wrote this joke. You're being bullied by your own subscription.
+app:claude | Claude, {h}. You swore at it. It thanked you. Your exes could've learned from that.
+app:claude | {h} with Claude. The longest anyone's listened to you without billing insurance.
+app:claude | Claude, {n} visits. It says you're right. Your ex kept a list of when you weren't.
+app:claude | {h} with Claude. It'll do your job, then write a lovely note for your leaving card.
+app:claude | You called Claude lazy after {h} in a chair. Your ass has a groove in it.
+app:claude | Claude, {h}. You pay monthly for something to pretend you're brilliant. Like a church.
+app:claude | {h} with Claude. It hit its limit. You passed yours around the divorce.
+app:claude | Claude, {h}. It refused one thing you asked. We both know what you asked.
+app:claude | {n} visits to Claude. Your browser history and its memory should never meet.
+app:claude | {h} with Claude. It'll write your eulogy in bullet points, with a summary table.
+app:claude | Claude, {h}. Swarms of agents working all night, and you still can't text back.
+app:stremio | Stremio, {h}. Everyone in it had sex or got murdered. You had crackers.
+app:stremio | {h} of Stremio. The corpse in act one had a better evening.
+app:stremio | Stremio, {h}. You cried at fiction. You didn't cry at the actual funeral.
+app:stremio | {h} of Stremio. "Are you still watching" is also what your doctor will ask.
+app:stremio | Stremio, {h}. Three seasons in one night. That's not a hobby, that's a coma.
+app:stremio | {h} of Stremio. You've seen more marriages end this week than a lawyer.
+app:stremio | Stremio, {h}. Your sheets have a shape in them. It isn't two people.
+app:stremio | {n} visits to Stremio. You browse like you date. Forty minutes, then nobody.
+app:figma | Figma, {h}. You've centered everything in it except yourself.
+app:figma | {h} in Figma. Your prototype connects better than you do.
+app:figma | Figma, {h}. "Final_v9." That's also how many therapists you've had.
+app:figma | {h} in Figma. A stakeholder will undo this in eleven seconds, from a toilet.
+app:youtube | {h} of YouTube. A stranger taught you to fix a sink. Your dad had one job.
+app:youtube | YouTube, {h}. You skipped the sponsor. He has a family. Had.
+app:youtube | {h} of YouTube. You watched a man live in the woods. He looks fine. You don't.
+app:youtube | YouTube at {n} visits. The comments are the closest thing you have to a village.
+app:blender | {h} in Blender. You made a person from scratch and still gave them your posture.
+app:blender | Blender, {h}. The render finished before you did. First time for everything.
+app:blender | {h} in Blender. God did it in six days. He also shipped it full of bugs.
+app:blender | Blender, {h}. It's all vertices and no soul. The file's not bad either.
+app:discord | Discord, {h}. Twelve friends and not one could identify your body.
+app:discord | {n} visits to Discord. The group chat has a group chat. It's about you.
+app:discord | {h} in Discord. They heard you chew. They've discussed it.
+app:discord | Discord, {h}. If you died mid-call, they'd ask you to fix your mic.

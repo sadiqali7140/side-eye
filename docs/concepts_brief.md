@@ -22,7 +22,7 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 | The backup icon may never appear, or offers less | Gone. The icon is the only home. |
 | A styled card on hover needs more than Slint offers | Solved in principle. Slint's own icon allows only a plain tooltip, but Windows tells an app when to open and close its own hover card. We make the icon with Windows' tools and draw the card in Slint. **Not tested yet.** |
 | Cece is hidden until you hover | Reduced. The eye signals a new remark. |
-| The jokes run out | Reduced. About 500 lines, with rules against early repeats. |
+| The jokes run out | Reduced. About 600 lines, with rules against early repeats. |
 | "Day total" is undefined | Settled below, and adjustable in Settings. |
 | Hush leaves app names visible | Accepted by the author. Hush hides only the jokes. |
 
@@ -37,7 +37,8 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 
 * **Voice:** the goth girl next door. Dry, observant and flirty. She notices everything and likes you more than she admits.
 * **Sample lines:** "61 visits to Slack. Nobody's that interesting. I'd know." and "You left at 5:30 yesterday. Are they cute?"
-* **About 500 lines**, drafted and selected by Claude. They live in [data/lines](../data/lines/README.md). The author can veto any of them.
+* **About 600 lines**, drafted and selected by Claude. They live in [data/lines](../data/lines/README.md). The author can veto any of them.
+* **Favorite apps get their own lines:** Claude, Stremio, Figma, YouTube, Blender and Discord. Stremio counts as video.
 * **Rare lines:** some appear only for unusual moments, so there is always something unseen.
 * **She stays quiet** when there is nothing worth saying.
 * **Private browsing** never triggers a joke, at any level.
@@ -46,9 +47,9 @@ Seven goldfish reviewed an earlier version with live text in the taskbar. The au
 
 | Level | What it adds | Lines |
 |---|---|---|
-| Behaved | Dry and safe for work | 125 |
-| Flirty (default) | Teasing and forward, never explicit | 128 |
-| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 247 |
+| Behaved | Dry and safe for work | 161 |
+| Flirty (default) | Teasing and forward, never explicit | 164 |
+| Feral | Dark, crude and no topic off limits: death, money, health, dating, job hunting | 283 |
 
 Below Feral, she never jokes about health, money, job hunting, adult sites, loneliness or bodies.
 
@@ -83,7 +84,7 @@ The right-click menu has three items: Hush, Settings and Quit.
   * An eye icon that signals a new remark
   * A designed hover card: remark and top three apps
   * A designed panel: Today, Week and Month
-  * Cece's 500 or so lines, based on real numbers
+  * Cece's 600 or so lines, based on real numbers
   * A line from Cece when last week or last month is complete
   * Hush, and one short Settings view
 * **Out-of-Scope Non-Goals:**
@@ -124,7 +125,7 @@ A scheduled background job writes new lines for Cece, based on your habits. You 
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 500 lines; hush hides only jokes; seven settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; seven settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 
