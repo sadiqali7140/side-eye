@@ -59,3 +59,26 @@ One folder with:
 * `notes.md`: the idea in three sentences, colors, fonts and sizes, motion, and anything that will be hard in Slint.
 
 Don't open the other session's work or anything in `docs/design/` and `docs/designs/`. Those are old and would bias the result.
+
+## Round two: Hallmark concepts
+
+The author chose Hallmark over Impeccable and wants more range before settling. Everything above still applies, except where this section says otherwise.
+
+**Four versions, A to D**
+
+* **A** keeps the two-ink poster idea and improves it.
+* **B, C and D** are new concepts. Each differs from the others in layout, type, color and how Cece's line is staged, not only in palette.
+
+**The eye, in every version**
+
+* **Simple:** a few flat shapes, readable at 16 px. It should look like a symbol, not anatomy.
+* **Less creepy:** friendly, dry and a little bored. No realistic iris, lashes, veins, wet highlights or wide stare.
+* **Animated:** it blinks now and then, glances toward the pointer when the pointer is near, and turns to you when there is a new remark. It reacts to hover, click and press, and closes for hush.
+* **Cheap:** it moves in short bursts and is still in between. In the taskbar it moves only for a new remark, hover, press and hush. With reduced motion it changes pose without moving.
+
+**Interaction, on every control**
+
+* Hover, press, click result, keyboard focus and selected each look different. This covers the eye, tabs, app rows, bars, days, buttons, switches, steppers, joke levels and menu items.
+* Press responds within 100 ms. Hover and release take 80 to 180 ms.
+* Hovering or focusing an app or a day shows something useful, such as visits or the exact time. Nothing essential is available only on hover.
+* Things that do nothing when clicked must not look clickable.
