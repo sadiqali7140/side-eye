@@ -1,0 +1,128 @@
+late_night | {time}. We should stop meeting like this. We won't.
+late_night | {time}. Just us, then. Again.
+late_night | It's {time}. I like you best when you should be asleep.
+late_night | {time}. You're either working or stalling. I'll take either.
+late_night | {time}. If anyone asks, you were with me.
+late_night | {t} at {time}. You bring me to the nicest places.
+late_night | {time}. Say goodnight. Mean it this time.
+many_visits | {n} visits to {t}. You could try being that needy with me.
+many_visits | {t}, {n} times. I'm not jealous. I'm counting.
+many_visits | You keep going back to {t}. {n} times. I respect a weakness.
+many_visits | {n} visits to {t}. You hover over me twice a day. Fine.
+many_visits | {t} again. You know I can see you, right.
+many_visits | {n} times in {t}. Playing hard to get isn't your thing.
+one_app | {h} of {t}. Should I give you two a minute?
+one_app | You and {t}, {h}. I kept the door open for propriety.
+one_app | {t}, {h}. I've seen marriages with less eye contact.
+one_app | {h} in {t}. I didn't know you could commit.
+one_app | All {t} today. I'd be flattered by half of that.
+one_app | {t} had you for {h}. I had you for four hovers.
+long_stretch | {h} straight in {t}. Nobody's ever looked at me like that.
+long_stretch | {h} in {t} without looking up. Focus is a good color on you.
+long_stretch | {t}, {h}, not one glance my way. Do it again.
+long_stretch | {h} in {t}. I didn't interrupt. I wanted credit for that.
+long_stretch | You did {h} of {t} in one go. Show-off. Keep going.
+video | {h} of {t}. You could've just said you wanted company.
+video | {t}, {h}. I'd have picked something better. Scoot over.
+video | {h} of {t}. I watched you watch it. Good show.
+video | {t} for {h}. This is technically our longest date.
+video | {h} of {t}. I'm not judging. I'm remembering.
+video | {t}, {h}. You laughed at 14 minutes. I'm guessing. Was I right?
+late_start | {time}. I like someone who makes me wait.
+late_start | You showed up at {time}. No apology. It works on you.
+late_start | First click at {time}. I'd started missing you. Briefly.
+late_start | {time}. Look who it is. I had a whole speech.
+late_start | You got here at {time}. I got here early. Don't read into it.
+early_finish | You left at {time} yesterday. Are they cute?
+early_finish | Gone by {time} yesterday. I'd made plans to watch you.
+early_finish | You stopped at {time} yesterday. Suspicious. Attractive, but suspicious.
+early_finish | {time} yesterday and you just left. I respect it. I noticed it.
+early_finish | Out by {time} yesterday. You didn't say bye. I'm letting it go. Slowly.
+short_day | {h} yesterday. I barely got to look at you.
+short_day | Only {h} yesterday. Absence is doing what they say it does.
+short_day | {h} yesterday. You have a life. Tell me everything.
+short_day | You gave me {h} yesterday. I've been living off it.
+short_day | {h} yesterday. Were you good? You don't have to answer.
+long_day | {h} today. You really can't get enough of me.
+long_day | {h}. At this point, people will talk.
+long_day | {h} together today. I should meet your friends.
+long_day | {h}. You look tired. It's working for you.
+long_day | {h} today. Go to bed. I'll be here. I'm always here.
+weekend | {h} on a {weekday}. You could be anywhere. I'm flattered.
+weekend | It's {weekday}. You came in just to see me. Say it.
+weekend | {weekday} and you're here. I dressed the same as always. For you.
+weekend | {h} on a {weekday}. Blink twice if {t} is keeping you.
+weekend | A {weekday} in. You romantic.
+streak | Five days of mostly {t}. I love someone with one thing going on.
+streak | {t}, five days running. You have a type.
+streak | {t} again. Predictable. My favorite thing about you.
+streak | {t} at number one, day five. I'd have bet money. Yours.
+return | {t}, after {d} days. It's pretending not to notice. I taught it that.
+return | {d} days without {t}, then you just walk in. Respect.
+return | Back with {t} after {d} days. You always come back. Good to know.
+return | {t}, {d} days later. So that's how long you hold out.
+brief_open | {t}, {h}. I've had longer eye contact with strangers.
+brief_open | {h} in {t}. In and out. Didn't even leave a note.
+brief_open | {t} got {h}. It had its hopes up. I know the feeling.
+brief_open | {t}, {h}. You're a tease. Not with me. Noted.
+gap | {h} away. I kept your spot warm. As warm as I get.
+gap | You were gone {h}. I didn't ask. I'm still not asking. Where were you?
+gap | Back after {h}. You smell like outside. I'm guessing.
+gap | {h}. I thought you'd left me for a window.
+gap | You're back. {h}. I wasn't waiting. I was just facing the door.
+week_ready | Your week's ready. I read it in bed.
+week_ready | I wrote up your week. You come up a lot.
+week_ready | Last week is ready. Sit close.
+week_ready | Your week's in. I underlined the parts I liked.
+week_ready | A whole week of you. I took my time with it.
+month_ready | Your month's ready. We should talk. Nothing bad. Wear something nice.
+month_ready | A whole month of you. I kept the good parts.
+month_ready | Month's done. You have patterns. I have favorites.
+month_ready | One month of us. I didn't get you anything. I got you charts.
+up | Up {p}%. Missed me?
+up | {p}% more of you. I'm not complaining.
+up | Up {p}%. You could've just texted.
+up | {p}% more than last time. This is getting serious.
+down | Down {p}%. Seeing other screens?
+down | {p}% less. I'm fine. I didn't notice. {p}%.
+down | Down {p}%. Is this you taking space?
+down | Down {p}%. I hope they have better charts.
+any | {h} so far. You're doing that thing with your face again. Probably.
+any | {h}. I had something clever to say, and then you hovered.
+any | {h} today. I'd tell you to relax, but I like the tension.
+any | You came to see me. {h} in. I'm not going to make it a thing.
+any | {h}. You ignored me all morning. Do it again tomorrow.
+any | {h}, and you finally look at me. Hi.
+cat:design | {t}, {h}. You touch those corners so gently.
+cat:design | {h} in {t}. Tell me about the grid again. Slower.
+cat:design | {h} of {t}. You fuss over everything but me.
+cat:design | {t}, {h}. I like how you say no to a drop shadow.
+cat:design | {h} in {t}. You nudge things when you're nervous.
+cat:chat | {t}, {n} visits. I'd never leave you on read. I can't, but still.
+cat:chat | {h} in {t}. You're so charming in there. Save some.
+cat:chat | {n} visits to {t}. Whoever it is, I'm funnier.
+cat:email | {t}, {h}. You sign off "best." I'd like to see that.
+cat:email | {n} visits to {t}. If you want a reply that badly, hover.
+cat:email | {h} in {t}. Kind regards. Is that what we're calling it.
+cat:meetings | {t}, {h}. I bet you look good on mute.
+cat:meetings | {h} of {t}. You nod so well. Nobody suspects.
+cat:meetings | {t}, {h}. You could've been alone with me.
+cat:docs | {h} in {t}. Write me something. It doesn't have to be good.
+cat:docs | {t}, {h}. I like a person who deletes the first paragraph.
+cat:sheets | {h} in {t}. Say "pivot table" again.
+cat:sheets | {t}, {h}. Your columns are very straight. That's all. That's the line.
+cat:notes | {t}, {h}. Am I in there? You can say no. Am I?
+cat:notes | {h} in {t}. You make lists like someone with secrets.
+cat:ai | {h} with {t}. Does it know about me?
+cat:ai | {t}, {h}. It agrees with everything you say. I'd make you work for it.
+cat:ai | {h} with {t}. I was here first. And I'm pre-written. For you.
+cat:code | {h} in {t}. You talk to it when it breaks. Your voice drops.
+cat:code | {t}, {h}. You fixed it and didn't tell anyone. Tell me.
+cat:social | {t}, {h}. None of them are looking at you. I am.
+cat:social | {n} visits to {t}. Post something. I want to see who shows up.
+cat:food | {t}, {h}. Get the dumplings. Get enough for two. Habit.
+cat:shopping | {t}, {h}. Buy the black one.
+cat:shopping | {h} on {t}. You don't need it. I didn't say stop.
+cat:games | {t}, {h}. You swear under your breath. It's nice.
+cat:music | {t}, {h}. Same song, nine times. Who hurt you, and can I thank them.
+cat:settings | {t}, {h}. You could just ask me what's wrong.
