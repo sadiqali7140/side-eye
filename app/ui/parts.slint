@@ -16,6 +16,8 @@ export global Cece {
     in property <int> color-count: 4;
     /// the keyboard is in use, so focus is shown
     in property <bool> keys;
+    /// a question is up: the keyboard stays with it and the tabs
+    in property <bool> asking;
     /// what the pointer or the keyboard is on
     in-out property <string> hint;
     /// how far she has ducked behind the thing in front of her
@@ -32,6 +34,8 @@ export component Head inherits Text { font-family: "Gabarito"; font-size: 16px; 
 /// Anything that can be pressed: pointer, Enter and Space.
 export component Press {
     in property <bool> enabled: true;
+    /// can still be reached while a question is up
+    in property <bool> over;
     in property <length> radius: 12px;
     in property <length> ring: 1px;
     in property <color> ring-color: Theme.c.focus;
@@ -49,7 +53,7 @@ export component Press {
     changed hover => { if (hover) { on(); } else { off(); } }
     changed focused => { if (focused) { on(); } else { off(); } }
     scope := FocusScope {
-        enabled: root.enabled;
+        enabled: root.enabled && (over || !Cece.asking);
         key-pressed(e) => { if (e.text == " " || e.text == Key.Return) { root.key-down = true; return accept; } reject }
         key-released(e) => { if (root.key-down && (e.text == " " || e.text == Key.Return)) { root.key-down = false; root.clicked(); return accept; } reject }
         touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }

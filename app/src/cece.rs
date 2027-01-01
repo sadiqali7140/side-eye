@@ -4,9 +4,8 @@ use crate::store::Store;
 use crate::totals::{self, App};
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
+use std::time::{Duration, Instant};
 
-const A_DAY: usize = 10;
-const APART: i64 = 45 * 60;
 const FRESH: i64 = 21 * 86400;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -103,22 +102,49 @@ pub fn facts(store: &Store, now: &Now) -> Vec<Fact> {
 /// A number in a line has to be worth saying.
 fn fits(l: &str, f: &Fact) -> bool { !(l.contains("{n}") && f.n < 3) && !(l.contains("{h}") && f.h < 1) && fill(l, f).chars().count() <= 96 }
 
-pub fn pick(store: &Store, now: &Now, level: u8, dice: &mut impl FnMut(usize) -> usize) -> Option<(Line, Fact)> {
+/// Whether the timer is up. Lines from a clock that has since been turned back do not hold her up.
+pub fn due(store: &Store, at: Ts, every: i64) -> bool { !store.remarks_since(at - every + 1).iter().any(|r| r.at <= at) }
+
+/// A card or a panel coming into view. From card to panel is one opening, and so is coming back within 30 seconds.
+#[derive(Default)]
+pub struct Openings { up: bool, shut: Option<Instant> }
+impl Openings {
+    /// True when this is a new one.
+    pub fn open(&mut self, at: Instant) -> bool {
+        let new = !self.up && self.shut.is_none_or(|s| at.saturating_duration_since(s) >= Duration::from_secs(30));
+        self.up = true;
+        new
+    }
+    pub fn close(&mut self, at: Instant) { if self.up { self.up = false; self.shut = Some(at) } }
+}
+
+/// A line not heard for 21 days, about something true today. With `always`, when there is none, the fitting one heard longest ago.
+pub fn pick(store: &Store, now: &Now, level: u8, always: bool, dice: &mut impl FnMut(usize) -> usize) -> Option<(Line, Fact)> {
     let today = clock::day_of(now.at, now.start_hour);
     let past = store.remarks_since(now.at - FRESH);
-    let mine: Vec<_> = past.iter().filter(|r| r.day == today && !r.trigger.ends_with("_ready")).collect();
-    if mine.len() >= A_DAY || past.last().is_some_and(|r| now.at - r.at < APART && now.at >= r.at) { return None }
     let told: HashSet<&str> = past.iter().map(|r| r.line.as_str()).collect();
-    let used: HashSet<&str> = mine.iter().map(|r| r.trigger.as_str()).collect();
+    let mut used: HashMap<&str, usize> = HashMap::new();
+    for r in past.iter().filter(|r| r.day == today) { *used.entry(&r.trigger).or_default() += 1 }
     let extra: Vec<Line> = store.extra_lines().into_iter().map(|(trigger, level, text)| Line { trigger, level, text }).collect();
     let mut by: HashMap<&str, Vec<&Line>> = HashMap::new();
-    for l in LINES.iter().chain(&extra).filter(|l| l.level <= level && !told.contains(l.text.as_str())) { by.entry(&l.trigger).or_default().push(l) }
+    for l in LINES.iter().chain(&extra).filter(|l| l.level <= level) { by.entry(&l.trigger).or_default().push(l) }
     let mut facts = facts(store, now);
-    facts.retain(|f| !used.contains(f.trigger.as_str()) && by.get(f.trigger.as_str()).is_some_and(|v| v.iter().any(|l| fits(&l.text, f))));
-    let top = facts.iter().map(|f| f.rare).max()?;
-    facts.retain(|f| f.rare == top);
+    let fresh = |f: &Fact| by.get(f.trigger.as_str()).is_some_and(|v| v.iter().any(|l| !told.contains(l.text.as_str()) && fits(&l.text, f)));
+    if !facts.iter().any(fresh) {
+        if !always { return None }
+        let last: HashMap<&str, usize> = past.iter().enumerate().map(|(i, r)| (r.line.as_str(), i)).collect();
+        let (i, l, f) = facts.iter().flat_map(|f| by.get(f.trigger.as_str()).into_iter().flatten().filter(|l| fits(&l.text, f)).map(move |l| (f, *l))).filter_map(|(f, l)| last.get(l.text.as_str()).map(|i| (*i, l, f))).min_by_key(|x| x.0)?;
+        // the only one that fits is the one already showing
+        if i + 1 == past.len() { return None }
+        return Some((l.clone(), f.clone()));
+    }
+    facts.retain(fresh);
+    // what she has brought up least today, then the rarest, then an app by name
+    let rank = |f: &Fact| (std::cmp::Reverse(used.get(f.trigger.as_str()).copied().unwrap_or(0)), f.rare, f.trigger.starts_with("app:"));
+    let top = facts.iter().map(rank).max()?;
+    facts.retain(|f| rank(f) == top);
     let f = facts.swap_remove(dice(facts.len()));
-    let lines: Vec<&&Line> = by[f.trigger.as_str()].iter().filter(|l| fits(&l.text, &f)).collect();
+    let lines: Vec<&&Line> = by[f.trigger.as_str()].iter().filter(|l| !told.contains(l.text.as_str()) && fits(&l.text, &f)).collect();
     // mostly the level that was chosen, sometimes a milder one
     let own: Vec<_> = lines.iter().filter(|l| l.level == level).collect();
     let mild: Vec<_> = lines.iter().filter(|l| l.level < level).collect();
@@ -191,23 +217,82 @@ mod tests {
         let off = facts(&s, &Now { sites: false, ..when(n) });
         assert!(off.iter().all(|f| f.t.is_empty()), "{off:?}");
     }
+    fn rolls() -> impl FnMut(usize) -> usize { let mut seed = 7usize; move |k| { seed = seed.wrapping_mul(1103515245).wrapping_add(12345); (seed >> 8) % k } }
+    fn tell(s: &Store, l: &Line, at: Ts) { s.add_remark(&l.text, &l.trigger, "", at, clock::day_of(at, 4)).unwrap() }
+    fn busy(s: &Store, n: Ts) { put(s, "Figma", "design", n - 30000, 20000, 40, false, false); put(s, "Slack", "chat", n - 9000, 5000, 61, false, false); }
+
     #[test]
-    fn paced_and_never_repeating() {
-        let s = Store::memory(); let n = noon(); let mut seed = 7usize;
-        let mut dice = |k: usize| { seed = seed.wrapping_mul(1103515245).wrapping_add(12345); (seed >> 8) % k };
-        put(&s, "Figma", "design", n - 30000, 20000, 40, false, false);
-        put(&s, "Slack", "chat", n - 9000, 5000, 61, false, false);
-        let (mut at, mut lines, mut triggers) = (n, vec![], HashSet::new());
-        for _ in 0..60 {
-            if let Some((l, f)) = pick(&s, &when(at), 2, &mut dice) {
-                assert!(triggers.insert(f.trigger.clone()), "trigger used twice");
-                s.add_remark(&l.text, &l.trigger, "", at, clock::day_of(at, 4)).unwrap(); lines.push((at, l));
+    fn the_timer_keeps_its_distance() {
+        for every in [1800, 3600, 7200, 10800] {
+            let s = Store::memory(); let n = noon(); let mut dice = rolls(); busy(&s, n);
+            let mut told: Vec<(Ts, Line)> = vec![];
+            for i in 0..8 * 60 {
+                let at = n + i * 60;
+                if !due(&s, at, every) { continue }
+                if let Some((l, _)) = pick(&s, &when(at), 2, false, &mut dice) { tell(&s, &l, at); told.push((at, l)) }
             }
-            at += 600;
+            assert_eq!(told.len() as i64, 8 * 3600 / every + (8 * 3600 % every > 0) as i64, "every {every}");
+            assert!(told.windows(2).all(|w| w[1].0 - w[0].0 == every));
+            assert_eq!(told.iter().map(|t| &t.1.text).collect::<HashSet<_>>().len(), told.len());
         }
-        assert!(lines.len() >= 4 && lines.len() <= A_DAY, "{}", lines.len());
-        assert!(lines.windows(2).all(|w| w[1].0 - w[0].0 >= APART));
-        assert!(pick(&s, &when(at + 9000), 0, &mut dice).is_none_or(|(l, _)| l.level == 0));
+    }
+    #[test]
+    fn a_clock_turned_back_does_not_silence_her() {
+        let s = Store::memory(); let n = noon();
+        assert!(due(&s, n, 3600));
+        tell(&s, &LINES[0], n);
+        assert!(!due(&s, n + 3599, 3600) && due(&s, n + 3600, 3600) && due(&s, n - 60, 3600));
+        tell(&s, &LINES[1], n - 60);
+        assert!(!due(&s, n - 30, 3600), "and then the timer runs as usual");
+    }
+    #[test]
+    fn a_different_line_at_every_opening() {
+        let s = Store::memory(); let n = noon(); let mut dice = rolls(); busy(&s, n);
+        let (mut heard, mut first): (Vec<String>, Option<usize>) = (vec![], None);
+        for i in 0..900 {
+            let at = n + i;
+            let fresh = pick(&s, &when(at), 2, false, &mut dice).is_some();
+            let (l, f) = pick(&s, &when(at), 2, true, &mut dice).unwrap();
+            assert!(fits(&l.text, &f) && l.trigger == f.trigger);
+            assert_ne!(heard.last(), Some(&l.text));
+            if fresh { assert!(!heard.contains(&l.text), "{}", l.text) } else {
+                first.get_or_insert(heard.len());
+                // every other line that fits has been heard since this one was
+                let back = heard.iter().rev().position(|h| *h == l.text).unwrap();
+                assert_eq!(heard[heard.len() - back..].iter().collect::<HashSet<_>>().len(), back);
+            }
+            heard.push(l.text.clone()); tell(&s, &l, at);
+        }
+        let first = first.expect("they do run out");
+        assert_eq!(heard[first..first + 50], heard[..50].iter().filter(|h| heard[first..first + 50].contains(h)).cloned().collect::<Vec<_>>()[..], "oldest first");
+        // three weeks on, they are fresh again
+        busy(&s, n + 22 * 86400);
+        assert!(pick(&s, &when(n + 22 * 86400), 2, false, &mut dice).is_some());
+    }
+    #[test]
+    fn brings_up_something_else_before_the_same_thing() {
+        let s = Store::memory(); let n = noon(); let mut dice = rolls(); busy(&s, n);
+        let kinds: HashSet<String> = facts(&s, &when(n)).into_iter().map(|f| f.trigger).filter(|t| LINES.iter().any(|l| l.trigger == *t)).collect();
+        let mut seen = HashSet::new();
+        for i in 0..kinds.len() as i64 { let (l, f) = pick(&s, &when(n + i), 2, true, &mut dice).unwrap(); tell(&s, &l, n + i); assert!(seen.insert(f.trigger), "twice before the rest") }
+    }
+    #[test]
+    fn stays_at_the_chosen_level_and_quiet_when_nothing_is_true() {
+        let s = Store::memory(); let n = noon(); let mut dice = rolls();
+        assert!(pick(&s, &when(n), 2, true, &mut dice).is_none());
+        busy(&s, n);
+        for i in 0..200 { let (l, _) = pick(&s, &when(n + i), 0, true, &mut dice).unwrap(); assert_eq!(l.level, 0); tell(&s, &l, n + i) }
+    }
+    #[test]
+    fn what_counts_as_an_opening() {
+        let t = Instant::now(); let at = |s: u64| t + Duration::from_secs(s);
+        let mut o = Openings::default();
+        assert!(o.open(at(0)), "the first");
+        assert!(!o.open(at(300)), "card to panel, however long the card was up");
+        o.close(at(400));
+        assert!(!o.open(at(429)), "back within 30 seconds");
+        o.close(at(500)); o.close(at(520));
+        assert!(o.open(at(530)), "30 seconds after it really closed");
     }
     #[test]
     fn announces_a_week_once() {

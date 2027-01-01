@@ -181,6 +181,21 @@ component Month {
     }
 }
 
+/// The question before everything is forgotten.
+component Ask {
+    property <bool> here;
+    height: 76px + box.height;
+    init => { here = true; keep.take-focus(); }
+    Peek { x: 16px; y: 0px; size: 92px; shown: 76px; arrive: here; }
+    box := Rectangle {
+        y: 76px; height: 142px; border-radius: 16px; background: Theme.c.paper-3; border-width: 2px; border-color: Theme.c.accent;
+        Head { x: 16px; y: 14px; height: 28px; text: "Forget everything?"; font-size: 23px; letter-spacing: -0.4px; vertical-alignment: center; }
+        Body { x: 16px; y: 46px; height: 20px; text: "I won\u{2019}t remember you. This can\u{2019}t be undone."; vertical-alignment: center; }
+        keep := Button { x: 16px; y: 80px; width: (parent.width - 40px) / 2; height: 44px; ring: 2px; over: true; primary: true; text: "Keep"; clicked => { Cece.act("ask", 0); } }
+        Button { x: keep.x + keep.width + 8px; y: 80px; width: keep.width; height: 44px; ring: 2px; over: true; text: "Erase"; entered => { Cece.act("reach", 1); } left => { Cece.act("reach", 0); } clicked => { Cece.act("erase", 0); } }
+    }
+}
+
 component Settings {
     in property <Saying> say;
     in property <string> under;
@@ -193,7 +208,10 @@ component Settings {
     in property <[int]> ends;
     in property <string> sites-note;
     in property <string> version;
-    in-out property <int> erase;
+    /// 0 nothing, 1 asking, 3 it did not work
+    in property <int> erase;
+    in property <bool> can-erase: true;
+    property <bool> asking: erase == 1;
     in property <bool> arrive;
     height: col.preferred-height;
     col := VerticalLayout {
@@ -201,7 +219,7 @@ component Settings {
         Rectangle {
             height: max(56px, words.height);
             words := Say { say: say; under: under; tint: false; width: 236px; y: 0px; x: 0px; }
-            Peek { x: parent.width - 68px; y: parent.height - 54px; size: 64px; shown: 54px; arrive: arrive; }
+            Peek { x: parent.width - 68px; y: parent.height - 54px; size: 64px; shown: 54px; arrive: arrive; visible: !asking; }
         }
         Rectangle {
             height: 64px;
@@ -213,6 +231,13 @@ component Settings {
             Segments { y: 28px; names: ["Behaved", "Flirty", "Feral"]; at: level; pick(i) => { Cece.act("level", i); } }
         }
         Rectangle { height: 4px; }
+        Rectangle {
+            height: 32px;
+            Body { x: 0px; text: "New joke"; height: parent.height; vertical-alignment: center; }
+            Body { x: parent.width - 32px - self.width; width: 156px; text: limits[3]; font-weight: 700; height: parent.height; horizontal-alignment: center; vertical-alignment: center; }
+            rarer := Sign { x: parent.width - 32px; y: 2px; kind: "more"; enabled: ends[3] != 1; clicked => { Cece.act("more", 3); if (ends[3] == 1) { oftener.take-focus(); } } }
+            oftener := Sign { x: parent.width - 220px; y: 2px; kind: "less"; enabled: ends[3] != -1; clicked => { Cece.act("less", 3); if (ends[3] == -1) { rarer.take-focus(); } } }
+        }
         Switch { text: "Hush"; on: hush; clicked => { Cece.act("hush", 0); } }
         Rectangle { height: 5px; }
         Line {}
@@ -242,25 +267,30 @@ component Settings {
             }
         }
         Switch { text: "Start with Windows"; on: startup; clicked => { Cece.act("startup", 0); } }
+        Rectangle { height: 4px; }
+        // apart from the rest: erase on the left, the credit on the right
         Rectangle {
             height: 34px;
-            if erase == 0: Press {
-                x: 0px; width: parent.width; height: 32px; radius: 8px; ring: 0px;
-                clicked => { root.erase = 1; }
-                Body { x: 0px; text: "History"; height: parent.height; vertical-alignment: center; }
-                Body { x: parent.width - self.width; text: "Erase"; font-weight: 700; height: parent.height; vertical-alignment: center; color: parent.hover ? Theme.c.more : Theme.c.soft; }
+            quiet := Press {
+                x: 0px; y: 1px; width: words-erase.preferred-width + 24px; height: 32px; radius: 12px; ring: 0px; enabled: can-erase && !asking; opacity: can-erase ? 1 : 0.5;
+                clicked => { Cece.act("ask", 1); }
+                Rectangle {
+                    border-radius: 12px; border-width: 1px; border-color: parent.pressed ? Theme.c.accent : Theme.c.rule; background: parent.pressed ? Theme.c.accent : parent.hover ? Theme.c.paper-2 : transparent;
+                    animate background { duration: Theme.still ? 0ms : 110ms; }
+                }
+                words-erase := Body { text: "Erase history"; font-weight: 700; color: parent.pressed ? Theme.c.accent-ink : parent.hover ? Theme.c.ink : Theme.c.soft; horizontal-alignment: center; vertical-alignment: center; }
             }
-            if erase == 1: Rectangle {
-                init => { keep.take-focus(); }
-                Body { x: 0px; text: "Erase it all? No undo."; font-weight: 700; height: parent.height; vertical-alignment: center; }
-                keep := Button { x: parent.width - self.width; y: 2px; height: 30px; width: 74px; min-width: 0px; text: "Keep it"; clicked => { root.erase = 0; } }
-                Button { x: parent.width - 80px - self.width; y: 2px; height: 30px; width: 68px; min-width: 0px; primary: true; text: "Erase"; clicked => { root.erase = 2; Cece.act("erase", 0); } }
-            }
-            if erase == 3: Body { x: 0px; text: "That didn\u{2019}t work. Nothing was erased."; color: Theme.c.soft; height: parent.height; vertical-alignment: center; }
-            if erase == 2: Body { x: 0px; text: "Gone. I remember nothing."; color: Theme.c.soft; height: parent.height; vertical-alignment: center; }
+            Body { x: 120px; width: parent.width - 120px; y: 1px; height: 16px; text: erase == 3 ? "That didn\u{2019}t work." : version; font-size: 12px; color: Theme.c.soft; horizontal-alignment: right; }
+            Body { x: 120px; width: parent.width - 120px; y: 17px; height: 16px; text: erase == 3 ? "Nothing was erased." : "Nothing leaves this PC."; font-size: 12px; color: Theme.c.soft; horizontal-alignment: right; }
         }
-        Body { text: version; font-size: 12px; color: Theme.c.soft; }
     }
+    changed asking => { if (!asking) { quiet.take-focus(); } }
+    if asking: Rectangle {
+        x: -12px; y: -4px; width: parent.width + 24px; height: parent.height + 8px; background: Theme.c.paper.with-alpha(0.74);
+        // what is behind can be seen, not pressed
+        TouchArea {}
+    }
+    if asking: Ask { x: -8px; width: parent.width + 16px; y: parent.height - self.height + 8px; }
 }
 
 component Welcome {
@@ -303,7 +333,7 @@ component Welcome {
 component Tab inherits Press {
     in property <string> text;
     in property <bool> on;
-    height: 32px; radius: 16px; ring: 0px;
+    height: 32px; radius: 16px; ring: 0px; over: true;
     Rectangle { border-radius: 16px; background: root.hover && !on ? Theme.c.paper-2 : transparent; animate background { duration: Theme.still ? 0ms : 110ms; } }
     Body { text: root.text; font-weight: on ? 700 : 500; horizontal-alignment: center; vertical-alignment: center; }
 }
@@ -345,6 +375,7 @@ export component Panel inherits Window {
     in property <string> sites-note;
     in property <string> version;
     in-out property <int> erase;
+    in property <bool> can-erase: true;
     in property <int> answer: -1;
     in property <image> eye-away;
     in property <image> eye-you;
@@ -400,7 +431,7 @@ export component Panel inherits Window {
                 if mode == 0 && (view == 1 || view == 2) && apps.length > 0: Rectangle { height: 4px; }
                 if mode == 0 && (view == 1 || view == 2) && apps.length > 0: Apps { rows: apps; facts: facts; chosen: chosen-app; pick(i) => { Cece.act("row", i); } }
                 if view == 3 && mode != 1: Settings {
-                    say: say; under: under; level: level; level-note: level-note; hush: hush; sites: sites; startup: startup; limits: limits; ends: ends; sites-note: sites-note; version: version; erase <=> root.erase; arrive: arrive;
+                    say: say; under: under; level: level; level-note: level-note; hush: hush; sites: sites; startup: startup; limits: limits; ends: ends; sites-note: sites-note; version: version; erase: root.erase; can-erase: can-erase; arrive: arrive;
                 }
             }
         }

@@ -33,6 +33,10 @@ pub struct App {
     /// 0 is this week or month, -1 the one before
     pub week: i32,
     pub month: i32,
+    /// The question before erasing is up.
+    pub asking: bool,
+    /// The day the history was erased: until something is recorded, she greets a stranger.
+    pub erased: Option<Day>,
     pub held_app: Option<String>,
     pub held_day: Option<usize>,
     pub held_row: Option<usize>,
@@ -86,6 +90,26 @@ impl App {
         let t = self.lock();
         t.store.as_ref()?.remarks_since(self.now() - 2 * 86400).into_iter().rev().find(|r| r.day == self.today())
     }
+    /// A new line for this opening. One she has not shown yet goes first.
+    pub fn joke_for_opening(&self, dice: &mut impl FnMut(usize) -> usize) {
+        if self.set.timer().is_some() || self.set.hush || self.trouble.is_some() || self.first_launch() || self.remark().is_some_and(|r| !r.seen) { return }
+        let t = self.lock();
+        let Some(s) = &t.store else { return };
+        let now = cece::Now { at: self.now(), start_hour: self.set.start as u32, sites: self.set.sites, front: t.front_key() };
+        if let Some((l, f)) = cece::pick(s, &now, self.set.level, true, dice) { if s.add_remark(&l.text, &l.trigger, &cece::fill(&l.text, &f), now.at, self.today()).is_ok() { s.see_remarks() } }
+    }
+    /// What the minute brings: a finished week or month, or the next joke when the timer is up. True if she spoke.
+    pub fn speak(&self, dice: &mut impl FnMut(usize) -> usize) -> bool {
+        if self.set.hush || self.trouble.is_some() || self.first_launch() { return false }
+        let t = self.lock();
+        let Some(s) = &t.store else { return false };
+        let Some(front) = t.front_key() else { return false };
+        let now = cece::Now { at: self.now(), start_hour: self.set.start as u32, sites: self.set.sites, front: Some(front) };
+        if let Some(l) = cece::ready(s, &now, self.set.level, dice) { return s.add_remark(&l.text, &l.trigger, &l.text, now.at, self.today()).is_ok() }
+        if !self.set.timer().is_some_and(|every| cece::due(s, now.at, every)) { return false }
+        cece::pick(s, &now, self.set.level, false, dice).is_some_and(|(l, f)| s.add_remark(&l.text, &l.trigger, &cece::fill(&l.text, &f), now.at, self.today()).is_ok())
+    }
+    fn nothing(&self) -> &'static str { if self.erased == Some(self.today()) { "Hi. Have we met?" } else { "Nothing yet. Open something. I\u{2019}ll wait." } }
     fn daily(&self) -> Option<Remark> {
         if self.set.hush { return None }
         let t = self.lock();
@@ -98,13 +122,13 @@ impl App {
     }
 
     pub fn look(&self) -> Look {
-        if self.trouble.is_some() { Look::Alarmed } else if self.set.hush { Look::Asleep } else if self.first_launch() { Look::Pleased } else if self.view == View::Settings { self.level_look() } else if self.daily().or_else(|| self.remark()).is_none() { Look::Bored } else { self.level_look() }
+        if self.trouble.is_some() { Look::Alarmed } else if self.set.hush { Look::Asleep } else if self.asking { Look::Bored } else if self.first_launch() { Look::Pleased } else if self.view == View::Settings { self.level_look() } else if self.daily().or_else(|| self.remark()).is_none() { Look::Bored } else { self.level_look() }
     }
     fn level_look(&self) -> Look { [Look::Flat, Look::Smirk, Look::Pleased][self.set.level as usize] }
     pub fn face(&self, size: f32, scale: f32) -> Image { image(&face::draw((size * scale).round() as u32, self.set.color, self.mover.pose())) }
     pub fn face_size(&self, card: bool) -> f32 {
         if card { return 84. }
-        match self.view { View::Settings if !self.first_launch() => 64., View::Week if self.trouble.is_none() => 38., View::Month if self.trouble.is_none() => 68., _ => 92. }
+        match self.view { View::Settings if !self.first_launch() => if self.asking { 92. } else { 64. }, View::Week if self.trouble.is_none() => 38., View::Month if self.trouble.is_none() => 68., _ => 92. }
     }
 
     fn today_tiles(&self, total: i64, apps: &[Used], was: &[Used], compared: bool, most: usize, height: f32, joke: Option<&Remark>) -> (Tile, Vec<Tile>, f32) {
@@ -165,7 +189,7 @@ impl App {
         }
         if total < 60 && said.is_none() {
             let hush = self.set.hush;
-            c.set_say(if hush { figure("Hush", 262.) } else { say("Nothing yet. Open something. I\u{2019}ll wait.", 262., CARD) });
+            c.set_say(if hush { figure("Hush", 262.) } else { say(self.nothing(), 262., CARD) });
             c.set_plain(if hush { "No apps to show yet." } else { "An app shows up here after two seconds of use." }.into());
             return;
         }
@@ -233,7 +257,7 @@ impl App {
         let (total, apps, was, before, day) = self.day_data();
         if total < 60 {
             p.set_mode(3); p.set_under("".into());
-            p.set_say(if self.set.hush { figure("Hush", 304.) } else { say("Nothing yet. Open something. I\u{2019}ll wait.", 304., PANEL) });
+            p.set_say(if self.set.hush { figure("Hush", 304.) } else { say(self.nothing(), 304., PANEL) });
             p.set_plain("An app shows up here after two seconds of use.".into());
             return;
         }
@@ -263,7 +287,7 @@ impl App {
         let line = self.remark().filter(|r| r.trigger == trigger && at == -1);
         match line {
             Some(r) => { p.set_say(say(&r.text, 304., TIGHT)); p.set_under("".into()); p.set_total(clock::span(total).into()) }
-            None if used == 0 && !self.set.hush => { p.set_say(say(&if s.running { "Nothing yet. Open something. I\u{2019}ll wait.".to_string() } else { format!("Nothing all {word}. I hope it was a beach.") }, 304., TIGHT)); p.set_under("".into()); p.set_total("0m".into()) }
+            None if used == 0 && !self.set.hush => { p.set_say(say(&if s.running { self.nothing().to_string() } else { format!("Nothing all {word}. I hope it was a beach.") }, 304., TIGHT)); p.set_under("".into()); p.set_total("0m".into()) }
             None => self.quiet(p, &clock::span(total), &if s.running { format!("This {word} so far") } else { format!("All {word}") }),
         }
         p.set_note(if used == 0 { if s.running { "Days fill in as you use the PC.".into() } else { "The PC was off, or nobody touched it.".into() } } else if used == 1 { "1 day used".into() } else { format!("{} a day, {used} days used", clock::span(mean)).into() });
@@ -315,7 +339,8 @@ impl App {
         if let Some(m) = update(p.get_limits(), self.set.labels().map(SharedString::from).to_vec()) { p.set_limits(m) }
         if let Some(m) = update(p.get_ends(), self.set.ends().to_vec()) { p.set_ends(m) }
         p.set_sites_note(if self.set.sites { "Page titles are read, then forgotten. Chrome hides which windows are Incognito, so they count." } else { "Browsers count as one app, video included. Page titles are not read at all." }.into());
-        p.set_version(concat!("Side-eye ", env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"), " by Sadiq Ali. Nothing leaves this PC.").into());
+        p.set_can_erase(self.trouble.is_none());
+        p.set_version(concat!("Side-eye ", env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"), " by Sadiq Ali").into());
     }
     /// How each level sounds, right where it is chosen.
     fn sample(&self) -> String { ["Figma, 6 hours. The rectangle was fine the first time.", "You ignored me all day. Do it again tomorrow.", "Gone two hours. I\u{2019}d picked your casket."][self.set.level as usize].into() }

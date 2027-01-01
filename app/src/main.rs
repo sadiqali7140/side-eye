@@ -40,22 +40,22 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64 }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64 }
 
 fn main() {
     unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     let quiet = std::env::args().any(|a| a == "--quiet");
     // a second copy only asks the first one to open
-    let lock = unsafe { CreateMutexW(std::ptr::null(), 0, sys::wide("Local\\side-eye").as_ptr()) };
+    let lock = unsafe { CreateMutexW(std::ptr::null(), 0, sys::wide(&format!("Local\\{}", sys::hub())).as_ptr()) };
     if !lock.is_null() && unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-        unsafe { let first = FindWindowW(sys::wide(sys::HUB_CLASS).as_ptr(), std::ptr::null()); if !first.is_null() { AllowSetForegroundWindow(ASFW_ANY); PostMessageW(first, SHOW, 0, 0); } }
+        unsafe { let first = FindWindowW(sys::wide(&sys::hub()).as_ptr(), std::ptr::null()); if !first.is_null() { AllowSetForegroundWindow(ASFW_ANY); PostMessageW(first, SHOW, 0, 0); } }
         return;
     }
     std::panic::set_hook(Box::new(|p| sys::note(&format!("panic {}", p.location().map(|l| format!("{}:{}", l.file().rsplit(['/', '\\']).next().unwrap_or(""), l.line())).unwrap_or_default()))));
     win::Host::start();
     sys::register(sys::SURFACE_CLASS, Some(win::surface_proc));
-    sys::register(sys::HUB_CLASS, Some(hub));
-    let hwnd = unsafe { CreateWindowExW(WS_EX_TOOLWINDOW, sys::wide(sys::HUB_CLASS).as_ptr(), sys::wide("Side-eye").as_ptr(), WS_POPUP, 0, 0, 0, 0, std::ptr::null_mut(), std::ptr::null_mut(), sys::instance(), std::ptr::null()) };
+    sys::register(&sys::hub(), Some(hub));
+    let hwnd = unsafe { CreateWindowExW(WS_EX_TOOLWINDOW, sys::wide(&sys::hub()).as_ptr(), sys::wide("Side-eye").as_ptr(), WS_POPUP, 0, 0, 0, 0, std::ptr::null_mut(), std::ptr::null_mut(), sys::instance(), std::ptr::null()) };
 
     let (store, trouble) = match Store::open(&store::default_path()) { Ok(s) => (Some(s), None), Err(t) => { sys::note(&format!("open-{t:?}")); (None, Some(t)) } };
     let set = store.as_ref().map(Settings::load).unwrap_or(Settings { welcomed: true, ..Default::default() });
@@ -63,8 +63,8 @@ fn main() {
     let shared = Shared::new(tracker.clone(), set.sites);
     shared.start();
     let still = sys::still();
-    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32 };
+    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), still, mover: Mover::new(), clock: None, set };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32 };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -192,9 +192,11 @@ impl Side {
         if ready { self.app.trouble = found }
     }
 
+    /// Call before anything is drawn.
+    fn opening(&mut self) { if self.openings.open(Instant::now()) { let mut dice = self.roll(); self.app.joke_for_opening(&mut dice) } }
     fn show_card(&mut self) {
         if !matches!(self.open, Open::None) { return }
-        self.shared.flush(); self.trouble();
+        self.shared.flush(); self.trouble(); self.opening();
         let Ok(c) = Card::new() else { return };
         self.wire(c.global::<Cece>());
         let _ = c.show();
@@ -207,7 +209,7 @@ impl Side {
     }
     fn show_panel(&mut self, reset: bool) {
         self.close();
-        self.shared.flush(); self.trouble();
+        self.shared.flush(); self.trouble(); self.opening();
         if reset { self.app.open_at() }
         let Ok(p) = Panel::new() else { return };
         self.wire(p.global::<Cece>());
@@ -248,6 +250,8 @@ impl Side {
     }
     fn close(&mut self) {
         if matches!(self.open, Open::None) { return }
+        if !matches!(self.open, Open::Menu(..)) { self.openings.close(Instant::now()) }
+        self.app.asking = false;
         self.open = Open::None; self.off = None; self.swap = None; self.closed = Instant::now(); self.app.tried = false;
     }
     /// Puts new numbers on whatever is open.
@@ -265,19 +269,9 @@ impl Side {
         if !matches!(self.open, Open::None | Open::Menu(..)) { self.shared.flush(); self.refresh() }
     }
     fn speak(&mut self) {
-        if self.app.set.hush || self.app.trouble.is_some() || self.app.first_launch() || sys::idle() > 60 { return }
+        if sys::idle() > 60 { return }
         let mut dice = self.roll();
-        let level = self.app.set.level;
-        let said = {
-            let t = self.app.lock();
-            let Some(s) = &t.store else { return };
-            let Some(front) = t.front_key() else { return };
-            let now = cece::Now { at: clock::now(), start_hour: self.app.set.start as u32, sites: self.app.set.sites, front: Some(front) };
-            let day = clock::day_of(now.at, now.start_hour);
-            if let Some(l) = cece::ready(s, &now, level, &mut dice) { s.add_remark(&l.text, &l.trigger, &l.text, now.at, day).is_ok() }
-            else if let Some((l, f)) = cece::pick(s, &now, level, &mut dice) { s.add_remark(&l.text, &l.trigger, &cece::fill(&l.text, &f), now.at, day).is_ok() }
-            else { false }
-        };
+        let said = self.app.speak(&mut dice);
         // if you are already looking at her, the line simply appears
         if said { self.unseen = matches!(self.open, Open::None | Open::Menu(..)); if !self.unseen { if let Some(s) = &self.app.lock().store { s.see_remarks() } let l = self.app.look(); self.app.mover.set(l) } }
     }
@@ -316,7 +310,7 @@ impl Side {
     fn key(&mut self, vk: u16, down: bool, held: bool) {
         let ctrl = unsafe { GetKeyState(VK_CONTROL as i32) } < 0;
         let back = unsafe { GetKeyState(VK_SHIFT as i32) } < 0;
-        if down && vk == VK_ESCAPE { return self.close() }
+        if down && vk == VK_ESCAPE { return if self.app.asking { self.ask(false) } else { self.close() } }
         if down { self.keys(true) }
         // Ctrl+Tab, Page Up and Page Down go from view to view
         let turn = match vk { VK_TAB if ctrl => if back { -1 } else { 1 }, VK_NEXT => 1, VK_PRIOR => -1, _ => 0 };
@@ -332,10 +326,18 @@ impl Side {
     }
     fn row(&self) -> u32 { match &self.open { Open::Panel(p, _) if self.app.view == View::Month && p.global::<Cece>().get_hint().contains(':') => 7, _ => 1 } }
 
+    /// The question before erasing. She leaves her place by the joke and comes up behind it.
+    fn ask(&mut self, on: bool) {
+        self.app.asking = on;
+        if let Open::Panel(p, _) = &self.open { p.global::<Cece>().set_asking(on); p.set_erase(on as i32); p.global::<Cece>().set_duck(0.) }
+        let l = self.app.look(); self.app.mover.set(l);
+        self.paint_face();
+    }
     fn turn(&mut self, to: i32) {
+        self.app.asking = false;
         self.app.view = [View::Today, View::Week, View::Month, View::Settings][to.clamp(0, 3) as usize];
         self.app.held_day = None; self.app.held_app = None; self.app.held_row = None;
-        if let Open::Panel(p, _) = &self.open { p.set_erase(0); p.global::<Cece>().set_hint("".into()); p.global::<Cece>().set_duck(0.) }
+        if let Open::Panel(p, _) = &self.open { p.global::<Cece>().set_asking(false); p.set_erase(0); p.global::<Cece>().set_hint("".into()); p.global::<Cece>().set_duck(0.) }
         self.shared.flush(); self.refresh();
     }
     /// She drops behind one day and comes up behind another.
@@ -391,9 +393,12 @@ impl Side {
             "erase" => {
                 let ok = { let mut t = self.app.lock(); let now = clock::now(); let ok = t.store.as_ref().is_some_and(|s| s.erase().is_ok()); if ok { t.forget(now) } ok };
                 self.unseen = false;
-                if !ok { sys::note("erase-failed"); if let Open::Panel(p, _) = &self.open { p.set_erase(3) } }
-                self.refresh();
+                if ok { self.app.erased = Some(self.app.today()); self.turn(0); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }
+                else { sys::note("erase-failed"); self.ask(false); if let Open::Panel(p, _) = &self.open { p.set_erase(3) } }
             }
+            "ask" => self.ask(n == 1),
+            // she only looks at you when you reach for Erase
+            "reach" => if self.app.asking && !self.app.set.hush { self.app.mover.set(if n == 1 { face::Look::Flat } else { face::Look::Bored }) },
             "retry" => {
                 self.app.tried = true;
                 if self.shared.dead.swap(false, Relaxed) { self.shared.start() }

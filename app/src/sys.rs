@@ -10,7 +10,10 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPU
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 pub const SURFACE_CLASS: &str = "side-eye-surface";
-pub const HUB_CLASS: &str = "side-eye-hub";
+/// Names this copy to Windows. One with its own data file is a separate Side-eye and does not answer for the real one.
+pub fn hub() -> String {
+    match std::env::var("SIDE_EYE_DATA") { Ok(p) => format!("side-eye-hub-{:08x}", p.bytes().fold(0x811c9dc5u32, |h, b| (h ^ b as u32).wrapping_mul(0x01000193))), Err(_) => "side-eye-hub".into() }
+}
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 pub fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }

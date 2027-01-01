@@ -1,10 +1,10 @@
 # Side-eye, the app
 
-A tray app for Windows 11 in Rust and Slint. It records which app or site is in front, shows the totals, and lets Cece comment on them. The design is in [`design/hallmark/side-eye`](../design/hallmark/side-eye/) and the spec in [`docs/egm/design_draft.md`](../docs/egm/design_draft.md).
+A tray app for Windows 11 in Rust and Slint. It records which app or site is in front, shows the totals, and lets Cece comment on them. The design is in [`design/hallmark/side-eye`](../design/hallmark/side-eye/) and the spec is `docs/designs/side-eye.md` on `main`.
 
 ## Run it
 
-`side-eye.exe` is the whole program. Put it anywhere and open it. Your data is in `%LOCALAPPDATA%\side-eye\side-eye.db`. Set `SIDE_EYE_DATA` to another file to try things without touching your own.
+`side-eye.exe` is the whole program. Put it anywhere and open it. Your data is in `%LOCALAPPDATA%\side-eye\side-eye.db`. Set `SIDE_EYE_DATA` to another file to try things without touching your own. A copy started that way runs beside the real one.
 
 ## Build it
 
@@ -32,6 +32,15 @@ cargo build --release
 | `src/app.rs`, `src/fit.rs` | Numbers and jokes, ready for the screen |
 | `src/win.rs`, `src/tray.rs`, `src/main.rs` | Windows, the tray icon, clicks and keys |
 | `ui/` | The screens. All four colors are in `ui/theme.slint` |
+
+## When she says something new
+
+New joke, in Settings, has two ways of working.
+
+* **On a timer,** every 30 minutes, 1 hour (the default), 2 hours or 3 hours: her eye turns to you, and the line stays until the next one. If nothing new fits, she stays quiet.
+* **Every time you open it:** each opening of the card or panel brings another line. From card to panel is one opening, and so is coming back within 30 seconds. Her eye only turns for a finished week or month, and that line is shown before any new joke.
+
+No line comes back within 21 days. If you open Side-eye and everything that fits has been used, you get the one from longest ago. She brings up what she has mentioned least today first, then the rarest thing, then an app by name.
 
 ## Different from the spec
 
