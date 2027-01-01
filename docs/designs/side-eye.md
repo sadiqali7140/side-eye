@@ -1,8 +1,25 @@
 # Side-eye
 
 *   **Author:** Sadiq Ali
-*   **Status:** In review. All four stages approved by the author on 2027-01-02
+*   **Status:** Approved. Built in `app/` on `claude/design-hallmark-5ae839`, waiting for the author to try it
 *   **Date:** 2027-01-01
+
+--------------------------------------------------------------------------------
+
+## As Built
+
+The author asked for the whole app to be built without stopping, so it was finished before parts 3 and 4 of this document were written. Where the two differ, the app is right and this list says how.
+
+| This document says | The app does |
+|---|---|
+| Slint draws Cece's face from shapes | Rust draws her as a picture with `tiny-skia`. The same code draws the taskbar eye, so there are no ready-made eye pictures |
+| Slint owns the windows, and Windows rounds the corners | Slint draws into memory and Side-eye shows the result, so corners and shadow are smooth. Screen readers cannot read the panel |
+| Private windows count as the browser where the title shows it | Works in Edge and Firefox. Chrome does not show it, so Incognito is recorded like any window. Settings says so. Other browsers are unchecked |
+| Libraries and file names in the build plan | See `app/Cargo.toml` and `app/README.md` |
+| Trigger limits in the build plan | See `app/src/cece.rs`. They are close, not identical |
+| Phases 0 to 4, each with a check by the author | Done in one go. The author's checks come together, at the start of Phase 5 |
+
+**Not checked yet:** hovering on the real icon, live recording, a real taskbar, and the 5% accuracy test. The PC was locked while the app was built.
 
 --------------------------------------------------------------------------------
 
