@@ -23,7 +23,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::HiDpi::*;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
-use windows_sys::Win32::UI::Shell::{NIN_POPUPOPEN, NIN_SELECT};
+use windows_sys::Win32::UI::Shell::{NIN_POPUPCLOSE, NIN_POPUPOPEN, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 const NIN_KEYSELECT: u32 = NIN_SELECT | 1;
@@ -31,6 +31,8 @@ const SHOW: u32 = WM_APP + 2;
 const GAP: f32 = 12.;
 /// How long the pointer may be off both the eye and the card.
 const GRACE: Duration = Duration::from_millis(250);
+/// How long the pointer has to rest on the eye before the card comes, so passing over it does nothing.
+const REST: Duration = Duration::from_millis(400);
 
 enum Open { None, Card(Card, Surface), Panel(Panel, Surface), Menu(Menu, Surface) }
 impl Open {
@@ -40,7 +42,7 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version> }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant> }
 
 fn main() {
     if let Some(code) = update::asked() { std::process::exit(code) }
@@ -65,7 +67,7 @@ fn main() {
     shared.start();
     let still = sys::still();
     let app = App { tracker, trouble, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -129,6 +131,7 @@ impl Side {
                 if let Some(s) = slint::platform::duration_until_next_timer_update() { w = w.min(s) }
                 if !matches!(self.open, Open::None | Open::Menu(..)) { w = w.min(self.app.mover.due().saturating_duration_since(Instant::now())) }
                 if matches!(self.open, Open::Card(..)) || self.stray() { w = w.min(Duration::from_millis(60)) }
+                if let Some(t) = self.resting { w = w.min((t + REST).saturating_duration_since(Instant::now())) }
                 w.as_millis() as u32 + 1
             };
             unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
@@ -140,6 +143,7 @@ impl Side {
         if now.duration_since(self.minute) >= Duration::from_secs(60) { self.minute = now; self.every_minute() }
         let mut busy = self.eye.tick(now);
         self.icon();
+        self.rested(now);
         self.watch_pointer(now);
         self.swap_perch(now);
         let moving = !matches!(self.open, Open::None | Open::Menu(..)) && { let before = self.app.mover.pose(); let on = self.app.mover.tick(now); if before != self.app.mover.pose() { self.paint_face() } on };
@@ -161,6 +165,14 @@ impl Side {
         }
     }
 
+    /// Opens the card once the pointer has stayed on the eye long enough.
+    fn rested(&mut self, now: Instant) {
+        let Some(t) = self.resting else { return };
+        let p = sys::cursor();
+        // a tray icon under the arrow has no place of its own; then Windows says when the pointer leaves
+        let on = self.tray.place().is_none_or(|r| p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom);
+        if !on { self.resting = None } else if now.duration_since(t) >= REST { self.resting = None; self.show_card() }
+    }
     /// The card closes when the pointer has left both it and the eye.
     fn watch_pointer(&mut self, now: Instant) {
         let card = matches!(self.open, Open::Card(..));
@@ -317,7 +329,12 @@ impl Side {
     }
     fn tray_event(&mut self, what: u32) {
         match what {
-            NIN_POPUPOPEN => self.show_card(),
+            NIN_POPUPOPEN => { self.resting.get_or_insert(Instant::now()); return }
+            NIN_POPUPCLOSE => { self.resting = None; return }
+            NIN_SELECT | NIN_KEYSELECT | WM_CONTEXTMENU => self.resting = None,
+            _ => {}
+        }
+        match what {
             NIN_SELECT | NIN_KEYSELECT => {
                 // the click that closed the panel by taking its focus must not open it again
                 let just = self.closed.elapsed() < Duration::from_millis(350);
