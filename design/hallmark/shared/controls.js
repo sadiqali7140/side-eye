@@ -24,7 +24,10 @@ window.Controls = function (root, get, send) {
   for (const k in D.LINES) { const g = el('optgroup'); g.label = k[0].toUpperCase() + k.slice(1); D.LINES[k].forEach((l) => g.append(opt(l, l.replace('|', ' ')))); pick.append(g); }
   pick.addEventListener('change', () => send('line', pick.value));
   sync.push((s) => { pick.querySelectorAll('option').forEach((o) => (o.disabled = !s.sites && D.aboutSite(o.value))); pick.value = s.joke ? s.line : 'none'; });
-  group('Cece', pick, row(chip('New remark arrives', null, () => send('arrive')), chip('Hush', (s) => s.hush, () => send('hush', !get().hush))));
+  /* only side-eye/ sets "every": with a new joke at each opening, nothing arrives in between */
+  const arrive = chip('New remark arrives', null, () => send('arrive'));
+  sync.push((s) => { arrive.disabled = s.every === 'open'; arrive.title = arrive.disabled ? 'New joke is set to every time you open it' : ''; });
+  group('Cece', pick, row(arrive, chip('Hush', (s) => s.hush, () => send('hush', !get().hush))));
   set('Track websites', 'sites', [[true, 'On'], [false, 'Off']], (s) => s.sites);
   set('Taskbar', 'bar', [['dark', 'Dark'], ['light', 'Light']], (s) => s.bar);
   set('Wallpaper', 'desk', [['dusk', 'Mid'], ['dark', 'Dark'], ['light', 'Light']], (s) => s.desk);

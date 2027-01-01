@@ -29,6 +29,7 @@ body { background: var(--strip-bg); font-synthesis: none; }
 .chip { cursor: pointer; white-space: nowrap; }
 @media (hover: hover) { .chip:hover { background: var(--strip-line); } }
 .chip:active { background: var(--strip-edge); }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
 .chip[aria-pressed="true"] { background: var(--strip-ink); color: var(--strip-bg); border-color: var(--strip-ink); }
 .pick { width: 100%; margin-bottom: var(--space-2xs); }
 .noscript { padding: var(--space-md); color: var(--strip-ink); }

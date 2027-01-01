@@ -94,7 +94,7 @@
 .view--settings .say .line { padding-bottom: var(--space-2xs); }
 .view--settings .say .peek { grid-area: 1 / 2 / 3 / 3; align-self: end; height: 52px; padding: 0; }
 .view--settings .say .avatar { width: 64px; height: 64px; }
-.slab--set { gap: 0; padding: var(--space-xs) var(--space-sm); }
+.slab--set { gap: 0; padding: var(--space-2xs) var(--space-sm); }
 .group-name { max-width: none; margin-bottom: var(--space-2xs); color: var(--color-accent); font: 800 var(--text-sm)/1.2 var(--font-display); letter-spacing: 0; }
 .slab--set .row { min-height: 30px; letter-spacing: -0.01em; }
 .panel .slab--set .switch { min-height: 30px; }
@@ -103,8 +103,10 @@
 .switch-word, .tint-name { color: var(--soft); font-weight: 700; }
 .switch[aria-checked="true"] .switch-word { color: var(--color-accent); }
 .row-help { padding-bottom: 0; color: var(--soft); font-size: var(--text-xs); }
-/* the extra help line borrows its room from the groups, so nothing has to scroll */
-.view--settings:has(.row--help) .slab--set, .is-hush .view--settings .slab--set { padding-block: var(--space-2xs); }
+/* her face is right there, so her name stays for screen readers only, and the line is a size smaller. That is the room for nine settings. */
+.view--settings .say .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.view--settings .say .fact, .view--settings .say .under { margin-top: 0; font-size: var(--text-sm); }
+/* the extra help line borrows its room from the group's name, so nothing has to scroll */
 .view--settings:has(.row--help) .group-name { margin-bottom: 0; }
 /* three limits side by side: what it is, then less, the value, more */
 .dials { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--space-2xs); margin-inline: calc(-1 * var(--space-2xs)); }
@@ -117,5 +119,25 @@
 @media (hover: hover) { .panel .dials .square:not(:disabled):hover { background: var(--color-rule); } }
 .panel .dials .square:active { background: var(--color-accent); color: var(--color-accent-ink); }
 .panel .dials .square:disabled { background: transparent; }
-.credits { margin-top: 0; color: var(--soft); }
+.row--every .stepper { gap: var(--space-3xs); }
+.row--every output { min-width: 9.6em; }
+/* last row: erase on the left, apart from the groups, then the credit */
+.last { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); padding-top: var(--space-2xs); }
+.panel .quiet { position: relative; flex: none; min-height: 32px; white-space: nowrap; padding: 0 var(--space-sm); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--soft); font-weight: 700; }
+@media (hover: hover) { .panel .quiet:not(:disabled):hover { background: var(--color-paper-2); color: var(--color-ink); } }
+.panel .quiet:not(:disabled):active { background: var(--color-accent); color: var(--color-accent-ink); transform: scale(0.96); }
+.credits { margin-top: 0; color: var(--soft); text-align: right; }
+
+/* ---------- the question before erasing ---------- */
+.view--settings { position: relative; }
+.view--settings > * { transition: opacity var(--t-out) var(--ease-out); }
+.is-asking > :not(.wipe) { opacity: 0.3; }
+.wipe { position: absolute; inset: auto var(--space-xs) var(--space-xs); z-index: var(--z-base); animation: arrive 160ms var(--ease-out); }
+.in-b .wipe .peek { height: 76px; padding-left: var(--space-md); }
+.wipe-body { display: grid; gap: var(--space-xs); padding: var(--space-md); border-radius: 16px; background: var(--color-paper-3); box-shadow: inset 0 0 0 2px var(--color-accent); }
+.wipe-q { max-width: none; font: 800 var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.02em; }
+.wipe .pairbtn { margin-top: var(--space-2xs); }
+.panel .wipe .btn { min-height: 40px; margin: 0; justify-self: stretch; }
+@media (hover: none) { .tints label { margin-block: -3px; } .panel .quiet::before { content: ""; position: absolute; inset: -6px; } .panel .wipe .btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .wipe { animation: none; } .view--settings > * { transition: none; } }
 .reading { color: var(--soft); }

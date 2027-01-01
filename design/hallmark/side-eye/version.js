@@ -55,10 +55,57 @@
   const foot = (x) => K.h('div', { class: 'foot' }, x.sum && K.h('b', {}, x.sum), x.read.node);
   const trio = (x) => K.h('div', { class: 'trio', role: 'group', 'aria-label': 'Top three apps' }, x.apps.map((a, i) => x.app(i, { class: 'mini rank-' + (i + 1) }, K.h('span', { class: 'app' }, a[0]), K.h('span', { class: 'time' }, K.time(a[1])), K.h('i', { class: 'share', style: { '--share': (a[1] / x.total * 100).toFixed(1) + '%' } }))));
 
+  /* ---------- New joke: on a timer, or a different line at every opening ---------- */
+  const EVERY = [['open', 'Every time I open it'], [30, 'Every 30 minutes'], [60, 'Every hour'], [120, 'Every 2 hours'], [180, 'Every 3 hours']], SAME = 30000;
+  let every = 2, up = false, shutAt = null, seen = null;
+  function newJoke() {
+    const out = K.h('output', { 'aria-live': 'polite' }), b = {};
+    const sync = () => { out.textContent = EVERY[every][1]; b[-1].disabled = !every; b[1].disabled = every === EVERY.length - 1; };
+    [[-1, 'more often', 'M2 6 L10 6'], [1, 'less often', 'M2 6 L10 6 M6 2 L6 10']].forEach(([d, word, path]) => {
+      b[d] = K.h('button', { type: 'button', class: 'square', id: 'every' + d, 'aria-label': 'New joke, ' + word, onclick: () => {
+        every += d; K.S.every = EVERY[every][0]; if (K.S.every === 'open') K.S.unread = false;
+        sync(); if (b[d].disabled) b[-d].focus(); K.tell();
+      } }, K.icon(path));
+    });
+    sync();
+    return K.h('div', { class: 'row row--every', role: 'group', 'aria-label': 'New joke' }, K.h('span', {}, 'New joke'), K.h('span', { class: 'stepper' }, b[-1], out, b[1]));
+  }
+  /* Called before every draw. Card to panel never closes, so it is one opening, and so is coming back within 30 seconds.
+     A line the prototype's own controls just chose is left alone. */
+  function shown(now) {
+    const S = K.S, key = () => S.joke + S.line;
+    if (now && !up && every === 0 && shutAt != null && Date.now() - shutAt >= SAME && seen === key() && ['normal', 'long'].includes(S.data)) {
+      const pool = K.linesFor(S.level); S.line = pool[(pool.indexOf(S.line) + 1) % pool.length]; S.joke = true;
+    }
+    if (up && !now) shutAt = Date.now();
+    up = now; seen = key();
+  }
+
+  /* ---------- Erase history: the button opens a question over the lower half of Settings ---------- */
+  let keep = null;
+  function eraser(credits) {
+    const bad = K.S.data === 'broken';
+    const ask = K.h('button', { type: 'button', class: 'quiet', id: 'erase', 'aria-haspopup': 'dialog', disabled: bad, title: bad && 'Not while the file can’t be read', onclick: () => {
+      const view = ask.closest('.view'), rest = [...view.children], face = K.eye(44, { pose: K.S.hush ? 'hush' : 'away' });
+      /* she only looks at you when you reach for Erase */
+      const look = (to) => () => K.S.hush || Avatar.set(face, to, 200), kept = K.h('button', { type: 'button', class: 'btn btn--primary', id: 'keep', onclick: () => keep() }, 'Keep');
+      const gone = K.h('button', { type: 'button', class: 'btn', id: 'erase-yes', onpointerenter: look('flat'), onpointerleave: look('bored'), onfocus: look('flat'), onblur: look('bored'), onclick: () => {
+        keep = null; Object.assign(K.S, { data: 'nothing', greet: 'Hi.|Have we met?', unread: false, pick: {} }); K.open('today', 'tab'); K.say('History erased.');
+      } }, 'Erase');
+      const sheet = K.h('div', { class: 'wipe', role: 'alertdialog', 'aria-labelledby': 'wipe-q', 'aria-describedby': 'wipe-d' }, K.h('span', { class: 'peek' }, face),
+        K.h('div', { class: 'wipe-body' }, K.h('h2', { class: 'wipe-q', id: 'wipe-q' }, 'Forget everything?'), K.h('p', { id: 'wipe-d' }, 'I won’t remember you. This can’t be undone.'), K.h('div', { class: 'pairbtn' }, kept, gone)));
+      rest.forEach((n) => { n.inert = true; });
+      view.classList.add('is-asking'); view.append(sheet); kept.focus({ preventScroll: true });
+      keep = () => { keep = null; if (!sheet.isConnected) return false; sheet.remove(); view.classList.remove('is-asking'); rest.forEach((n) => { n.inert = false; }); ask.focus({ preventScroll: true }); return true; };
+    } }, 'Erase history');
+    return K.h('div', { class: 'last' }, ask, credits);
+  }
+
   window.VERSION = {
+    shown, escape: () => !!keep && keep(),
     id: 'b', kit: K, credit: 'Set in Gabarito and Manrope.',
     eye: { build, wide: 1.6, poses: { away: { gx: 1, gy: 0.2, lid: 0.5 }, you: { gx: 0, gy: 0, lid: 0.22 }, hush: { gx: 0, gy: 0, lid: 1 }, dead: { gx: 0, gy: 0, lid: 0, dead: true } } },
-    joke: { font: '800 *px Gabarito', big: [[40, 2], [34, 2], [30, 3], [26, 4], [22, 9]], panel: [[36, 1], [30, 2], [26, 3], [22, 9]], tight: [[28, 1], [24, 2], [21, 9]], set: [[26, 1], [21, 9]], figure: [[52, 1], [44, 1], [36, 2]] },
+    joke: { font: '800 *px Gabarito', big: [[40, 2], [34, 2], [30, 3], [26, 4], [22, 9]], panel: [[36, 1], [30, 2], [26, 3], [22, 9]], tight: [[28, 1], [24, 2], [21, 9]], set: [[24, 1], [19, 9]], figure: [[52, 1], [44, 1], [36, 2]] },
     card: (x) => [say(x.m, 262, 'big'), x.plain ? K.h('p', { class: 'note' }, x.plain) : [K.h('div', { class: 'seam' }, peek(x.m, 40), sum(x, x.m.line && x.total)), wall(Object.assign({}, x, { t: Object.assign({}, x.t, { apps: x.apps }) }), 268, 116)]],
     today: (x) => [say(x.m, 304, 'panel'), x.empty ? K.h('div', { class: 'under-peek' }, peek(x.m, 44), K.h('p', { class: 'slab note' }, x.note)) : [K.h('div', { class: 'seam' }, peek(x.m, 44), sum(x, x.m.line && K.time(x.t.total))), wall(x, 308, 222, true)]],
     week: (x) => [say(x.m, 304, 'tight'), x.pager, K.h('div', { class: 'week', role: 'group', 'aria-label': 'Time per day' }, mean(x) > 0 && K.h('i', { class: 'mean', style: { '--mean': (mean(x) / x.max).toFixed(3) } }),
@@ -68,9 +115,10 @@
       K.h('div', { class: 'cal', role: 'group', 'aria-label': 'Days of ' + x.o.label }, Array.from({ length: x.first }, () => K.h('span')), Array.from({ length: x.count }, (_, i) => { const v = x.o.days[i]; return x.day(i, { class: 'day heat-' + (v == null ? 'later' : !v ? 0 : Math.min(4, 1 + Math.floor(v / x.max * 3.999))) }, String(i + 1)); }))), foot(x), x.facts && [trio(x), x.facts]],
     /* grouped by what a setting is about: her, the counting, this PC */
     settings: (x) => {
-      const [hush, sites, idle, video, start, startup] = x.rows, oneLine = (c) => { c.lastChild.remove(); c.title = 'Set in Gabarito and Manrope'; return c; }, dial = (row, name) => { row.firstChild.textContent = name; return row; }, group = (title, shown, ...kids) => K.h('section', { class: 'slab slab--set', 'aria-label': title }, shown && K.h('h2', { class: 'group-name' }, title), kids);
+      const [hush, sites, idle, video, start, startup] = x.rows, small = (c) => { c.replaceChildren(K.h('p', {}, 'Side-eye 1.0 by Sadiq Ali'), K.h('p', {}, 'Nothing leaves this PC.')); c.title = 'Set in Gabarito and Manrope'; return c; }, dial = (row, name) => { row.firstChild.textContent = name; return row; }, group = (title, shown, ...kids) => K.h('section', { class: 'slab slab--set', 'aria-label': title }, shown && K.h('h2', { class: 'group-name' }, title), kids);
+      const help = sites.querySelector('.row-help'); if (help) help.textContent = 'Browsers are one app. Video stops at the idle limit.';
       const top = say(x.m, 230, 'set'); top.append(peek(x.m, 34));
-      return [top, group('Cece', false, x.level, hush), group('What counts as time', true, K.h('div', { class: 'dials' }, dial(idle, 'Idle limit'), dial(video, 'Video limit'), dial(start, 'New day at')), sites), group('On this PC', true, x.color, startup), oneLine(x.credits)];
+      return [top, group('Cece', false, x.level, newJoke(), hush), group('What counts as time', true, K.h('div', { class: 'dials' }, dial(idle, 'Idle limit'), dial(video, 'Video limit'), dial(start, 'New day at')), sites), group('On this PC', false, x.color, startup), eraser(small(x.credits))];
     },
     first: (x) => [say(x.m, 304, 'panel'), K.h('div', { class: 'under-peek' }, peek(x.m, 44), K.h('div', { class: 'slab' }, x.ask, x.how)), x.done],
     broken: (x) => [say(x.m, 304, 'panel'), K.h('div', { class: 'under-peek' }, peek(x.m, 44), K.h('div', { class: 'slab' }, x.note, x.retry))]

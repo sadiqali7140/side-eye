@@ -16,7 +16,7 @@ The author picked B and asked for a night mode first, then other colors, and a f
 * **Quick switch:** the split circle beside her name. Each click moves to the next color. Settings has a "Color" row with all four.
 * **Night has no bright surface.** The biggest app's tile is a dim rose instead of cream, and the prototype page is dark too.
 * The choice is remembered.
-* **This adds an eighth setting.** The main brief says seven, so it needs updating.
+* **Settings now holds ten controls:** the brief's seven, plus Color, New joke and Erase history. The brief needs updating.
 * Settings puts Cece beside her line, which makes room for the new row.
 * B itself is unchanged in [b/](b/index.html). The colors are in [themes.css](side-eye/themes.css): one block of values per color, so adding another is quick.
 
@@ -27,6 +27,30 @@ The author picked B and asked for a night mode first, then other colors, and a f
 **Polish, at the author's request.** Text color now has four jobs: bright for the number, soft for names, amber for more, green-blue for less. The big tile also shows its share, visits and longest stretch. The week has an average line. Settings is in three groups. A fresh reviewer had five findings: four are fixed. The font credit moved to a tooltip on the version line.
 
 **Her face is Knot,** chosen by the author: Bun's ink line with filled-in hair, small hoops and a choker. Add `&face=marks` (or any other face name) to the page's address to see another.
+
+### New joke and Erase history
+
+Both were asked for after the color round, and exist only in `side-eye/`.
+
+**New joke** sits under Joke level. It steps through every time I open it, 30 minutes, 1 hour (the default), 2 hours and 3 hours.
+
+* With "every time I open it", each opening of the card or panel shows the next line from the chosen level, in order, so none repeats until all have been shown.
+* Going from card to panel, changing tabs, or coming back within 30 seconds all count as the same opening.
+* Hush still wins. The eye never announces anything in this mode, so the prototype's "New remark arrives" button is off.
+* The prototype doesn't run the real timers. "New remark arrives" stands in for them.
+* Week, Month and the empty states keep their own lines.
+
+**Erase history** is the last thing in Settings, outside the groups.
+
+* The question slides up over the lower half of Settings. Keep is focused, Escape also keeps, and Cece looks away until you reach for Erase.
+* After Erase, Today, Week, Month and the card are empty, and she says "Hi. Have we met?" Settings don't change.
+* It's off while the file can't be read, because nothing could be promised then. That was my choice.
+
+**How it all fits without scrolling:** her name is hidden in Settings because her face is there, her line is one size smaller, the "On this PC" heading is gone, and the Track websites help is now one line: "Browsers are one app. Video stops at the idle limit."
+
+**Checks:** 54 checks pass for the two additions with mouse, keyboard and touch, including text contrast in all four colors. Settings was also measured with every sample line, every joke level, websites on and off, hushed, empty and broken, at desktop and phone size: nothing scrolls. Pictures: [Settings](side-eye/settings-night.png), [the question](side-eye/erase-night.png).
+
+**In `shared/`:** the core calls two optional hooks, `shown` and `escape`, that only this design defines. Versions A to D look and behave as before.
 
 Cece's face has its own page and notes in [avatar/](avatar/index.html).
 

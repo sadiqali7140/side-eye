@@ -92,7 +92,7 @@
     return { figure, under, pose: 'away', tone: 'quiet' };
   }
   const todayData = () => (S.data === 'long' ? D.LONG : S.sites ? D.TODAY : D.TODAY_APPS_ONLY);
-  const todayMood = () => (S.data === 'nothing' ? mood(D.SPECIAL.nothing, 'Nothing yet', 'Recording starts with the next app you use') : mood(S.joke ? S.line : null, time(todayData().total), 'Today so far'));
+  const todayMood = () => (S.data === 'nothing' ? mood(S.greet || D.SPECIAL.nothing, 'Nothing yet', 'Recording starts with the next app you use') : mood(S.joke ? S.line : null, time(todayData().total), 'Today so far'));
   const linesFor = (level) => D.LINES[level].filter((l) => S.sites || !D.aboutSite(l));
   function setSites(on) {
     S.sites = on;
@@ -153,7 +153,7 @@
     const at = fresh ? 0 : S[kind], of = fresh ? 1 : (wk ? D.WEEKS : D.MONTHS).length;
     const total = sum(o.days), some = o.days.filter((d) => d), max = Math.max(60, ...o.days.map((d) => d || 0)), busy = some.length ? o.days.indexOf(max) : -1, mean = some.length ? total / some.length : 0;
     const under = o.running || fresh ? 'This ' + kind + ' so far' : o.empty ? 'Nothing recorded' : 'All ' + kind;
-    const m = Object.assign(mood(o.empty ? (fresh ? D.SPECIAL.nothing : D.SPECIAL.emptyWeek) : S.joke ? o.line : null, o.empty ? '0h 00m' : time(total), under), { glance });
+    const m = Object.assign(mood(o.empty ? (fresh ? S.greet || D.SPECIAL.nothing : D.SPECIAL.emptyWeek) : S.joke ? o.line : null, o.empty ? '0h 00m' : time(total), under), { glance });
     const name = (i) => (wk ? DAYS[i] : DAYS[(o.first + i) % 7] + ' ' + (i + 1) + ' ' + o.name);
     const text = (name, i) => {
       const v = o.days[i];
@@ -361,6 +361,7 @@
     while (n.scrollWidth > n.clientWidth && t.length > 1) { t = t.slice(0, -1).trimEnd(); n.textContent = t + '…'; }
   }
   function render(how) {
+    if (V.shown) V.shown(S.view !== 'none' && S.view !== 'menu');
     $('desk').dataset.desk = S.desk;
     document.documentElement.classList.toggle('is-still', S.motion === 'reduced');
     renderTray();
@@ -381,6 +382,7 @@
   const say = (t) => ($('say').textContent = t);
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (V.escape && V.escape()) { e.preventDefault(); return; }
     if (S.view !== 'none') { e.preventDefault(); close(S.view !== 'card'); } else if (S.overflow) { S.overflow = false; render(); }
   });
   addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
@@ -407,7 +409,7 @@
       if (!S.pinned && (v === 'card' || v === 'menu')) S.overflow = true;
       v === 'none' ? close() : open(v);
     } else if (what === 'state') {
-      S.tried = false; S.running = true; S.pick = {}; S.pinned = v !== 'first'; S.overflow = false; S.answered = null;
+      S.tried = false; S.greet = null; S.running = true; S.pick = {}; S.pinned = v !== 'first'; S.overflow = false; S.answered = null;
       S.data = v === 'emptyweek' ? 'normal' : v;
       if (v === 'emptyweek') { S.week = 3; open('week'); return; }
       if (S.week === 3) S.week = 6;
@@ -461,7 +463,7 @@
     S.hush = q.get('hush') === '1'; S.joke = q.get('joke') !== '0'; S.sheet = q.get('sheet') === '1'; S.pinned = q.get('pinned') !== '0';
     if (['long', 'short'].includes(q.get('line'))) S.line = D.SPECIAL[q.get('line')];
   }
-  Object.assign(V.kit, { h, icon, time, line, eye, short, diff, S, D });
+  Object.assign(V.kit, { h, icon, time, line, eye, short, diff, S, D, linesFor, open, tell, say });
   readHash();
   /* on a phone an empty desktop looks broken, so start on the card */
   if (!EMBED && !location.hash && innerWidth <= 832) S.view = 'card';
