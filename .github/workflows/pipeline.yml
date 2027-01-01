@@ -59,6 +59,7 @@ jobs:
               echo "::error::$version is not newer than $newest"; exit 1
             fi
           fi
+          if [[ $release == true ]]; then bash app/tests/notes.sh "$version" >>"$GITHUB_STEP_SUMMARY"; fi
           echo "version=$version" >>"$GITHUB_OUTPUT"
           echo "release=$release" >>"$GITHUB_OUTPUT"
           echo "$version, to be released: $release" >>"$GITHUB_STEP_SUMMARY"
@@ -93,5 +94,6 @@ jobs:
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          bash app/tests/notes.sh "$VERSION" >notes.md
           kind=--latest; [[ $VERSION == *-* ]] && kind=--prerelease
-          gh release create "v$VERSION" out/side-eye-setup.exe out/side-eye.exe out/latest.txt --target "$GITHUB_SHA" --title "Side-eye $VERSION" --generate-notes $kind
+          gh release create "v$VERSION" out/side-eye-setup.exe out/side-eye.exe out/latest.txt --target "$GITHUB_SHA" --title "Side-eye $VERSION" --notes-file notes.md $kind

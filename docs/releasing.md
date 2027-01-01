@@ -3,10 +3,14 @@
 All work happens on `develop`. `main` only holds what has been released.
 
 1. Work on `develop`, or on a branch that goes back into it.
-2. When it's stable, raise the version and open a pull request from `develop` to `main`.
+2. When it's stable, raise the version, say what's new in [`CHANGELOG.md`](../CHANGELOG.md), and open a pull request from `develop` to `main`.
 3. Once the tests pass, merge it with a merge commit. That releases it.
 
 GitHub refuses direct pushes, force pushes and deletion on `main`, and a merge whose tests haven't passed. Keep `develop` after merging.
+
+## Saying what's new
+
+Every version needs its own heading in `CHANGELOG.md`, such as `## 1.4.1`. That text becomes the release's notes on GitHub, and the tests fail without it. Write for the people who use Side-eye: what they'll notice, under **New**, **Better** or **Fixed**.
 
 ## Raising the version
 
