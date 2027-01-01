@@ -17,7 +17,7 @@ You choose how far she goes: **Behaved**, **Flirty** or **Feral**. Feral is dark
 - Lives as an eye by the clock. Hover for a card, click for Today, Week, Month and Settings
 - Shows your time by app and site, compared with last week
 - Over 600 jokes, and you decide how often a new one turns up
-- Keeps everything in one file on your PC and never saves page titles. It goes online only to fetch new versions from GitHub, and you can turn that off
+- Keeps the last three months in one small file on your PC and never saves page titles. It goes online only to fetch new versions from GitHub, and you can turn that off
 
 ## Get it
 

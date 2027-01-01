@@ -172,6 +172,20 @@ impl Store {
         self.db.execute("INSERT INTO setting VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=?2", [key, value]).map(|_| ()).map_err(trouble)
     }
 
+    /// Lets go of what is more than three months old, and of apps with nothing left.
+    pub fn trim(&self, today: Day) -> R<usize> {
+        let from = crate::clock::three_months_before(today);
+        // a clock that is years ahead would make everything look old, so wait for a week of days on this side of the line
+        let days: i64 = self.db.query_row("SELECT count(DISTINCT day) FROM session WHERE day BETWEEN ?1 AND ?2", [from, today], |r| r.get(0)).map_err(trouble)?;
+        if days < 7 { return Ok(0) }
+        let tx = self.db.unchecked_transaction().map_err(trouble)?;
+        let gone = tx.execute("DELETE FROM session WHERE day<?1", [from]).map_err(trouble)?;
+        tx.execute("DELETE FROM remark WHERE day<?1", [from]).map_err(trouble)?;
+        if gone > 0 { tx.execute("DELETE FROM target WHERE id NOT IN (SELECT target FROM session)", []).map_err(trouble)?; }
+        tx.commit().map_err(trouble)?;
+        Ok(gone)
+    }
+
     /// Times, visits and jokes already told go. Settings and added lines stay.
     pub fn erase(&self) -> R<()> {
         self.db.execute_batch("BEGIN; DELETE FROM session; DELETE FROM target; DELETE FROM remark; DELETE FROM setting WHERE key IN ('week_told','month_told'); COMMIT;").map_err(trouble)?;
@@ -254,6 +268,23 @@ mod tests {
         s.erase().unwrap(); s.save(&mut [row("after", 1, 2)]).unwrap();
         drop(s);
         let _ = std::fs::remove_dir_all(dir);
+    }
+    #[test]
+    fn keeps_three_months() {
+        let s = Store::memory();
+        let today = crate::clock::day_of(crate::clock::from_local(chrono::NaiveDate::from_ymd_opt(2027, 5, 31).unwrap().and_hms_opt(12, 0, 0).unwrap()), 0);
+        let from = crate::clock::three_months_before(today);
+        assert_eq!(crate::clock::date(from), chrono::NaiveDate::from_ymd_opt(2027, 2, 28).unwrap());
+        let put = |key: &str, day: Day| { let mut r = row(key, day as i64 * 86400, day as i64 * 86400 + 60); r.day = day; s.save(&mut [r]).unwrap(); s.add_remark("l", "t", "x", day as i64 * 86400, day).unwrap() };
+        put("old", from - 1); put("both", from - 40); put("both", from);
+        assert_eq!(s.trim(today).unwrap(), 0, "too few days to trust the clock");
+        for d in 0..6 { put("new", today - d) }
+        assert_eq!(s.trim(today + 2000).unwrap(), 0, "a clock years ahead deletes nothing");
+        assert_eq!(s.trim(today).unwrap(), 2);
+        assert_eq!((s.first_day(), s.sessions(0, 9_999_999).unwrap().len(), s.remarks_since(0).len()), (Some(from), 7, 7));
+        assert_eq!(s.db.query_row("SELECT count(*) FROM target", [], |r| r.get::<_, i64>(0)).unwrap(), 2, "an app with nothing left is forgotten");
+        assert_eq!(s.trim(today).unwrap(), 0);
+        put("old", today); assert_eq!(s.last_used("old", today + 1), Some(today), "and can come back");
     }
     #[test]
     fn never_touches_a_bad_or_newer_file() {
