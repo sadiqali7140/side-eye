@@ -1,6 +1,16 @@
 # Releasing Side-eye
 
-Raise `version` in [`app/Cargo.toml`](../app/Cargo.toml), run any `cargo` command in `app/` so `Cargo.lock` follows, and get it onto `main`. The [pipeline](../.github/workflows/pipeline.yml) does the rest.
+All work happens on `develop`. `main` only holds what has been released.
+
+1. Work on `develop`, or on a branch that goes back into it.
+2. When it's stable, raise the version and open a pull request from `develop` to `main`.
+3. Once the tests pass, merge it with a merge commit. That releases it.
+
+GitHub refuses direct pushes, force pushes and deletion on `main`, and a merge whose tests haven't passed. Keep `develop` after merging.
+
+## Raising the version
+
+Raise `version` in [`app/Cargo.toml`](../app/Cargo.toml), and run any `cargo` command in `app/` so `Cargo.lock` follows. The [pipeline](../.github/workflows/pipeline.yml) does the rest.
 
 | Change | Raise | Example |
 |---|---|---|
@@ -9,7 +19,7 @@ Raise `version` in [`app/Cargo.toml`](../app/Cargo.toml), run any `cargo` comman
 | A big change to what Side-eye is | First number | 1.2.0 to 2.0.0 |
 | A trial that nobody should get by itself | Add a suffix | 1.2.0-beta.1 |
 
-A push to `main` with the same version only runs the tests.
+A merge into `main` with the same version only runs the tests.
 
 If a version changes the data file, older ones can't open it afterwards, so there is no going back from it. 1.1.1 did that.
 
@@ -32,4 +42,4 @@ Turn it off with **Update by itself** in Settings. Copies built by hand never up
 
 ## What it relies on
 
-Anyone who can push to `main` can put a program on every PC that runs Side-eye, so the GitHub account needs two-factor sign-in. The SHA-256 catches damaged downloads, not a stolen account. The program isn't signed with a Windows certificate, so Windows may warn the first time someone opens a download.
+Anyone who can merge into `main` can put a program on every PC that runs Side-eye, so the GitHub account needs two-factor sign-in. The SHA-256 catches damaged downloads, not a stolen account. The program isn't signed with a Windows certificate, so Windows may warn the first time someone opens a download.
