@@ -6,6 +6,8 @@
 #ifndef Exe
   #define Exe "..\target\release\side-eye.exe"
 #endif
+; the file itself can only carry numbers
+#define Plain Pos("-", Version) == 0 ? Version : Copy(Version, 1, Pos("-", Version) - 1)
 
 [Setup]
 ; never change this: it is how Windows and the app know it is the same program
@@ -15,7 +17,7 @@ AppVersion={#Version}
 AppVerName=Side-eye
 AppPublisher=Sadiq Ali
 AppPublisherURL=https://github.com/sadiqali7140/side-eye
-VersionInfoVersion={#Version}
+VersionInfoVersion={#Plain}
 DefaultDirName={localappdata}\Programs\Side-eye
 ; for one account, so nobody is asked for an administrator
 PrivilegesRequired=lowest
