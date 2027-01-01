@@ -1,6 +1,6 @@
 # Side-eye, the app
 
-A tray app for Windows 11 in Rust and Slint. It records which app or site is in front, shows the totals, and lets Cece comment on them. The design is in [`design/hallmark/side-eye`](../design/hallmark/side-eye/) and the spec is `docs/designs/side-eye.md` on `main`.
+A tray app for Windows 11 in Rust and Slint. It records which app or site is in front, shows the totals, and lets Cece comment on them. The design is in [`design/hallmark/side-eye`](../design/hallmark/side-eye/) and the spec is [`docs/designs/side-eye.md`](../docs/designs/side-eye.md).
 
 ## Run it
 
