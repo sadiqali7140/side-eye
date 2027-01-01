@@ -37,6 +37,9 @@ impl Updater {
     pub fn put(&self, s: State) { *self.state.lock().unwrap_or_else(|e| e.into_inner()) = s }
     pub fn ready(&self) -> bool { matches!(self.state(), State::Ready(_)) }
 
+    /// The version that is waiting to start.
+    pub fn version(&self) -> Option<String> { match self.state() { State::Ready(v) => Some(v.to_string()), _ => None } }
+
     /// Looks for a newer version on a thread of its own, if it is time to or `now` is asked for.
     pub fn check(self: &Arc<Self>, now: bool, skip: Option<String>, hub: isize) {
         let due = *self.due.lock().unwrap_or_else(|e| e.into_inner());
