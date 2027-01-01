@@ -32,6 +32,8 @@ export global Cece {
     in-out property <length> down;
     in-out property <length> most;
     callback look(string);
+    /// something was pressed (true) or pointed at: a soft tap
+    callback feel(bool);
     callback next-color();
     /// a surface and a number: what was clicked
     callback act(string, int);
@@ -59,7 +61,8 @@ export component Press {
     public function take-focus() { scope.focus(); }
     function on() { if (root.hint != "") { Cece.hint = root.hint; } root.entered(); }
     function off() { if (root.hint != "" && Cece.hint == root.hint) { Cece.hint = ""; } root.left(); }
-    changed hover => { if (hover) { on(); } else { off(); } }
+    changed hover => { if (hover) { Cece.feel(false); on(); } else { off(); } }
+    changed pressed => { if (pressed) { Cece.feel(true); } }
     changed focused => { if (focused) { on(); Cece.reach-y = root.absolute-position.y; Cece.reach-h = root.height; Cece.reached += 1; } else { off(); } }
     scope := FocusScope {
         enabled: root.enabled && (over || !Cece.asking);

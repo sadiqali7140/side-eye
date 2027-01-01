@@ -1,6 +1,6 @@
 #![windows_subsystem = "windows"]
 #![allow(clippy::too_many_arguments)]
-mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod history; mod motion; mod recorder; mod seal; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
+mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod history; mod motion; mod recorder; mod seal; mod settings; mod sound; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
 slint::include_modules!();
 
 use app::{App, View, image};
@@ -190,6 +190,7 @@ impl Side {
     fn wire(&self, g: Cece<'_>) {
         let a = self.acts.clone(); g.on_act(move |w, n| a.borrow_mut().push(Act::Do(w.to_string(), n)));
         let a = self.acts.clone(); g.on_look(move |w| a.borrow_mut().push(Act::Look(w.to_string())));
+        if self.app.set.sounds { g.on_feel(sound::play) }
         let a = self.acts.clone(); g.on_next_color(move || a.borrow_mut().push(Act::Color));
     }
     fn scale(&self) -> f32 { sys::screen(self.tray.place().map_or_else(sys::cursor, |r| POINT { x: r.left, y: r.top })).1 }
@@ -415,6 +416,13 @@ impl Side {
             }
             "sites" => { self.app.set.sites = !self.app.set.sites; self.shared.sites.store(self.app.set.sites, Relaxed); self.shared.nudge(); self.changed() }
             "startup" => { if sys::start_with_windows(!self.app.startup) { self.app.startup = !self.app.startup } self.changed() }
+            "sounds" => {
+                self.app.set.sounds = !self.app.set.sounds;
+                let on = self.app.set.sounds;
+                if on { sound::play(true) }
+                if let Open::Panel(p, _) = &self.open { p.global::<Cece>().on_feel(move |press| if on { sound::play(press) }) }
+                self.changed()
+            }
             "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
             // both open a window of their own, so the panel makes way
             "file" => { self.close(); history::show(&store::default_path()) }

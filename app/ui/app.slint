@@ -219,6 +219,7 @@ component Settings {
     in property <bool> hush;
     in property <bool> sites;
     in property <bool> startup;
+    in property <bool> sounds;
     in property <bool> updates;
     in property <string> updates-note;
     in property <[string]> limits;
@@ -299,6 +300,7 @@ component Settings {
                     }
                 }
             }
+            Switch { text: "Tap sounds"; on: sounds; clicked => { Cece.act("sounds", 0); } }
             Switch { text: "Start with Windows"; on: startup; clicked => { Cece.act("startup", 0); } }
             Switch { text: "Update by itself"; on: updates; clicked => { Cece.act("updates", 0); } }
             if updates-note != "": Body { text: updates-note; font-size: 12px; color: Theme.c.soft; height: 17px; }
@@ -414,6 +416,7 @@ export component Panel inherits Window {
     in property <bool> startup;
     in property <[string]> limits;
     in property <[int]> ends;
+    in property <bool> sounds;
     in property <bool> updates;
     in property <string> updates-note;
     in property <image> gear;
@@ -453,7 +456,7 @@ export component Panel inherits Window {
                 Head { visible: tabs.page; x: 58px; y: 8px; height: 32px; text: "Settings"; vertical-alignment: center; }
             }
             if view == 3 && mode != 1: Settings {
-                say: say; level: level; hush: hush; sites: sites; startup: startup; updates: updates; updates-note: updates-note; limits: limits; ends: ends; erase: root.erase; can-erase: can-erase; arrive: arrive;
+                say: say; level: level; hush: hush; sites: sites; startup: startup; sounds: sounds; updates: updates; updates-note: updates-note; limits: limits; ends: ends; erase: root.erase; can-erase: can-erase; arrive: arrive;
             }
             if view != 3 || mode == 1: VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;

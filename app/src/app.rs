@@ -339,7 +339,7 @@ impl App {
         else { p.set_say(say(&line, 232., SET)); p.set_under("".into()) }
         p.set_level(self.set.level as i32);
         p.set_hush(self.set.hush); p.set_sites(self.set.sites); p.set_startup(self.startup);
-        p.set_updates(self.set.updates); p.set_updates_note(self.update.says(self.set.updates).into());
+        p.set_sounds(self.set.sounds); p.set_updates(self.set.updates); p.set_updates_note(self.update.says(self.set.updates).into());
         if let Some(m) = update(p.get_limits(), self.set.labels().map(SharedString::from).to_vec()) { p.set_limits(m) }
         if let Some(m) = update(p.get_ends(), self.set.ends().to_vec()) { p.set_ends(m) }
         p.set_can_erase(self.trouble.is_none());
