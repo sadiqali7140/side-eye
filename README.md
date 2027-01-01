@@ -36,6 +36,7 @@ To build it yourself, see [app/README.md](app/README.md).
 ## Documents
 
 - [Brief](docs/concepts_brief.md) and [spec](docs/designs/side-eye.md)
+- [What's new](CHANGELOG.md)
 - [How a new version gets released](docs/releasing.md)
 - [Cece's lines](data/lines/README.md)
 - [Chosen design](design/hallmark/side-eye/index.html) and its [notes](design/hallmark/notes.md)

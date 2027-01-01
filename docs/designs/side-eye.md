@@ -21,6 +21,7 @@ The author asked for the whole app to be built without stopping, so it was finis
 | No internet use and no automatic updates | Added in 1.1.0 at the author's request: it fetches new versions from GitHub, and nothing else. Settings has **Update by itself**, on by default. See [releasing](../releasing.md) |
 | The data file is not encrypted | From 1.2.0, names and jokes are (AES-256-GCM, with a key Windows keeps for the account). Times are not. Programs running as you can still ask Windows for the key |
 | Nothing about the file in Settings | **Show file** and **Save a copy**, a readable CSV, sit next to Erase history |
+| Coming back within 30 seconds is the same opening | From 1.4.1 every opening brings a new line. Only going from card to panel keeps the one that is showing |
 | History is kept until you erase it | From 1.3.0, anything more than three months old is deleted once a day |
 | The panel fits its content, and Settings is a tab | From 1.2.0 every view is exactly 560 tall, and Settings is a scrolling page behind a gear |
 

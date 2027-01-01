@@ -105,13 +105,13 @@ fn fits(l: &str, f: &Fact) -> bool { !(l.contains("{n}") && f.n < 3) && !(l.cont
 /// Whether the timer is up. Lines from a clock that has since been turned back do not hold her up.
 pub fn due(store: &Store, at: Ts, every: i64) -> bool { !store.remarks_since(at - every + 1).iter().any(|r| r.at <= at) }
 
-/// A card or a panel coming into view. From card to panel is one opening, and so is coming back within 30 seconds.
+/// A card or a panel coming into view. From card to panel is one opening, so the joke being read does not change under the click.
 #[derive(Default)]
 pub struct Openings { up: bool, shut: Option<Instant> }
 impl Openings {
     /// True when this is a new one.
     pub fn open(&mut self, at: Instant) -> bool {
-        let new = !self.up && self.shut.is_none_or(|s| at.saturating_duration_since(s) >= Duration::from_secs(30));
+        let new = !self.up && self.shut.is_none_or(|s| at.saturating_duration_since(s) >= Duration::from_secs(1));
         self.up = true;
         new
     }
@@ -290,9 +290,9 @@ mod tests {
         assert!(o.open(at(0)), "the first");
         assert!(!o.open(at(300)), "card to panel, however long the card was up");
         o.close(at(400));
-        assert!(!o.open(at(429)), "back within 30 seconds");
-        o.close(at(500)); o.close(at(520));
-        assert!(o.open(at(530)), "30 seconds after it really closed");
+        assert!(!o.open(at(400)), "the card closes as the panel opens");
+        // someone opening it again and again hears something new every time
+        for s in 0..5 { o.close(at(500 + s * 4)); assert!(o.open(at(502 + s * 4)), "closed and opened again") }
     }
     #[test]
     fn announces_a_week_once() {
