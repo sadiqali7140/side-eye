@@ -8,11 +8,13 @@ A tiny Windows 11 app that records where your screen time goes, and has Cece com
 
 - Lives as an eye by the clock. Hover for a card, click for Today, Week, Month and Settings
 - Over 600 jokes at three levels: Behaved, Flirty and Feral
-- Keeps everything in one file on your PC, never goes online and never saves page titles
+- Keeps everything in one file on your PC and never saves page titles. It goes online only to fetch new versions from GitHub, and you can turn that off
 
-## Run or build it
+## Get it
 
-See [app/README.md](app/README.md). There is no download yet, so build it from source.
+Download [side-eye.exe](https://github.com/sadiqali7140/side-eye/releases/latest/download/side-eye.exe), put it in a folder of its own and open it. It keeps itself up to date. Windows may warn you the first time, because the file isn't signed.
+
+To build it yourself, see [app/README.md](app/README.md).
 
 ## Good to know
 
@@ -23,9 +25,12 @@ See [app/README.md](app/README.md). There is no download yet, so build it from s
 ## Documents
 
 - [Brief](docs/concepts_brief.md) and [spec](docs/designs/side-eye.md)
+- [How a new version gets released](docs/releasing.md)
 - [Cece's lines](data/lines/README.md)
 - [Chosen design](design/hallmark/side-eye/index.html) and its [notes](design/hallmark/notes.md)
 
 ## License
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-light.svg)](https://slint.dev)
 
 [MIT](LICENSE). Built with [Slint](https://slint.dev) under its Royalty-free license. Fonts are under the SIL Open Font License.

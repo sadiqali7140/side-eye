@@ -1,0 +1,90 @@
+# Tests every change. On main, a version number that has not been released yet is built and published,
+# and every installed copy picks it up from there. To release: raise `version` in app/Cargo.toml.
+name: Pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: app, cache-on-failure: true }
+      - run: cargo test --locked
+      - run: python ../data/lines/check.py
+
+  update:
+    name: update from one version to the next
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: app, cache-on-failure: true }
+      - run: app/tests/update.ps1
+        shell: pwsh
+
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.look.outputs.version }}
+      release: ${{ steps.look.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: look
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          version=$(grep -m1 '^version = ' app/Cargo.toml | cut -d'"' -f2)
+          [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$version is not a semantic version"; exit 1; }
+          released=$(gh release list --limit 1000 --json tagName -q '.[].tagName' | sed 's/^v//')
+          release=true
+          if grep -qxF "$version" <<<"$released"; then
+            release=false
+          else
+            newest=$(grep -v -- - <<<"$released" | sort -V | tail -1)
+            if [[ -n $newest && $(printf '%s\n%s\n' "$newest" "${version%%-*}" | sort -V | tail -1) == "$newest" ]]; then
+              echo "::error::$version is not newer than $newest"; exit 1
+            fi
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "release=$release" >>"$GITHUB_OUTPUT"
+          echo "$version, to be released: $release" >>"$GITHUB_STEP_SUMMARY"
+
+  release:
+    needs: [test, update, version]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults: { run: { shell: bash } }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # no cache here: what people install is built from nothing but this commit
+      - run: cargo build --release --locked
+        working-directory: app
+        env: { SIDE_EYE_RELEASE: '1' }
+      - name: Check it and write latest.txt
+        run: |
+          mkdir out && cp app/target/release/side-eye.exe out/ && cd out
+          ./side-eye.exe --is "$VERSION"
+          echo "$VERSION $(sha256sum side-eye.exe | cut -d' ' -f1)" >latest.txt
+          cat latest.txt
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          kind=--latest; [[ $VERSION == *-* ]] && kind=--prerelease
+          gh release create "v$VERSION" out/side-eye.exe out/latest.txt --target "$GITHUB_SHA" --title "Side-eye $VERSION" --generate-notes $kind

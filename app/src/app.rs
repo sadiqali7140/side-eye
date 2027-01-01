@@ -8,6 +8,7 @@ use crate::settings::Settings;
 use crate::store::{Remark, Trouble};
 use crate::totals::{self, App as Used};
 use crate::tracker::Tracker;
+use crate::update::Updater;
 use crate::{AppRow, Bar, Card, Cell, Menu, Panel, Saying, Theme, Tile};
 use chrono::Datelike;
 use slint::{ComponentHandle, Image, ModelRc, SharedPixelBuffer, SharedString, VecModel};
@@ -42,6 +43,7 @@ pub struct App {
     pub held_row: Option<usize>,
     pub answer: i32,
     pub startup: bool,
+    pub update: Arc<Updater>,
     pub still: bool,
     pub mover: Mover,
     /// For tests and pictures: a fixed clock and a fixed last input.
@@ -336,11 +338,12 @@ impl App {
         else { p.set_say(say(&line, 232., SET)); p.set_under("".into()) }
         p.set_level(self.set.level as i32); p.set_level_note(NOTES[self.set.level as usize].into());
         p.set_hush(self.set.hush); p.set_sites(self.set.sites); p.set_startup(self.startup);
+        p.set_updates(self.set.updates); p.set_updates_note(self.update.says(self.set.updates).into());
         if let Some(m) = update(p.get_limits(), self.set.labels().map(SharedString::from).to_vec()) { p.set_limits(m) }
         if let Some(m) = update(p.get_ends(), self.set.ends().to_vec()) { p.set_ends(m) }
         p.set_sites_note(if self.set.sites { "Page titles are read, then forgotten. Chrome hides which windows are Incognito, so they count." } else { "Browsers count as one app, video included. Page titles are not read at all." }.into());
         p.set_can_erase(self.trouble.is_none());
-        p.set_version(concat!("Side-eye ", env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"), " by Sadiq Ali").into());
+        p.set_version(concat!("Side-eye ", env!("CARGO_PKG_VERSION"), " by Sadiq Ali").into());
     }
     /// How each level sounds, right where it is chosen.
     fn sample(&self) -> String { ["Figma, 6 hours. The rectangle was fine the first time.", "You ignored me all day. Do it again tomorrow.", "Gone two hours. I\u{2019}d picked your casket."][self.set.level as usize].into() }

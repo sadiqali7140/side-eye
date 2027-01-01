@@ -10,7 +10,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 pub const TRAY_MESSAGE: u32 = WM_APP + 1;
 const ID: u32 = 1;
 
-pub struct Tray { hwnd: HWND, icon: HICON, there: bool, last: Option<(Eye, usize, bool, u32)>, tip: String }
+pub struct Tray { pub hwnd: HWND, icon: HICON, there: bool, last: Option<(Eye, usize, bool, u32)>, tip: String }
 impl Tray {
     pub fn new(hwnd: HWND) -> Self { Tray { hwnd, icon: std::ptr::null_mut(), there: false, last: None, tip: String::new() } }
     fn data(&self) -> NOTIFYICONDATAW {
