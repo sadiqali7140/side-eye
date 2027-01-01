@@ -52,16 +52,17 @@ impl Updater {
         if started.is_err() { self.put(State::Failed); self.busy.store(false, Relaxed) }
     }
 
-    /// What Settings says under the switch.
-    pub fn says(&self, on: bool) -> String { says(RELEASED, on, &self.state()) }
+    /// What Settings says beside the button, and what the button does.
+    pub fn says(&self) -> (String, &'static str) { says(RELEASED, &self.state()) }
 }
-fn says(released: bool, on: bool, state: &State) -> String {
-    if !released || !on { return String::new() }
+fn says(released: bool, state: &State) -> (String, &'static str) {
+    if !released { return ("Built by hand".into(), "") }
     match state {
-        State::Ready(v) => format!("{v} is here. It starts when you step away."),
-        State::Failed => "Couldn\u{2019}t update. I\u{2019}ll try again in an hour.".into(),
-        // nothing to do about it, so nothing to read
-        State::Waiting | State::Checking | State::Newest => String::new(),
+        State::Waiting => (VERSION.into(), "Check now"),
+        State::Checking => ("Checking".into(), ""),
+        State::Newest => (format!("{VERSION}, up to date"), "Check now"),
+        State::Ready(v) => (format!("{v} is ready"), "Update now"),
+        State::Failed => ("Couldn\u{2019}t update".into(), "Try again"),
     }
 }
 
@@ -74,8 +75,13 @@ fn read_latest(text: &str) -> Option<(Version, String)> {
 /// Only ever forward, and never back to one that failed here.
 fn wanted(latest: &Version, here: &str, skip: Option<&str>) -> bool { Version::parse(here).is_ok_and(|h| *latest > h) && skip != Some(latest.to_string().as_str()) }
 
-fn beside(exe: &Path, what: &str) -> PathBuf { exe.with_extension(format!("{what}.exe")) }
-fn sweep(exe: &Path) { let _ = std::fs::remove_file(beside(exe, "old")); }
+/// Not called .exe, so nobody opens the waiting one by hand and ends up with two.
+fn beside(exe: &Path, what: &str) -> PathBuf { exe.with_extension(what) }
+fn sweep(exe: &Path) {
+    let _ = std::fs::remove_file(beside(exe, "old"));
+    // what 1.1 and 1.2 called them
+    for name in ["old.exe", "new.exe"] { let _ = std::fs::remove_file(beside(exe, name)); }
+}
 
 /// Brings a newer version next to this one, checked and ready. None when this is the newest.
 fn fetch(skip: Option<&str>) -> Result<Option<Version>, &'static str> {
@@ -108,10 +114,10 @@ pub fn asked() -> Option<i32> {
     (a.next()? == "--is").then(|| if a.next().as_deref() == Some(VERSION) { 0 } else { 1 })
 }
 
-/// Swaps the two programs and starts the new one. The caller has already let go of the tray, the data file and the lock.
-pub fn hand_over(v: &Version) {
+/// Swaps the two programs and starts the new one, with its panel `open` when somebody is waiting for it. The caller has already let go of the tray, the data file and the lock.
+pub fn hand_over(v: &Version, open: bool) {
     let Ok(exe) = std::env::current_exe() else { return };
-    let start = || Command::new(&exe).arg("--quiet").spawn();
+    let start = || { let mut c = Command::new(&exe); if !open { c.arg("--quiet"); } c.spawn() };
     let old = beside(&exe, "old");
     if !swap(&exe) { sys::note("update-swap"); let _ = start(); return }
     if start().is_ok_and(stays) { return }
@@ -203,15 +209,15 @@ mod tests {
         assert!(!swap(&exe)); assert_eq!(std::fs::read_to_string(&exe).unwrap(), "one");
         std::fs::write(beside(&exe, "new"), "two").unwrap(); std::fs::write(beside(&exe, "old"), "zero").unwrap();
         assert!(swap(&exe));
-        assert_eq!((std::fs::read_to_string(&exe).unwrap().as_str(), std::fs::read_to_string(dir.join("side-eye.old.exe")).unwrap().as_str()), ("two", "one"));
+        assert_eq!((std::fs::read_to_string(&exe).unwrap().as_str(), std::fs::read_to_string(dir.join("side-eye.old")).unwrap().as_str()), ("two", "one"));
         assert!(!beside(&exe, "new").exists());
         let _ = std::fs::remove_dir_all(dir);
     }
     #[test]
     fn says_where_it_stands() {
-        for s in [State::Waiting, State::Checking, State::Newest] { assert_eq!(says(true, true, &s), "") }
-        assert_eq!(says(false, true, &State::Failed), "");
-        assert_eq!(says(true, false, &State::Ready(v("9.0.0"))), "");
-        assert!(says(true, true, &State::Ready(v("9.0.0"))).starts_with("9.0.0 is here"));
+        assert_eq!(says(false, &State::Failed).1, "");
+        assert_eq!(says(true, &State::Checking).1, "", "one look at a time");
+        assert_eq!(says(true, &State::Newest), (format!("{VERSION}, up to date"), "Check now"));
+        assert_eq!(says(true, &State::Ready(v("9.0.0"))), ("9.0.0 is ready".into(), "Update now"));
     }
 }

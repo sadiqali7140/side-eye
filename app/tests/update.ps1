@@ -60,7 +60,7 @@ try {
     $before = Sum "$bad/side-eye.exe"
     WaitFor 'the newer version took over' { (Sum "$good/side-eye.exe") -eq (Sum "$work/1.1.1.exe") }
     WaitFor 'the broken version was tried' { (Sql $bad "SELECT value FROM setting WHERE key='skip_update'") -eq '1.2.1' }
-    WaitFor 'the working version came back' { (Sum "$bad/side-eye.exe") -eq $before -and -not (Test-Path "$bad/side-eye.new.exe") }
+    WaitFor 'the working version came back' { (Sum "$bad/side-eye.exe") -eq $before -and -not (Test-Path "$bad/side-eye.new") }
     Start-Sleep 20
     foreach ($h in $good, $bad) { if ((Running $h) -ne 1) { throw "$(Running $h) copies are running in $h" } }
     if ((Sql $good 'PRAGMA quick_check') -ne 'ok') { throw 'the data file was damaged' }

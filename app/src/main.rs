@@ -42,7 +42,7 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant> }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant>, trimmed: clock::Day, asked: bool }
 
 fn main() {
     if let Some(code) = update::asked() { std::process::exit(code) }
@@ -67,7 +67,7 @@ fn main() {
     shared.start();
     let still = sys::still();
     let app = App { tracker, trouble, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None, trimmed: 0, asked: false };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -76,11 +76,12 @@ fn main() {
     side.run();
     side.shared.stop();
     if let Some(v) = side.next.take() {
+        let open = side.asked;
         // the next copy needs the data file, the place by the clock and the lock
         side.app.lock().store = None;
         drop(side);
         unsafe { DestroyWindow(hwnd); if !lock.is_null() { CloseHandle(lock); } }
-        update::hand_over(&v);
+        update::hand_over(&v, open);
     }
 }
 
@@ -202,9 +203,10 @@ impl Side {
     fn wire(&self, g: Cece<'_>) {
         let a = self.acts.clone(); g.on_act(move |w, n| a.borrow_mut().push(Act::Do(w.to_string(), n)));
         let a = self.acts.clone(); g.on_look(move |w| a.borrow_mut().push(Act::Look(w.to_string())));
-        if self.app.set.sounds { g.on_feel(sound::tap) }
         let a = self.acts.clone(); g.on_next_color(move || a.borrow_mut().push(Act::Color));
     }
+    /// Every touch makes the same soft sound, whether or not there is a button under it.
+    fn tap(&self) { if self.app.set.sounds { sound::tap() } }
     fn scale(&self) -> f32 { sys::screen(self.tray.place().map_or_else(sys::cursor, |r| POINT { x: r.left, y: r.top })).1 }
     fn trouble(&mut self) {
         if self.shared.dead.load(Relaxed) { self.app.trouble = Some(store::Trouble::Stopped); return }
@@ -290,6 +292,9 @@ impl Side {
         // yesterday's line is gone, so she has nothing to turn around for
         if self.unseen && self.app.remark().is_none() { self.unseen = false }
         if !matches!(self.open, Open::None | Open::Menu(..)) { self.shared.flush(); self.refresh() }
+        // once a day, and a minute after starting
+        let today = self.app.today();
+        if self.trimmed != today { self.trimmed = today; if let Some(s) = &self.app.lock().store { if s.trim(today).is_err() { sys::note("trim-failed") } } }
         self.update(false);
     }
     /// Looks for a new version when it is time, and moves to one that is ready while nobody is looking.
@@ -312,7 +317,7 @@ impl Side {
 
     fn event(&mut self, e: Event) {
         match e {
-            Event::Pointer(id, kind, x, y) if self.open.is(id) => { if kind == PointerKind::Down { self.keys(false) } if let Some(s) = self.open.surface() { s.pointer(kind, x, y) } }
+            Event::Pointer(id, kind, x, y) if self.open.is(id) => { if kind == PointerKind::Down { self.tap(); self.keys(false) } if let Some(s) = self.open.surface() { s.pointer(kind, x, y) } }
             Event::Wheel(id, by, x, y) if self.open.is(id) => if let Some(s) = self.open.surface() { s.wheel(by, x, y) },
             Event::Left(id) if self.open.is(id) => if let Some(s) = self.open.surface() { s.left() },
             Event::Key(id, vk, down, held) if self.open.is(id) => self.key(vk, down, held),
@@ -331,7 +336,7 @@ impl Side {
         match what {
             NIN_POPUPOPEN => { self.resting.get_or_insert(Instant::now()); return }
             NIN_POPUPCLOSE => { self.resting = None; return }
-            NIN_SELECT | NIN_KEYSELECT | WM_CONTEXTMENU => self.resting = None,
+            NIN_SELECT | NIN_KEYSELECT | WM_CONTEXTMENU => { self.tap(); self.resting = None }
             _ => {}
         }
         match what {
@@ -363,7 +368,7 @@ impl Side {
             VK_DOWN => (Key::Tab.into(), self.row()), VK_UP => (Key::Backtab.into(), self.row()),
             VK_RETURN => (Key::Return.into(), 1), VK_SPACE => (" ".into(), 1), _ => return,
         };
-        if held && matches!(vk, VK_RETURN | VK_SPACE) { return }
+        if matches!(vk, VK_RETURN | VK_SPACE) { if held { return } if down { self.tap() } }
         if let Some(s) = self.open.surface() { for _ in 0..times { s.key(k.clone(), down) } }
     }
     fn row(&self) -> u32 { match &self.open { Open::Panel(p, _) if self.app.view == View::Month && p.global::<Cece>().get_hint().contains(':') => 7, _ => 1 } }
@@ -435,10 +440,15 @@ impl Side {
             "startup" => { if sys::start_with_windows(!self.app.startup) { self.app.startup = !self.app.startup } self.changed() }
             "sounds" => {
                 self.app.set.sounds = !self.app.set.sounds;
-                let on = self.app.set.sounds;
-                if on { sound::tap() }
-                if let Open::Panel(p, _) = &self.open { p.global::<Cece>().on_feel(move || if on { sound::tap() }) }
+                self.tap();
                 self.changed()
+            }
+            // either looks for a new version, or starts the one that is ready
+            "check" => {
+                if let update::State::Ready(v) = self.app.update.state() { self.next = Some(v); self.asked = true; self.quit = true; return }
+                // asked for by hand, so even one that failed here before gets another go
+                self.app.update.check(true, None, self.tray.hwnd as isize);
+                self.refresh();
             }
             "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
             // both open a window of their own, so the panel makes way

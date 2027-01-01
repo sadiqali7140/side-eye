@@ -38,7 +38,7 @@ If any step fails, nothing is released. A release is never changed afterwards: t
 * Swaps the two when nothing of Side-eye is open and the PC has been untouched for a minute. Recording stops for a moment.
 * Watches the new version for 15 seconds. If it stops with an error, the old one returns and that version is never tried again.
 
-Turn it off with **Update by itself** in Settings. Copies built by hand never update.
+**Check now** in Settings looks straight away, and becomes **Update now** when there is something to start. To stop it looking by itself, turn off **Update by itself**. Copies built by hand never update.
 
 ## What it relies on
 

@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
 
 const RATE: u32 = 44_100;
-static TAP: LazyLock<Vec<u8>> = LazyLock::new(|| wav(&knock(210., 2., 0.8, 0.016)));
+static TAP: LazyLock<Vec<u8>> = LazyLock::new(|| wav(&knock(210., 2., 0.64, 0.016)));
 
 /// Windows plays it on its own thread, and stops the one before.
 pub fn tap() { let w: &'static [u8] = &TAP; unsafe { PlaySoundW(w.as_ptr() as _, std::ptr::null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT) }; }
