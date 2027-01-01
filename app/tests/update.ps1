@@ -40,7 +40,7 @@ function Install($name, $port) {
     $env:SIDE_EYE_DATA = "$home_/side-eye.db"
     # the first opening makes the data file; then answer the welcome screen, which would hold an update back
     $p = Start-Process "$home_/side-eye.exe" '--quiet' -PassThru; Start-Sleep 5; Stop-Process $p
-    Sql $home_ "INSERT INTO setting VALUES('welcomed','1') ON CONFLICT(key) DO UPDATE SET value='1'"
+    Sql $home_ "INSERT INTO setting VALUES('welcomed','1') ON CONFLICT(key) DO UPDATE SET value='1'" | Out-Null
     Start-Process "$home_/side-eye.exe" '--quiet'
     $home_
 }
