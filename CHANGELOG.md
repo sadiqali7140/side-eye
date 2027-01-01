@@ -2,6 +2,11 @@
 
 Each version's notes on GitHub come from here. Newest first.
 
+## 1.4.1
+
+**Fixed**
+- With New joke set to "Every time I open it", opening Side-eye several times in a row showed the same joke. Now every opening brings a new one
+
 ## 1.4.0
 
 **New**
