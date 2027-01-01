@@ -42,7 +42,7 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant> }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant>, trimmed: clock::Day }
 
 fn main() {
     if let Some(code) = update::asked() { std::process::exit(code) }
@@ -67,7 +67,7 @@ fn main() {
     shared.start();
     let still = sys::still();
     let app = App { tracker, trouble, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None, trimmed: 0 };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -290,6 +290,9 @@ impl Side {
         // yesterday's line is gone, so she has nothing to turn around for
         if self.unseen && self.app.remark().is_none() { self.unseen = false }
         if !matches!(self.open, Open::None | Open::Menu(..)) { self.shared.flush(); self.refresh() }
+        // once a day, and a minute after starting
+        let today = self.app.today();
+        if self.trimmed != today { self.trimmed = today; if let Some(s) = &self.app.lock().store { if s.trim(today).is_err() { sys::note("trim-failed") } } }
         self.update(false);
     }
     /// Looks for a new version when it is time, and moves to one that is ready while nobody is looking.

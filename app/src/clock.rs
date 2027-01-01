@@ -28,6 +28,10 @@ pub fn day_start(day: Day, start_hour: u32) -> Ts {
 pub fn date(day: Day) -> NaiveDate {
     NaiveDate::from_num_days_from_ce_opt(day).unwrap_or_default()
 }
+/// The same date three months earlier, or the last day of a shorter month.
+pub fn three_months_before(day: Day) -> Day {
+    date(day).checked_sub_months(chrono::Months::new(3)).map_or(0, |d| d.num_days_from_ce())
+}
 /// Monday is 0.
 pub fn weekday(day: Day) -> i32 {
     date(day).weekday().num_days_from_monday() as i32
