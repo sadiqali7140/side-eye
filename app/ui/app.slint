@@ -222,7 +222,7 @@ component Settings {
     in property <bool> sounds;
     in property <bool> updates;
     in property <string> updates-note;
-    in property <string> version;
+    in property <string> updates-act;
     in property <[string]> limits;
     in property <[int]> ends;
     /// 0 nothing, 1 asking, 3 it did not work
@@ -304,7 +304,12 @@ component Settings {
             Switch { text: "Tap sounds"; on: sounds; clicked => { Cece.act("sounds", 0); } }
             Switch { text: "Start with Windows"; on: startup; clicked => { Cece.act("startup", 0); } }
             Switch { text: "Update by itself"; on: updates; clicked => { Cece.act("updates", 0); } }
-            if updates-note != "": Body { text: updates-note; font-size: 12px; color: Theme.c.soft; height: 17px; }
+            // the version, whether there is a newer one, and the way to it
+            Rectangle {
+                height: 36px;
+                Body { x: 0px; height: parent.height; text: updates-note; color: Theme.c.soft; vertical-alignment: center; }
+                now := Quiet { x: parent.width - self.width; y: 2px; text: updates-act; visible: updates-act != ""; enabled: updates-act != "" && !asking; clicked => { Cece.act("check", 0); } }
+            }
             Rectangle { height: 12px; }
             Line {}
             Rectangle { height: 16px; }
@@ -315,7 +320,7 @@ component Settings {
                 Quiet { x: file.width + (parent.width - file.width - self.width - quiet.width) / 2; text: "Save a copy"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("copy", 0); } }
                 quiet := Quiet { x: parent.width - self.width; text: "Erase history"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("ask", 1); } }
             }
-            Body { text: erase == 3 ? "That didn\u{2019}t work. Nothing was erased." : version; font-size: 12px; color: Theme.c.soft; height: 29px; vertical-alignment: bottom; }
+            if erase == 3: Body { text: "That didn\u{2019}t work. Nothing was erased."; font-size: 12px; color: Theme.c.soft; height: 29px; vertical-alignment: bottom; }
         }
     }
     // more below
@@ -420,7 +425,7 @@ export component Panel inherits Window {
     in property <bool> sounds;
     in property <bool> updates;
     in property <string> updates-note;
-    in property <string> version;
+    in property <string> updates-act;
     in property <image> gear;
     in-out property <int> erase;
     in property <bool> can-erase: true;
@@ -458,7 +463,7 @@ export component Panel inherits Window {
                 Head { visible: tabs.page; x: 58px; y: 8px; height: 32px; text: "Settings"; vertical-alignment: center; }
             }
             if view == 3 && mode != 1: Settings {
-                say: say; level: level; hush: hush; sites: sites; startup: startup; sounds: sounds; updates: updates; updates-note: updates-note; version: version; limits: limits; ends: ends; erase: root.erase; can-erase: can-erase; arrive: arrive;
+                say: say; level: level; hush: hush; sites: sites; startup: startup; sounds: sounds; updates: updates; updates-note: updates-note; updates-act: updates-act; limits: limits; ends: ends; erase: root.erase; can-erase: can-erase; arrive: arrive;
             }
             if view != 3 || mode == 1: VerticalLayout {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; padding-bottom: 16px;

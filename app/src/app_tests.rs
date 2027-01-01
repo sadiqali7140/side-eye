@@ -161,6 +161,7 @@ fn every_screen() {
         assert!(g.get_most() > 20., "there is more below: {}", g.get_most());
         let wheel = |by: f32| { p.window().dispatch_event(WindowEvent::PointerScrolled { position: slint::LogicalPosition::new(150., 300.), delta_x: 0., delta_y: by }); slint::platform::update_timers_and_animations() };
         wheel(-72.); assert!(g.get_down() > 0., "the wheel moves it"); for _ in 0..20 { wheel(-72.) } assert_eq!(g.get_down(), g.get_most());
+        p.set_updates_note("1.3.0, up to date".into()); p.set_updates_act("Check now".into());
         shoot(&p, 340., |p| p.get_wanted(), "x-settings-bottom");
         for _ in 0..20 { wheel(72.) } assert_eq!(g.get_down(), 0.);
         g.set_paged(g.get_paged() + 1); slint::platform::update_timers_and_animations(); assert_eq!(g.get_down(), g.get_most());
