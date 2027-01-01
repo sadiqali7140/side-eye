@@ -1,6 +1,6 @@
 #![windows_subsystem = "windows"]
 #![allow(clippy::too_many_arguments)]
-mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod motion; mod recorder; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
+mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod history; mod motion; mod recorder; mod seal; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
 slint::include_modules!();
 
 use app::{App, View, image};
@@ -409,6 +409,9 @@ impl Side {
             "sites" => { self.app.set.sites = !self.app.set.sites; self.shared.sites.store(self.app.set.sites, Relaxed); self.shared.nudge(); self.changed() }
             "startup" => { if sys::start_with_windows(!self.app.startup) { self.app.startup = !self.app.startup } self.changed() }
             "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
+            // both open a window of their own, so the panel makes way
+            "file" => { self.close(); history::show(&store::default_path()) }
+            "copy" => { self.shared.flush(); self.close(); history::save_copy() }
             "answer" => { self.app.answer = n; self.refresh() }
             "done" => { if self.app.answer >= 0 { let on = self.app.answer == 1; if sys::start_with_windows(on) { self.app.startup = on } } self.app.set.welcomed = true; self.app.save_settings(); self.close() }
             "settings" => { self.show_panel(true); self.turn(3); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }

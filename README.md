@@ -20,7 +20,7 @@ To build it yourself, see [app/README.md](app/README.md).
 
 - Chrome doesn't show which windows are Incognito, so those sites are recorded. Turn off Track websites to stop that
 - Screen readers can't read the panel
-- The data file isn't encrypted
+- App names, site names and jokes are encrypted in the history file, and only your Windows account can open them. Times are not. Save a copy, in Settings, writes a readable spreadsheet: make one before you change PCs or reset Windows, or the history is lost
 
 ## Documents
 

@@ -238,6 +238,7 @@ impl App {
             p.set_say(say("I can\u{2019}t read my notes. Nothing is being recorded.", 304., PANEL));
             p.set_plain(match (t, self.tried) {
                 (Trouble::Newer, _) => "The file with your times was made by a newer Side-eye. Update this one, then try again.",
+                (Trouble::Locked, _) => "The file with your times belongs to another Windows account or PC. Sign in to that account to read it.",
                 (Trouble::Full, _) => "The disk is full. Free some space, then try again.",
                 (Trouble::Stopped, _) => "Recording stopped twice. Try again, or quit and open Side-eye once more.",
                 (_, true) => "Still can\u{2019}t read them. Restart the PC, then try again.",

@@ -6,10 +6,12 @@ Raise `version` in [`app/Cargo.toml`](../app/Cargo.toml), run any `cargo` comman
 |---|---|---|
 | Fixes, new jokes | Last number | 1.1.0 to 1.1.1 |
 | Something new | Middle number | 1.1.1 to 1.2.0 |
-| The data file changes so older versions can't open it | First number | 1.2.0 to 2.0.0 |
+| A big change to what Side-eye is | First number | 1.2.0 to 2.0.0 |
 | A trial that nobody should get by itself | Add a suffix | 1.2.0-beta.1 |
 
 A push to `main` with the same version only runs the tests.
+
+If a version changes the data file, older ones can't open it afterwards, so there is no going back from it. 1.1.1 did that.
 
 ## What the pipeline does
 

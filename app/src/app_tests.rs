@@ -168,5 +168,5 @@ fn every_screen() {
     card(&mut a, "x-erased-card");
     a.erased = Some(a.today() - 1); a.view = View::Today; assert_eq!(panel(&mut a, "x-erased-later").0.get_say().fact, "Nothing yet.");
     for (k, t) in &tallest { println!("{k}: {t}") }
-    for (k, t) in &tallest { assert!(*t <= if k.contains("settings") || k.contains("sites") || k.contains("every") { 610. } else { 560. }, "{k} is {t} tall") }
+    for (k, t) in &tallest { assert!(*t <= if k.contains("settings") || k.contains("sites") || k.contains("every") { 630. } else { 560. }, "{k} is {t} tall") }
 }

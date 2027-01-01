@@ -145,7 +145,7 @@ fn stays(mut c: Child) -> bool {
 fn sha256(b: &[u8]) -> String {
     let mut out = [0u8; 32];
     if unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, std::ptr::null(), 0, b.as_ptr(), b.len() as u32, out.as_mut_ptr(), 32) } != 0 { return String::new() }
-    out.iter().map(|b| format!("{b:02x}")).collect()
+    crate::seal::hex(&out)
 }
 
 struct Net(*mut std::ffi::c_void);
