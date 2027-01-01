@@ -1,6 +1,6 @@
 #![windows_subsystem = "windows"]
 #![allow(clippy::too_many_arguments)]
-mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod motion; mod recorder; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod win;
+mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod motion; mod recorder; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
 slint::include_modules!();
 
 use app::{App, View, image};
@@ -40,9 +40,10 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64 }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version> }
 
 fn main() {
+    if let Some(code) = update::asked() { std::process::exit(code) }
     unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
     let quiet = std::env::args().any(|a| a == "--quiet");
     // a second copy only asks the first one to open
@@ -63,8 +64,8 @@ fn main() {
     let shared = Shared::new(tracker.clone(), set.sites);
     shared.start();
     let still = sys::still();
-    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32 };
+    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -72,6 +73,13 @@ fn main() {
     if side.app.first_launch() || !quiet { side.show_panel(true) }
     side.run();
     side.shared.stop();
+    if let Some(v) = side.next.take() {
+        // the next copy needs the data file, the place by the clock and the lock
+        side.app.lock().store = None;
+        drop(side);
+        unsafe { DestroyWindow(hwnd); if !lock.is_null() { CloseHandle(lock); } }
+        update::hand_over(&v);
+    }
 }
 
 unsafe extern "system" fn hub(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
@@ -80,6 +88,7 @@ unsafe extern "system" fn hub(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRE
     match msg {
         TRAY_MESSAGE => tell(Event::Tray((l & 0xffff) as u32)),
         SHOW => tell(Event::ShowPanel),
+        update::UPDATE_NEWS => tell(Event::UpdateNews),
         WM_SETTINGCHANGE | WM_DISPLAYCHANGE | WM_THEMECHANGED => tell(Event::SettingsChanged),
         WM_ENDSESSION if w != 0 => tell(Event::Ending),
         WM_CLOSE => tell(Event::Ending),
@@ -267,6 +276,17 @@ impl Side {
         // yesterday's line is gone, so she has nothing to turn around for
         if self.unseen && self.app.remark().is_none() { self.unseen = false }
         if !matches!(self.open, Open::None | Open::Menu(..)) { self.shared.flush(); self.refresh() }
+        self.update(false);
+    }
+    /// Looks for a new version when it is time, and moves to one that is ready while nobody is looking.
+    fn update(&mut self, now: bool) {
+        if !self.app.set.updates { return }
+        if let update::State::Ready(v) = self.app.update.state() {
+            if matches!(self.open, Open::None) && sys::idle() >= 60 { self.next = Some(v); self.quit = true }
+            return
+        }
+        let Some(skip) = self.app.lock().store.as_ref().map(update::skipped) else { return };
+        self.app.update.check(now, skip, self.tray.hwnd as isize);
     }
     fn speak(&mut self) {
         if sys::idle() > 60 { return }
@@ -287,6 +307,7 @@ impl Side {
             Event::TaskbarBack => { self.tray.again(); self.icon() }
             Event::SettingsChanged => { let s = sys::still(); self.app.still = s; self.app.mover.still = s; self.eye.still = s; self.icon() }
             Event::ShowPanel => self.show_panel(true),
+            Event::UpdateNews => if self.app.view == View::Settings && matches!(self.open, Open::Panel(..)) { self.refresh() },
             Event::Ending => self.quit = true,
             _ => {}
         }
@@ -387,6 +408,7 @@ impl Side {
             }
             "sites" => { self.app.set.sites = !self.app.set.sites; self.shared.sites.store(self.app.set.sites, Relaxed); self.shared.nudge(); self.changed() }
             "startup" => { if sys::start_with_windows(!self.app.startup) { self.app.startup = !self.app.startup } self.changed() }
+            "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
             "answer" => { self.app.answer = n; self.refresh() }
             "done" => { if self.app.answer >= 0 { let on = self.app.answer == 1; if sys::start_with_windows(on) { self.app.startup = on } } self.app.set.welcomed = true; self.app.save_settings(); self.close() }
             "settings" => { self.show_panel(true); self.turn(3); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }

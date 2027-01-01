@@ -4,7 +4,7 @@ A tray app for Windows 11 in Rust and Slint. It records which app or site is in 
 
 ## Run it
 
-`side-eye.exe` is the whole program. Put it anywhere and open it. Your data is in `%LOCALAPPDATA%\side-eye\side-eye.db`. Set `SIDE_EYE_DATA` to another file to try things without touching your own. A copy started that way runs beside the real one.
+`side-eye.exe` is the whole program. Put it in a folder of its own and open it. Your data is in `%LOCALAPPDATA%\side-eye\side-eye.db`. Set `SIDE_EYE_DATA` to another file to try things without touching your own. A copy started that way runs beside the real one.
 
 ## Build it
 
@@ -30,6 +30,7 @@ cargo build --release
 | `src/cece.rs`, `../data/lines` | What she says, and when |
 | `src/face.rs`, `src/motion.rs` | Drawing and moving her face and her eye |
 | `src/app.rs`, `src/fit.rs` | Numbers and jokes, ready for the screen |
+| `src/update.rs`, `tests/update.ps1` | Fetching and starting new versions, and the pipeline's test of it. See [releasing](../docs/releasing.md) |
 | `src/win.rs`, `src/tray.rs`, `src/main.rs` | Windows, the tray icon, clicks and keys |
 | `ui/` | The screens. All four colors are in `ui/theme.slint` |
 

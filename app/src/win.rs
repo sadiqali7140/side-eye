@@ -17,7 +17,7 @@ const WM_MOUSELEAVE: u32 = 0x02a3;
 #[derive(Debug, Clone, Copy)]
 pub enum Event {
     Pointer(isize, PointerKind, i32, i32), Left(isize), Key(isize, u16, bool, bool), Active(isize, bool), Scale(isize),
-    Tray(u32), TaskbarBack, SettingsChanged, ShowPanel, Ending,
+    Tray(u32), TaskbarBack, SettingsChanged, ShowPanel, UpdateNews, Ending,
 }
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PointerKind { Move, Down, Up }
