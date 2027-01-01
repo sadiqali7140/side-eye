@@ -21,7 +21,9 @@ You choose how far she goes: **Behaved**, **Flirty** or **Feral**. Feral is dark
 
 ## Get it
 
-Download [side-eye.exe](https://github.com/sadiqali7140/side-eye/releases/latest/download/side-eye.exe), put it in a folder of its own and open it. It keeps itself up to date. Windows may warn you the first time, because the file isn't signed.
+**[Download the installer](https://github.com/sadiqali7140/side-eye/releases/latest/download/side-eye-setup.exe)** and open it. It installs for your account only, without an administrator, and keeps itself up to date. Windows may warn you the first time, because the file isn't signed. Remove it like any other app, in Windows Settings.
+
+Rather not install anything? [side-eye.exe](https://github.com/sadiqali7140/side-eye/releases/latest/download/side-eye.exe) is the whole program. Put it in a folder of its own and open it.
 
 To build it yourself, see [app/README.md](app/README.md).
 

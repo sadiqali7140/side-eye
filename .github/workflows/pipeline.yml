@@ -33,6 +33,8 @@ jobs:
         with: { workspaces: app, cache-on-failure: true }
       - run: app/tests/update.ps1
         shell: pwsh
+      - run: app/tests/installer.ps1
+        shell: pwsh
 
   version:
     runs-on: ubuntu-latest
@@ -83,8 +85,13 @@ jobs:
           ./side-eye.exe --is "$VERSION"
           echo "$VERSION $(sha256sum side-eye.exe | cut -d' ' -f1)" >latest.txt
           cat latest.txt
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$env:VERSION" "/DExe=$PWD\out\side-eye.exe" "/O$PWD\out" app\installer\side-eye.iss
+          exit $LASTEXITCODE
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           kind=--latest; [[ $VERSION == *-* ]] && kind=--prerelease
-          gh release create "v$VERSION" out/side-eye.exe out/latest.txt --target "$GITHUB_SHA" --title "Side-eye $VERSION" --generate-notes $kind
+          gh release create "v$VERSION" out/side-eye-setup.exe out/side-eye.exe out/latest.txt --target "$GITHUB_SHA" --title "Side-eye $VERSION" --generate-notes $kind

@@ -205,7 +205,7 @@ impl App {
         let (big, rest, split) = self.today_tiles(total, &apps, &before, false, 3, 116., None);
         c.set_big(big); c.set_rest(list(rest)); c.set_split(split * 268.);
     }
-    pub fn fill_menu(&self, m: &Menu) { self.theme(&m.global::<Theme>()); m.set_hush(self.set.hush); }
+    pub fn fill_menu(&self, m: &Menu) { self.theme(&m.global::<Theme>()); m.set_hush(self.set.hush); m.set_ready(self.update.version().unwrap_or_default().into()); }
 
     fn span(&self) -> Span {
         let today = self.today();

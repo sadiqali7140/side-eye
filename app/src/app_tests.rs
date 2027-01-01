@@ -67,6 +67,8 @@ fn panel(a: &mut App, name: &str) -> (Panel, f32) {
     assert!(a.view == View::Settings || p.get_needs() <= 560., "{name} needs {} and would be cut off", p.get_needs());
     (p, tall)
 }
+#[track_caller]
+fn menu(a: &App, name: &str) -> (Menu, f32) { let m = Menu::new().unwrap(); a.fill_menu(&m); let tall = shoot(&m, 176., |m| m.get_wanted(), name); (m, tall) }
 fn ask(a: &mut App, name: &str) -> (Panel, f32) {
     let p = Panel::new().unwrap();
     a.mover.still = true; a.mover.look = Look::Smirk; let l = a.look(); a.mover.set(l);
@@ -142,6 +144,10 @@ fn every_screen() {
     }
     // every other state, once
     let mut a = sample(None);
+    let (m, t) = menu(&a, "x-menu"); assert_eq!((m.get_ready().as_str(), t), ("", 110.));
+    a.update.put(crate::update::State::Ready(semver::Version::new(9, 10, 11)));
+    let (m, t) = menu(&a, "x-menu-update"); assert_eq!((m.get_ready().as_str(), t), ("9.10.11", 144.));
+    a.update.put(crate::update::State::Waiting);
     tallest.push(("quiet card".into(), card(&mut a, "x-quiet-card"))); tallest.push(("quiet".into(), panel(&mut a, "x-quiet").1));
     a.held_app = Some("youtube".into()); let (p, _) = panel(&mut a, "x-held"); assert_eq!((p.get_chosen(), p.get_held().as_str()), (1, "14 visits, longest 5m"));
     a.held_app = None; a.view = View::Week; tallest.push(("this week".into(), panel(&mut a, "x-week-now").1));

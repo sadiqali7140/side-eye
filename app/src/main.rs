@@ -72,6 +72,7 @@ fn main() {
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
     side.icon();
+    sys::show_version(update::VERSION);
     if side.app.first_launch() || !quiet { side.show_panel(true) }
     side.run();
     side.shared.stop();
