@@ -246,7 +246,7 @@ component Settings {
     flick := Flickable {
         // a drag would make every press wait to see whether it is one
         interactive: false;
-        height: parent.height - 1px;
+        y: 0px; height: parent.height - 1px;
         content-height: col.preferred-height;
         col := VerticalLayout {
             x: 16px; width: 308px; alignment: start; padding-bottom: 20px;
