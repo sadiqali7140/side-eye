@@ -33,6 +33,7 @@ cargo build --release
 | `src/app.rs`, `src/fit.rs` | Numbers and jokes, ready for the screen |
 | `src/update.rs`, `tests/update.ps1` | Fetching and starting new versions, and the pipeline's test of it. See [releasing](../docs/releasing.md) |
 | `src/sound.rs` | The soft tap |
+| `installer/side-eye.iss`, `tests/installer.ps1` | The installer, and the pipeline's test of it |
 | `src/win.rs`, `src/tray.rs`, `src/main.rs` | Windows, the tray icon, clicks and keys |
 | `ui/` | The screens. All four colors are in `ui/theme.slint` |
 
