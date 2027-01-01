@@ -1,532 +1,489 @@
 # Side-eye
 
-> **Superseded on 2027-01-01.** Written for an earlier idea. Do not build from this. See [the brief](../concepts_brief.md).
-
 *   **Author:** Sadiq Ali
-*   **Status:** Draft
+*   **Status:** In review. All four stages approved by the author on 2027-01-02
 *   **Date:** 2027-01-01
 
 --------------------------------------------------------------------------------
 
 ## Overview
 
-Side-eye is a Windows desktop app that records time spent in apps and known websites. A small widget on the wallpaper shows today's total and one dry remark. Clicking the widget or its tray icon expands the same window into Today, Week and Month views.
+Side-eye is a small Windows 11 app that records which apps and websites you use, and has Cece comment on it. She lives as an eye icon by the clock. Hover to open a card, click to open a panel.
 
-It is one Rust program with a Slint interface and one local data file. It never uses the internet.
+It is one program built in Rust and Slint, with one data file on your PC and no internet use.
 
 ## The Problem
 
-It is easy to finish a day at a PC with no idea where the time went. Existing trackers answer that with dashboards you must remember to open. Side-eye keeps the answer on the desktop and gives you a reason to look: the remark.
+You want something on your PC that makes you laugh at your own habits. Screen time trackers already count hours, but they read like reports, so people stop opening them. Side-eye is only worth building if the card is a pleasure to look at and Cece is funny. If either fails, a perfect timer does not save it.
+
+So when features compete, the order is: Cece's writing, then how it looks and moves, then how exact the numbers are.
 
 ## Goals
 
-*   Record the foreground app automatically, with one question on first launch and nothing else to set up.
-*   Separate known sites, such as YouTube and Gmail, from general browser time.
-*   Show today's total and at most one remark on the wallpaper.
-*   Show Today, Week and Month inside the same window.
-*   Stay within the budgets in [Non-Functional Requirements](#non-functional-requirements).
-*   Be worth keeping: the author opens it on at least 8 of the first 14 days, judged by hand.
+*   Record time by app and by known website, with no work from you after first launch.
+*   Show Cece's line, the day's total and your top three apps when you hover over the icon.
+*   Show Today, Week, Month and Settings in a panel when you click it.
+*   Look and behave like the approved prototype: Hallmark version B, Night as the default color, plus green, orange and blue.
+*   Signal a new remark by having the eye turn to look at you.
+*   Give every control its own hover, press, click and keyboard look.
+*   Stay light: under 40 MB of memory with nothing open, close to no processor use, and under 15 MB on disk.
+*   After two weeks: you still laugh, you have shown it to someone, and you never turned it off. You judge this yourself.
 
 ## Non-Goals
 
-*   Projects, billing, manual entries, corrections or exports.
-*   Notifications, goals, limits or app blocking.
-*   AI-generated text, accounts, sync, telemetry or automatic updates.
-*   Recording page titles, web addresses, keystrokes or screenshots.
-*   Mac, Linux, or more than one Windows user sharing a data file.
+*   Live text in the taskbar, or anything on the wallpaper.
+*   Projects, billing, manual entries, corrections, exports or HTML reports.
+*   AI-written jokes in version one. The design leaves room for them in version two.
+*   Accounts, sync, usage tracking, automatic updates or Windows notifications.
+*   A config file, or settings beyond those listed in the technical plan.
+*   Saving page titles, web addresses, keystrokes or screenshots.
+*   Mac, Linux, Windows 10, or several people sharing one Windows account.
+
+## Critical User Journeys
+
+### 1. First launch
+
+*   **Given**: Side-eye has never run on this PC.
+*   **When**: You open it.
+*   **Then**: The panel opens by the clock with "I'm Cece. I'm copied on everything now." It asks about starting with Windows, and shows how to drag the icon out from under the arrow. Recording has already started.
+
+### 2. She has something to say
+
+*   **Given**: You are working, and something you did matches one of her jokes.
+*   **When**: Cece picks a line.
+*   **Then**: The eye blinks and turns to look at you, once, with no sound or popup. It stays that way until you open the card or panel, then looks away. If you chose a new joke on every opening, the eye stays still and the joke is waiting when you look.
+
+### 3. A quick look
+
+*   **Given**: Side-eye is running.
+*   **When**: You rest the pointer on the eye.
+*   **Then**: The card opens within half a second. It shows her line, the total and three apps. It stays open while the pointer is on the icon or the card, and never takes the keyboard away from what you were typing.
+
+### 4. Looking back at last week
+
+*   **Given**: It is the first day you use the PC in a new week.
+*   **When**: Cece says your week is ready, and you click.
+*   **Then**: The panel opens on last week, with Cece sitting on your busiest day. If you ignore it, the line is gone the next day and last week is still there under Week.
+
+### 5. Sharing your screen
+
+*   **Given**: You are about to join a call.
+*   **When**: You right-click the eye and choose Hush.
+*   **Then**: Her jokes disappear everywhere and she falls asleep. App names and times stay visible, as you chose. Hush stays on until you turn it off, even after a restart.
+
+### 6. Turning off website tracking
+
+*   **Given**: Track websites is on.
+*   **When**: You turn it off in Settings.
+*   **Then**: From that moment, page titles are not read and browser time counts as the browser. Jokes about sites stop. Sites already recorded stay in your history.
+
+### 7. Something goes wrong
+
+*   **Given**: The data file is locked or damaged.
+*   **When**: Side-eye cannot save.
+*   **Then**: The eye shows an alert, Cece says "I can't read my notes. Nothing is being recorded", and you can try again. The file is never deleted or replaced for you.
 
 ## Open Questions
 
-*   **Visual direction:** A ("Mourning card") or B ("Lumen"), each made with a different design skill, Impeccable and Hallmark. Both use the same layout. The choice changes the theme file, the fonts and whether the window has rounded corners. It must be picked before Phase 3.
+All three are answered by tests on this PC before the app is built.
 
-## Critical User Journeys (CUJs)
+*   **Hover card:** does Windows reliably say when the pointer rests on the icon?
+*   **Cece in Slint:** can its CPU-only renderer draw Knot and the rounded tiles sharply? If not, the author chooses what to do from real screenshots.
+*   **The eye at 16 pixels:** can you tell "looking away" from "looking at you"? Knot's own eye stays unless it is unreadable.
 
-### CUJ 1: Glance
+--------------------------------------------------------------------------------
 
-*   **Given**: Side-eye is running and Figma has been in front for two hours today.
-*   **When**: The user presses Win+D.
-*   **Then**: The widget is visible on the desktop within one second, showing the total and either a remark or "Mostly Figma."
+## Technical Plan
 
-### CUJ 2: Expand and collapse
-
-*   **Given**: The widget is collapsed.
-*   **When**: The user clicks it, or clicks the tray icon.
-*   **Then**: The window opens in front of other windows, on Today unless a period is waiting (see [Where a click leads](#the-window)). Esc, the collapse button, or clicking another window returns it to the wallpaper.
-
-### CUJ 3: Read last week
-
-*   **Given**: It is Monday and last week has at least one hour recorded.
-*   **When**: The user first uses the PC that day.
-*   **Then**: The widget shows a `week_ready` line for the rest of that day. Clicking the widget opens Week on last week, and the line goes away.
-
-### CUJ 4: Hush before a call
-
-*   **Given**: A remark is showing.
-*   **When**: The user clicks the hush button or picks Hush in the tray menu.
-*   **Then**: All remarks vanish at once from the widget and the views. They stay hidden, including after a restart, until hush is turned off. App names and times stay visible.
-
-### CUJ 5: Step away
-
-*   **Given**: Figma is in front.
-*   **When**: The user leaves the PC for 40 minutes.
-*   **Then**: Figma's time stops at the last mouse or keyboard input. Coming back does not count as a new visit.
-
-## Technical Plan (Architecture)
+### The parts
 
 ```text
- Windows events ──> tracker thread ──> SQLite file
- (app, title,         │                   │
-  lock, sleep)        │ "changed"         │ totals
-                      v                   v
-                  UI thread (Slint) <── queries + remark picker
-                   │            │
-            widget window    tray icon
+ Windows ──> Recorder ──> Data file ──> Totals ──┬──> Card and panel
+ (which app,  (own thread)   (SQLite)            │        (Slint)
+  idle, lock,                                    └──> Cece ──> Eye icon
+  sleep)                                          (picks a line)
 ```
 
-**Two threads.** The tracker thread owns the Windows event hooks and is the only thread that writes or deletes sessions and targets. The UI thread runs Slint, reads totals and writes settings and shown remarks. The tracker tells the UI that something changed through `slint::Weak::upgrade_in_event_loop`. Each thread has its own SQLite connection, in WAL mode with a 2-second busy timeout.
+Side-eye is one program with two threads. The **recorder** only listens to Windows and saves time. Everything you see runs on the **interface** thread. If the card or panel breaks, recording continues.
 
-### What counts as time
+The card and panel are created when you open them and removed when you close them. With nothing open, there is only the icon and the recorder, which keeps memory low.
 
-*   A **target** is an app or a known site. A **session** is one unbroken stretch in one target.
-*   The foreground window decides the target. Windows reports changes through event hooks, so there is no constant polling. A 5-second timer checks for idle time, and saves the current end time every 60 seconds.
-*   Sessions shorter than 2 seconds are discarded, so Alt+Tab does not create noise.
-*   **Short detours:** returning to the same target after a discarded session, or after an unrecorded window such as the taskbar, starts a new session that is not a visit. The detour itself is not counted.
-*   A **stretch** is a run of sessions in the same target with gaps under 60 seconds. Remarks and facts about long stretches use this, and its length leaves out the gaps.
-*   **Idle, most targets:** after 3 minutes without input, the session ends at the last input. Until then, time is saved and shown only up to the last input, so totals never go backwards. Long reading without scrolling is cut short.
-*   **Idle, `passive` targets** (video sites, video players and call apps): time keeps counting without input for up to 120 minutes, then the session ends at that point. A video in an empty room can therefore add 120 minutes, and a longer film watched without touching the mouse stops there. Both are accepted.
-*   **Lock, sleep and shutdown** end the session. If the 5-second timer finds that more than 30 seconds passed since it last ran, the session ends at the previous tick.
-*   **Midnight** splits a session in two, once its counted time passes midnight. A day is a local calendar day, and each session stores its local date when written. Changing time zone does not rewrite old days.
-*   **Visits** count only sessions started by switching to a target. Sessions resumed after idle, lock or midnight do not count.
-*   The desktop, taskbar, lock screen and Side-eye itself are never recorded.
+### Recording time
+
+Windows tells the recorder when a different window comes to the front, so it does not keep checking. A timer runs every 5 seconds, only to notice when you have gone idle.
+
+| Situation | What happens |
+|---|---|
+| You switch apps | The old app's time ends and the new one's begins. That counts as a visit |
+| You pass through an app in under 2 seconds | Ignored |
+| You touch the taskbar or Side-eye, then go back | Same visit continues. The detour is not counted |
+| No input for the idle limit (5 minutes) | Time ends at your last input, and is only ever shown up to that point, so totals never drop |
+| No input in a video or call app (1 hour) | Time keeps counting until the limit, then stops there |
+| Lock, sleep, sign out or shutdown | Time stops at once |
+| The new day starts (4:00 AM) | The running time is split between the two days |
+| You change when a day starts | Applies from now on. Past days keep their totals |
+| The program crashes | At most the last minute is lost |
 
 ### Recognizing apps and sites
 
-The app name is the program file's description, or its file name if there is none. If Windows will not say which program owns a window, the target is "Unknown app".
+An app is known by its program file, and shown with the name that file gives itself. Apps from the Microsoft Store need one extra step, because Windows runs them inside a shared host.
 
-For Chrome, Edge, Firefox, Brave, Opera and Vivaldi, Side-eye reads the window title in memory, removes the browser's own ending, and compares the last part with a built-in list. Exact steps are in [Recognition data](#recognition-data). For example, `Lo-fi beats - YouTube - Google Chrome` becomes YouTube. The title is then dropped. It is never written to disk or to a log.
+With Track websites on, Side-eye reads the front browser window's title, takes off the browser's own ending and any tab count, and compares what is left with a built-in list of sites. The title is then forgotten. Only the site's name is saved.
 
-*   No match: the time counts under the browser's name.
-*   Private windows: counted under the browser's name when the browser marks them in its title. This marker varies by browser and language and is unproven. Phase 1 checks each browser, and the About window names any where a site name can still be recorded.
-*   A site with a matching desktop app, such as Figma, shares one target with it.
+*   No match counts as the browser.
+*   A private window counts as the browser, where the browser's title gives it away. Each browser is checked by hand before release, and any that cannot be detected is named in Settings.
+*   A site and its desktop app are the same thing: Figma is Figma.
+*   Claude in a terminal counts as the terminal.
+*   Each entry in the list can belong to a kind, such as chat, bank or design, and can be marked as video or calls. Cece's jokes use those kinds.
 
-### Remarks
+### How Cece picks a line
 
-Remarks are fixed lines in [voice.md](../voice.md), chosen by rules over real numbers. Every rule is checked once a minute while the user is active and hush is off.
+You choose when she says something new, with the **New joke** setting:
 
-| Rule | Priority | Fires when | Slot values |
-|---|---|---|---|
-| `month_ready` | 1 | First active day of a month, and last month has 1 hour or more and has not been opened | None |
-| `week_ready` | 2 | First active day of a week, and last week (Monday to Sunday) has 1 hour or more and has not been opened | None |
-| `late_night` | 3 | It is 00:00 to 04:59 and there are 10 minutes of activity since midnight | `{time}` now |
-| `long_stretch` | 4 | The current stretch is 90 minutes or longer and is not `passive` | `{t}` and `{h}` of the stretch |
-| `video` | 5 | One `video` target reaches 2 hours today | `{t}`, `{h}` its time today |
-| `many_visits` | 6 | One target has 40 or more visits today, averaging under 60 seconds | `{t}`, `{n}` its visits today |
-| `one_app` | 7 | Today is 3 hours or more, and one target is 60% or more of it | `{t}`, `{h}` its time today |
-| `late_start` | 8 | Today's first activity was between 12:00 and 17:00, within the last 30 minutes | `{time}` of first activity |
-| `weekend` | 9 | It is Saturday or Sunday with 3 hours or more | `{h}` today's total, `{t}` today's top target, `{weekday}` today |
-
-*   The lowest priority number wins. Within a rule, the line shown longest ago is used, with unseen lines first in random order. A rule therefore never runs dry.
-*   If two targets satisfy a rule, the one with more time today wins, then alphabetical order.
-*   At most three remarks a day, at least two hours apart. The same rule waits three days before firing again. Expect roughly three to ten remarks a week.
-*   `week_ready` and `month_ready` ignore those limits. The line stays until the period is opened or the day ends, so it cannot block other remarks for long. If both are waiting, month shows first.
-*   Clock times read like `2:14 AM`.
-*   Numbers are fixed when a remark is chosen. A remark stays until another replaces it or midnight passes.
-*   With no remark, or with hush on, the widget says "Mostly {top target}." Below 1 minute of activity today, it shows only the total.
-
-Five more rules have lines ready in `voice.md` but are not in the first version: `return`, `brief_open`, `streak`, `early_finish` and `short_day`. They need days or weeks of history, so they cannot help prove the idea in its first two weeks.
-
-### The window
-
-One Slint window has two sizes.
-
-| | Collapsed | Expanded |
-|---|---|---|
-| Size | 300 × 124 | 300 × 520 |
-| Position | Where the user left it; first run is 24 px from the top right of the main screen | Same corner, moved inward if it would leave the screen. From the tray: in the corner of the work area nearest the mouse pointer, 12 px from its edges |
-| Layer | Behind other windows, above the wallpaper | In front until it loses focus |
-| Keyboard | Does not take focus | Takes focus |
-
-Windows has no supported way to place an app's own widget on the wallpaper, so Side-eye uses an ordinary borderless window kept at the back. When Show Desktop is active, the desktop itself moves in front of ordinary windows. Side-eye detects this by checking whether the desktop window is above it, and raises itself for as long as Show Desktop is active. Clicking the taskbar or Start menu during that time does not lower it. It does not attach to Windows' internal wallpaper window, because that is undocumented and has changed between Windows releases. **Phase 0 exists to prove this works before anything else is built.**
-
-**Where a click leads:** a click on the widget or tray icon opens last month if `month_ready` is showing, last week if `week_ready` is showing, and otherwise Today. With hush on, it always opens Today. A period counts as opened once it is displayed by any route. The settings `opened_week` and `opened_month` store the latest one opened. Clicking the tray icon while expanded collapses the window.
-
-**First launch** opens expanded with one line and one question: "Start with Windows?" with Yes and Not now. The answer can be changed in the tray menu.
-
-The user drags the collapsed widget to move it. A press that moves less than 4 px is a click. If its screen is disconnected, it returns to the first-run position on the main screen.
-
-### Views
-
-All three views share a header: Today, Week and Month tabs, a hush button and a collapse button.
-
-*   **Today:** total, remark, then up to six targets with a bar and a time. Anything after that is one "Everything else" row.
-*   **Week:** total, seven daily bars, top three targets, three facts, closing line.
-*   **Month:** the same, with one bar per day of the month.
-*   **Facts:** busiest day, most visited target, longest stretch. Ties go to the earlier day or to alphabetical order.
-*   **Closing line:** compares the total with the period before it. For a period still in progress, it is hidden. The line is chosen from the period's start date, so it never changes.
-*   Week and Month have previous and next buttons. They stop at the first recorded period and the current one.
-*   Bars are scaled to the largest value in the view. Times read `3h 40m`, `37m`, or `<1m`.
-
-**States:** first launch, empty period, normal, more than six targets, long names (cut with an ellipsis), hush on, and data file unreadable. Fixed text for first launch, empty periods and errors is in [voice.md](../voice.md).
-
-### Tray icon
-
-Hover shows "6h 12m today. Mostly Figma." Click expands or collapses the window. Right-click opens the menu: **Hush**, **Show on desktop**, **Start with Windows**, **Forget everything…**, **About**, **Quit**. These are the only settings. Hush, Show on desktop and Start with Windows are on/off items. Show on desktop is on by default. Start with Windows follows the first-launch answer. If Show on desktop is off, the tray icon still opens the expanded view.
-
-Windows 11 does not let apps add their own hover panels or widgets to the taskbar itself. It may also hide new tray icons under the arrow until the user drags them out.
-
-### Visual direction
-
-The layout, sizes and behavior above are shared. Both directions are flat, opaque and drawn with solid colors, because the lightweight renderer handles those well. Mockups: [comparison image](../design/directions.png).
-
-| | A. Mourning card (Impeccable) | B. Lumen (Hallmark) |
-|---|---|---|
-| Idea | Victorian mourning stationery: pale card, heavy black border | A dark console with a literary voice |
-| Background / text | `#F1F2F0` / `#161817` | `#07040F` / `#F2F0F6` |
-| Secondary text | `#5A5F5C` | `#9F98AB` |
-| Bars / selected | `#161817` / `#7A1F2B` | `#4A4359` / `#F7A85B` |
-| Remark font | Libre Caslon Text | Instrument Serif |
-| Interface font | Libre Franklin | Geist |
-| Corners | Square, 6 px border | 10 px, 1 px border |
-| Gothic through | Reference and restraint | Darkness and warmth |
-| Risk | Bright on a dark wallpaper | Closer to familiar dark-mode apps |
-
-The accent color marks only the selected tab, the focus outline, the top target and the tallest day.
-
-| Shared measure | Value |
+| Choice | What happens |
 |---|---|
-| Total, collapsed / expanded | 26 px / 38 px, weight 500 |
-| Remark, collapsed / expanded | A: 14 / 16 px. B: 19 / 23 px |
-| Rows, tabs, facts / day labels | 13 px / 12 px, weight 400; selected tab 500 |
-| Padding, including border | 18 px (A), 17 px (B) |
-| Target row / bar | 37 px tall in total / 4 px bar |
-| Day chart | 72 px tallest bar, 8 px gaps in Week, 2 px in Month |
-| Buttons | 16 px icon in a 32 px target |
+| On a timer: every 30 minutes, 1, 2 or 3 hours | She picks a line when the time is up and you are active. The eye turns to you, and the line stays until the next one |
+| Every time you open Side-eye | She picks a fresh line each time the card or panel opens. The eye turns to you only for a finished week or month |
 
-### Motion
+Going from the card to the panel is one opening. So is closing it and opening it again within 30 seconds, so a passing pointer does not use up jokes.
 
-React Bits components need React and a browser, so they cannot run in Slint. They are references for behavior, rebuilt with Slint's own animations.
+To pick, she looks at today's numbers and lists every trigger that is true, such as "40 visits to one app" or "active after midnight". Triggers and lines are in [data/lines](../../data/lines/README.md).
 
-| Moment | Behavior | Reference |
+1.  Keep lines at your joke level or below. Most picks come from your chosen level, and some from the milder ones.
+2.  Drop lines shown in the last 21 days.
+3.  Prefer a trigger she has not used today, then the rarest one, then a joke about a named app over a general one.
+4.  Pick one at random from what remains.
+5.  If nothing remains, a timer waits for the next round and she stays quiet. When you open Side-eye, she uses the matching line you saw longest ago.
+
+A finished week or month is announced once, on the next day you use the PC, whichever choice is set. Numbers in a line are fixed when it is chosen.
+
+The first sentence is shown small, as the setup. The rest is shown large, as the punchline. A line with one sentence is all large. A `||` in the file sets the split by hand where that rule spoils a joke.
+
+Time in a detected private window never triggers a joke. With Track websites off, there are no sites to joke about.
+
+**For version two:** Cece also reads lines from a table in the data file, which is empty in version one. An AI job can add lines there later without changing how she picks.
+
+### The icon
+
+Slint's own tray icon can only show a plain text tooltip, so Side-eye makes the icon with Windows directly. Windows then says when the pointer rests on it, when it is clicked, and where it is on screen.
+
+*   The eye is a set of small ready-made pictures for each color, size and light or dark taskbar. Turning to look at you plays about ten of them.
+*   It is redrawn only when something changes. It does not blink on its own.
+*   If Windows restarts its taskbar, the icon is added again.
+*   Keyboard users reach it with Win+B, then Enter for the panel or the menu key for the menu.
+
+### The card, panel and menu
+
+| | Card | Panel |
 |---|---|---|
-| Total changes | Only the changed digits roll, 180 ms | A rolling counter |
-| New remark | Words fade in one after another, 40 ms apart, 400 ms at most | React Bits text reveal, without blur |
-| Expand | The window changes size at once, then content fades in over 120 ms | None |
+| Opens | Pointer rests on the eye | Click or Enter |
+| Width | 300 | 340 |
+| Tallest | Fits its content | 560 |
+| Place | Beside the icon, 12 from the screen edge | The same |
+| Closes | Pointer leaves both icon and card for a quarter of a second | Esc, clicking elsewhere, or clicking the eye again |
+| Takes the keyboard | No | Yes |
 
-Nothing loops. If Windows' animation effects are off, every change is instant.
+Sizes are at 100% scaling and follow each screen's own scaling. The menu holds Hush, Settings and Quit, and is drawn in the same style.
+
+Layout, wording, colors, faces and reactions follow the prototype in `design/hallmark/side-eye/`. Where this document and the prototype disagree, this document wins. All four colors live in one theme file. Bundled fonts are Gabarito and Manrope.
+
+**Today** compares with the same weekday last week, up to the same time of day. The prototype does not say this, but comparing a morning with a whole Monday would always say "less".
+
+**Cece's face** is drawn from shapes in Slint, so she can change color and move smoothly. Her six moods, blink, glance and eyebrow follow the prototype's timings. Glances only follow the pointer while it is over the card or panel. When nothing is moving, nothing is redrawn.
+
+If animation effects are turned off in Windows, she changes pose without moving.
 
 ### Data
 
-One file: `%LOCALAPPDATA%\side-eye\side-eye.db`.
+Everything is in one SQLite file, `%LOCALAPPDATA%\side-eye\side-eye.db`.
 
-```sql
-PRAGMA user_version = 1;
-CREATE TABLE target  (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE,
-                      label TEXT NOT NULL,
-                      video INTEGER NOT NULL DEFAULT 0, passive INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE session (id INTEGER PRIMARY KEY, target_id INTEGER NOT NULL REFERENCES target(id),
-                      day TEXT NOT NULL,            -- local date, YYYY-MM-DD
-                      start_utc INTEGER NOT NULL,   -- seconds
-                      end_utc INTEGER NOT NULL,
-                      utc_offset_min INTEGER NOT NULL,
-                      is_visit INTEGER NOT NULL,
-                      CHECK (end_utc >= start_utc));
-CREATE INDEX session_day ON session(day, target_id);
-CREATE INDEX session_target ON session(target_id, end_utc);
-CREATE TABLE remark  (id INTEGER PRIMARY KEY, rule TEXT NOT NULL, line INTEGER NOT NULL,
-                      text TEXT NOT NULL, day TEXT NOT NULL, shown_utc INTEGER NOT NULL);
-CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-```
+| Table | Holds |
+|---|---|
+| `target` | Each app or site: name, kind, whether it is video or a call |
+| `session` | Which target, start, end, which day it belongs to, whether it was a visit, whether it was private |
+| `remark` | Lines already shown and when, so they do not repeat |
+| `extra_line` | Empty in version one. For AI-written lines later |
+| `setting` | The settings, last period announced, and whether first launch is done |
 
-A session is inserted once it reaches 2 seconds, and its end time is updated every 60 seconds and when it closes. A crash loses at most about 60 seconds, and never adds time. History is kept until the user picks **Forget everything**.
+A session is saved when it starts to count, updated every minute, and closed when it ends. History is kept until you erase it. Start with Windows is stored where Windows keeps it, not here.
 
-| Setting | Format | Default |
+### Settings
+
+| Setting | Choices | Default |
 |---|---|---|
-| `hush`, `show_on_desktop`, `onboarded` | `0` or `1` | `0`, `1`, `0` |
-| `position` | `x,y` in physical pixels | None: use the first-run position |
-| `opened_week` | Monday's date | None |
-| `opened_month` | `YYYY-MM` | None |
+| Joke level | Behaved, Flirty, Feral | Flirty |
+| New joke | Every time I open it, or every 30 minutes, 1, 2 or 3 hours | Every hour |
+| Hush | On, off | Off |
+| Idle limit | 1, 2, 5, 10, 15 minutes | 5 minutes |
+| Video limit | 15, 30 minutes, 1, 2, 3 hours | 1 hour |
+| New day at | 12 AM to 6 AM | 4 AM |
+| Track websites | On, off | On |
+| Color | Night, green, orange, blue | Night |
+| Start with Windows | On, off | Asked at first launch |
 
-Start with Windows is read from the registry, not stored here.
+Each change is saved and used at once.
 
-**Forget everything** deletes all targets, sessions, remarks, `opened_week` and `opened_month`, then shrinks the file and empties its WAL file. It keeps `hush`, `show_on_desktop`, `onboarded` and `position`. The tracker thread does it. "Hi. Have we met?" then replaces the remark until the next remark or midnight.
+**Erase history** sits at the bottom of Settings, apart from the rest. It asks you to confirm in the panel, with the safe choice selected. It deletes all recorded time and the record of shown lines, and keeps your settings. The recorder does the erasing, so time in progress starts again from zero. Cece then says "Hi. Have we met?"
+
+### When things go wrong
+
+| Problem | What you see | What happens |
+|---|---|---|
+| Data file locked or damaged | Alert eye, "Nothing is being recorded", Try again | Nothing is deleted. The file is left for you to restore |
+| A save fails, such as a full disk | Nothing for 10 minutes, then the same alert | Unsaved time is held in memory and retried |
+| The file came from a newer version | The same alert, with a note to update | The file is not touched |
+| Recorder stops | The same alert | It restarts once by itself, then waits for you |
+| Side-eye is opened twice | The panel opens | The second copy closes |
+
+### Privacy
+
+*   No part of the program connects to the internet.
+*   Page titles are never written to the data file, a log or a crash report.
+*   The data file is not encrypted. Any program running under your Windows account can read it.
+*   There is a small error log with times and error codes only.
+
+### Risks
+
+| Risk | How we find out | What we do |
+|---|---|---|
+| Hover does not work on this PC | First test | Watch for pointer movement over the icon instead. If that fails too, a click opens the panel and the card is dropped |
+| Slint cannot draw Knot well | First test | The author chooses from real screenshots |
+| More than 40 MB with nothing open | First test | Find the cause. If it is Slint itself, start it only when a window opens |
+| Windows hides the eye | Expected | First launch shows how to drag it out |
+| Many sites are missed | Two real days of use | Fix the list, or let that time count as the browser |
+| Jokes run out, mostly if she tells one on every opening | Two-week trial | Write more, or suggest the timer |
+
+--------------------------------------------------------------------------------
 
 ## Alternatives Considered
 
-### Alternative A: Direct2D, drawn by hand
-
-*   **Pros**: Lowest expected memory; sharp Windows text.
-*   **Cons**: Every design change is a code change, with no live preview.
-*   **Reason for Rejection**: Rejected by author: being able to restyle the interface with a live preview matters more than the smallest memory use.
-
-### Alternative B: Tauri
-
-*   **Pros**: Full HTML and CSS; React Bits works unchanged.
-*   **Cons**: Runs Microsoft's WebView2 browser engine for as long as the widget is visible.
-*   **Reason for Rejection**: Rejected on weight: the widget is always visible, so that cost never goes away.
-
-### Alternative C: HTML reports beside a native widget
-
-*   **Pros**: Reports are quick to design and use no memory when closed.
-*   **Cons**: Two interfaces, and reports leave the app.
-*   **Reason for Rejection**: Rejected by author: everything must be in the desktop UI.
-
-### Alternative D: Attach to Windows' internal wallpaper window
-
-*   **Pros**: The widget stays on the desktop without z-order handling.
-*   **Cons**: Undocumented, and sits behind desktop icons, where clicks do not reach it.
-*   **Reason for Rejection**: The widget must be clickable and survive Windows updates.
-
-### Alternative E: Plain text log instead of SQLite
-
-*   **Pros**: No database code in the program.
-*   **Cons**: Period totals and remark history need hand-written indexing and crash repair.
-*   **Reason for Rejection**: SQLite adds roughly 1 to 2 MB and removes that work.
-
-### Alternative F: Read the address bar, or install a browser extension
-
-*   **Pros**: Knows the real site, even when the title does not name it.
-*   **Cons**: Reading the address bar uses Windows' accessibility interface, which can slow browsers and breaks when their layout changes. An extension must be installed in every browser and can see every page.
-*   **Reason for Rejection**: Both cost more, in weight or privacy, than some unrecognized sites do.
-
---------------------------------------------------------------------------------
-
-## Risks and Mitigations
-
-| Risk | How we find out | Response |
-|---|---|---|
-| Widget disappears with Show Desktop | Phase 0 exit check | Author picks tray-only (drops CUJ 1 and the wallpaper goal) or always on top (drops "behind other windows") |
-| Slint uses too much memory | Phase 0 measurement | Over 40 MB with an empty window: return to the Direct2D decision |
-| Titles do not identify sites | Phase 1 title collection | Drop that site; its time counts under the browser |
-| A private window's site name is recorded | Phase 1 check per browser | Name the browser in About, and let the author decide whether to turn off its site recognition |
-| Windows hides the tray icon | Expected on Windows 11 | First launch says where to find it; the widget still works |
-| The voice gets old | Two-week test | Write more lines, or lower the daily limit |
-
---------------------------------------------------------------------------------
-
-## Non-Functional Requirements
-
-**Budgets**, measured on the release build after 10 minutes of normal use:
-
-| Measure | Limit |
-|---|---|
-| Private memory, collapsed | 40 MB |
-| Private memory, expanded | 60 MB |
-| CPU, collapsed, averaged over 10 minutes | 0.1% of total |
-| Program size | 15 MB |
-| Internet connections | None |
-
-These are targets, not measurements. Phase 0 measures memory with an empty window. If that alone is over 40 MB, stop and return to the Direct2D decision.
-
-**Privacy:** Any program running as the same Windows user can read the data file. It holds app names, known site names and times. It is not encrypted, and the About window says so.
-
-**Failure handling:** If the data file cannot be opened, tracking stops and the widget says so. If a write fails, the tracker keeps up to 10 minutes of writes in memory and retries every 5 seconds. After that it drops them and shows the same message until a write succeeds. The file is never replaced or deleted automatically. A newer `user_version` than the program knows is treated the same way.
-
-**Support:** Windows 11 23H2 or later, 64-bit. Windows 10 may work but is untested.
-
-**Licensing:** Side-eye's code is MIT. Slint is used under its Royalty-free 2.0 license, which requires visible attribution. The About window contains Slint's `AboutSlint` element for this. Both font pairs must ship with their license files.
-
-**Accessibility:** All expanded controls work by keyboard with a visible focus outline. Text meets 4.5:1 contrast. Bars have text values, so color is never the only signal.
-
-### Future Improvements
-
-*   Hide the window from screen capture while hush is on.
-*   Let the user add sites to the list.
-*   Add the five remark rules that need more history.
+| Alternative | Good | Bad | Reason for rejection |
+|---|---|---|---|
+| Live text in the taskbar | Always readable | Windows has no official way to do it, so updates can break it | Rejected by author: removes most of the technical risk, and effort goes to the card and jokes |
+| Something on the wallpaper | More room for Cece | Show Desktop can hide it | Rejected by author for version one |
+| Tauri instead of Slint | The prototype could be reused almost as it is | Needs Microsoft's browser engine whenever the card or panel is open, and 100 MB or more (estimate) | Rejected on weight. Worth another look only if Slint fails the first test |
+| Direct2D instead of Slint | Least memory | Every design change is code, with no live preview | Rejected by author: being able to restyle it matters more |
+| Impeccable's "hosiery packet" design | Distinctive, and the card color shows the joke level | Fine knit patterns may shimmer at some display sizes | Rejected by author in favor of Hallmark |
+| Hallmark versions A, C and D | Each had a clear idea | Cece was less part of the layout | Rejected by author in favor of B. Night mode takes C's colors |
+| Slint's own tray icon | Less code | Plain text tooltip only, with no styled card on hover | Cannot do the agreed hover card |
+| Plain text log instead of SQLite | One less dependency | Week, month and joke history would need hand-written lookup and repair code | SQLite adds about 1 to 2 MB and removes that work |
+| Reading the address bar, or a browser extension | Knows the site even when the title does not | The first is fragile and can slow browsers. The second must be installed in each one and can see every page | Costs more in privacy and upkeep than some missed sites |
+| Building on ActivityWatch | Tracking already works | A second background app that stores window titles by default (not checked) | Breaks the promise never to save titles |
+| AI-written jokes now | Always fresh | Sends habits online, or needs a large local model | Rejected by author for version one. Planned for version two |
 
 --------------------------------------------------------------------------------
 
 ## Detailed Implementation Plan
 
-Work in order. Each phase must build and pass its checks before the next begins.
+Six phases, in order. Each one must build and pass its check before the next begins.
+
+### Before Phase 0
+
+*   Install Rust 1.95 or later and Microsoft's C++ build tools. The author approves this first, because it is a large download.
+*   Bring `design/hallmark/side-eye/`, `avatar/`, `shared/`, `b/` and `fonts/` from `claude/design-hallmark-5ae839` into `main`. The author approves the merge.
 
 ### Dependencies
 
-| Crate | Version | Features |
+Versions were current on 2027-01-01. Adding a missing `windows` feature is allowed. Adding another library is not, without asking.
+
+| Library | Version | Features |
 |---|---|---|
-| `slint` | 1.19.1 | no defaults; `std`, `compat-1-2`, `backend-winit`, `renderer-software`, `accessibility`, `system-tray`, `raw-window-handle-06` |
+| `slint` | 1.19.1 | no defaults; `std`, `compat-1-2`, `backend-winit`, `renderer-software`, `accessibility`, `raw-window-handle-06` |
 | `slint-build` | 1.19.1 | default, build only |
-| `winresource` | 0.1.34 | default, build only; embeds icon and version |
+| `winresource` | 0.1.34 | default, build only. Embeds the icon and version |
 | `windows` | 0.101.0 | `Win32_Foundation`, `Win32_Graphics_Dwm`, `Win32_Graphics_Gdi`, `Win32_Storage_FileSystem`, `Win32_System_LibraryLoader`, `Win32_System_Power`, `Win32_System_Registry`, `Win32_System_RemoteDesktop`, `Win32_System_Threading`, `Win32_UI_Accessibility`, `Win32_UI_Input_KeyboardAndMouse`, `Win32_UI_Shell`, `Win32_UI_WindowsAndMessaging` |
 | `raw-window-handle` | 0.6.2 | default |
 | `rusqlite` | 0.44.0 | `bundled` |
 | `chrono` | 0.4.46 | no defaults; `clock` |
-| `serde` / `toml` | 1.0.230 / 1.2.3 | `derive` / default |
+| `serde` and `toml` | 1.0.230 and 1.2.3 | `derive`; default |
 | `fastrand` | 2.5.0 | default |
 
-Versions were current on 2027-01-01. If the compiler asks for one more `windows` feature, adding it is allowed; adding a crate is not. Needs Rust 1.95 or later and the Visual Studio C++ Build Tools. `Cargo.lock` is committed. Release profile: `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"`, `strip = true`.
+Release builds use `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"` and `strip = true`. `Cargo.lock` is committed.
 
 ### Shared types
 
 ```rust
-struct Target { key: String, label: String, video: bool, passive: bool }
-enum Event { Focus(Target), FocusNone, Tick { last_input: i64 }, Lock, Unlock, Suspend, Resume, Stop }
-enum Write { Open { target: Target, start: i64, end: i64, is_visit: bool },  // becomes the open row
-             Extend { end: i64 },                                        // open row only
-             Close { end: i64 } }                                        // open row only
-struct Stretch { key: String, label: String, passive: bool, secs: i64 }
-struct Row { key: String, label: String, video: bool, passive: bool, secs: i64, visits: u32 }
-struct Totals { secs: i64, rows: Vec<Row>, days: Vec<(NaiveDate, i64)>, first: Option<i64>, longest: Option<Stretch> }
-struct Facts { now: DateTime<Local>, today: Totals, since_midnight: i64, stretch: Option<Stretch>,
-               week_waiting: bool, month_waiting: bool }
-struct Shown { rule: String, line: usize, at: i64 }
-struct Remark { rule: String, line: usize, text: String }
-enum ToTracker { Forget, Stop }
-enum ToUi { Changed { stretch: Option<Stretch> }, Foreground(isize), Forgot, StoreFailed, StoreOk }
+enum Kind { Design, Chat, Email, Meetings, Docs, Sheets, Notes, Ai, Code, Social, Jobs, Bank,
+            Dating, Health, Food, Shopping, Adult, Games, Music, Settings, Other }
+struct Target { key: String, label: String, kind: Kind, video: bool, call: bool }   // key: "app:figma.exe" or "site:youtube"
+enum Event { Focus { target: Target, private: bool }, FocusNone, Tick { last_input: i64 }, Lock, Unlock, Suspend, Resume, Limits(Limits), Stop }
+struct Limits { idle: i64, video: i64, day_start: u8, sites: bool }
+enum Write { Open { target: Target, start: i64, end: i64, visit: bool, private: bool }, Extend { end: i64 }, Close { end: i64 } }
+struct Row { target: Target, secs: i64, visits: u32, longest: i64 }
+struct Totals { secs: i64, rows: Vec<Row>, days: Vec<(NaiveDate, i64)>, first: Option<i64>, last: Option<i64> }
+struct Line { id: String, level: Level, trigger: String, setup: Option<String>, punch: String }
+struct Remark { line_id: String, trigger: String, setup: Option<String>, punch: String }   // slots filled
+enum ToRecorder { Limits(Limits), Erase, Retry, Stop }
+enum ToUi { Changed, Trouble(Trouble), Recovered, Erased }
+enum Trouble { Locked, Damaged, Newer, WriteFailed, RecorderStopped }
 ```
 
-Times are UTC seconds. `store.rs` remembers the id of the open row, so `SessionMachine` never sees database ids. It also splits writes at local midnight. The UI sends `ToTracker` through a standard Rust channel, then wakes the tracker with `PostThreadMessageW`. The tracker sends `ToUi` through `upgrade_in_event_loop`.
+Times are UTC seconds. The interface sends `ToRecorder` through a Rust channel and wakes the recorder with a Windows message. The recorder answers with `slint::invoke_from_event_loop`. The recorder is the only part that writes or erases recorded time. The interface writes settings and shown remarks through its own connection. The file uses WAL mode with a 2-second wait when busy.
 
-```rust
-// store.rs
-fn open(path) -> Result<Store>;             fn apply(&mut self, &[Write]) -> Result<()>;
-fn totals(&self, from: NaiveDate, to: NaiveDate) -> Result<Totals>;
-fn first_day(&self) -> Result<Option<NaiveDate>>;
-fn shown(&self) -> Result<Vec<Shown>>;      fn save_remark(&self, &Remark, now) -> Result<()>;
-fn get(&self, key) -> Result<Option<String>>;  fn set(&self, key, value) -> Result<()>;
-fn forget(&mut self) -> Result<()>;
+```sql
+PRAGMA user_version = 1;
+CREATE TABLE target  (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
+                      kind TEXT NOT NULL, video INTEGER NOT NULL, call INTEGER NOT NULL);
+CREATE TABLE session (id INTEGER PRIMARY KEY, target_id INTEGER NOT NULL REFERENCES target(id), day TEXT NOT NULL,
+                      start_utc INTEGER NOT NULL, end_utc INTEGER NOT NULL, visit INTEGER NOT NULL,
+                      private INTEGER NOT NULL, CHECK (end_utc >= start_utc));
+CREATE INDEX session_day ON session(day, target_id);
+CREATE INDEX session_target ON session(target_id, end_utc);
+CREATE TABLE remark  (id INTEGER PRIMARY KEY, line_id TEXT NOT NULL, trigger TEXT NOT NULL, setup TEXT,
+                      punch TEXT NOT NULL, day TEXT NOT NULL, shown_utc INTEGER NOT NULL, seen INTEGER NOT NULL);
+CREATE TABLE extra_line (id TEXT PRIMARY KEY, level TEXT NOT NULL, trigger TEXT NOT NULL, text TEXT NOT NULL);
+CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 ```
 
-### Recognition data
+Setting keys: `level`, `joke_mode` (`open`, `30`, `60`, `120`, `180`; default `60`), `hush`, `idle_min`, `video_min`, `day_start`, `sites`, `color`, `told_week`, `told_month`, `onboarded`. Week and Month start and end on the day boundary chosen in `day_start`. Weeks start on Monday.
 
-**Steps:** remove invisible characters; remove the first matching browser ending; for Edge, also remove a trailing profile name and `and N more pages`; split on ` - `, ` – `, ` — `, ` | `, ` · `, ` / ` and ` : `; take the last part; trim it; remove a leading `(n)`; compare without case. If nothing matches and the browser is Chrome, Edge or Brave, try once more without the last part, because it may be a profile name.
+### Triggers
 
-| Browser | Program | Ending | Private marker to check |
-|---|---|---|---|
-| Chrome | `chrome.exe` | `- Google Chrome` | `Incognito` |
-| Edge | `msedge.exe` | `- Microsoft Edge` | `InPrivate` |
-| Firefox | `firefox.exe` | `— Mozilla Firefox` | `Private Browsing` |
-| Brave | `brave.exe` | `- Brave` | `Private` |
-| Opera | `opera.exe` | `- Opera` | `Private` |
-| Vivaldi | `vivaldi.exe` | `- Vivaldi` | `Private` |
+"Today" starts at the chosen hour. "Usual" rules count only time that was not private. `{h}` is the amount that set off the trigger.
 
-These endings and markers are expected values, to be confirmed in Phase 1.
+| Trigger | True when | Rarity |
+|---|---|---|
+| `month_ready`, `week_ready` | First use in a new month or week, and the last one had an hour or more | Announced first |
+| `up`, `down` | Shown in Week and Month under a finished period that changed by 20% or more | Closing line only |
+| `return` | An app unused for 21 days or more reaches 5 minutes today | 5 |
+| `long_day` | 10 hours or more today | 5 |
+| `streak` | The same app had the most time on each of the last 5 days | 4 |
+| `early_finish` | Before 2 PM, and yesterday was a weekday of 3 hours or more that ended between noon and 5:30 PM | 4 |
+| `short_day` | Before 2 PM, and yesterday had 5 to 59 minutes | 4 |
+| `late_night` | Midnight to 4:59 AM, after 10 minutes of use since midnight | 3 |
+| `long_stretch` | 90 minutes or more in one app now, with no gap over a minute, and not video or a call | 3 |
+| `gap` | Back within the last 10 minutes after 2 to 8 hours away | 3 |
+| `late_start` | First use today was noon to 5 PM, and within the last 30 minutes | 3 |
+| `brief_open` | An app unused for 14 days was opened once today, for 2 to 60 seconds | 3 |
+| `many_visits` | 40 visits or more to one app today, averaging under a minute | 2 |
+| `video` | 2 hours or more of one video app or site today | 2 |
+| `one_app` | 3 hours or more today, and 60% of it in one app | 2 |
+| `weekend` | Saturday or Sunday with 2 hours or more | 2 |
+| `app:NAME`, `cat:KIND` | 20 minutes or 10 visits today. For bank, dating, health, food, adult, jobs and settings, 2 minutes or 3 visits | 1 |
+| `any` | 30 minutes or more today | 0 |
 
-For most entries, the title to match is the label itself: Gmail, Google Docs, Google Sheets, Google Slides, Google Drive, Google Calendar, GitHub, Claude, ChatGPT, LinkedIn, X, Instagram, Facebook, Pinterest, Behance, Dribbble, Wikipedia, Stack Overflow. The slug is the label in lower case with hyphens. The rest:
+When two apps set off one trigger, the one with more time wins. Lines that use `{n}` need 10 visits, or 3 for the short list above. Lines never use a slot the trigger cannot fill.
 
-| Label | Titles | Apps | Flag |
-|---|---|---|---|
-| YouTube, Netflix, Twitch, Disney+ | The label | None | `video` |
-| Prime Video | `Prime Video`, `Amazon Prime Video` | None | `video` |
-| Reddit | `Reddit`, or starts with `r/` | None | None |
-| Amazon | Starts with `Amazon.` | None | None |
-| Figma | The label | `figma.exe` | None |
-| Notion | The label | `notion.exe` | None |
-| Slack | The label | `slack.exe` | None |
-| Discord | The label | `discord.exe` | None |
-| WhatsApp | The label | `whatsapp.exe` | None |
-| Zoom | None | `zoom.exe` | `passive` |
-| Microsoft Teams | None | `ms-teams.exe` | `passive` |
-| VLC | None | `vlc.exe` | `video` |
-| mpv | None | `mpv.exe` | `video` |
+### Phase 0: Test the risky parts
 
-### Phase 0: Prove the risky parts
+#### 1. `spikes/tray/` (Create, deleted after Phase 0)
 
-#### 1. `Cargo.toml`, `Cargo.lock`, `build.rs`, `rust-toolchain.toml` (Create)
+*   **Type / Scope**: A throwaway Windows program
+*   **Proposed Changes**: An icon made with `Shell_NotifyIconW` using `NOTIFYICON_VERSION_4`. Open a plain Slint card on `NIN_POPUPOPEN`, place it with `Shell_NotifyIconGetRect`, and close it 250 ms after the pointer leaves both. Show Knot's eye at 16, 20, 24 and 32 px in both looks.
 
-*   **Type / Scope**: Build configuration
-*   **Proposed Changes**: Dependencies above; compile `ui/app.slint`.
+#### 2. `spikes/face/` (Create, deleted after Phase 0)
 
-#### 2. `src/main.rs` (Create)
+*   **Type / Scope**: A throwaway Slint program
+*   **Proposed Changes**: Draw Knot at 40, 64, 92 and 160 px, the Today tiles and a blink, in night mode, with the software renderer. Save screenshots.
 
-*   **Type / Scope**: Program entry
-*   **Proposed Changes**: Hide the console in release builds. Allow one copy at a time with a named mutex, `Local\side-eye`; a second copy exits. In this phase it only creates the window and tray icon, installs a foreground hook on the UI thread, and runs the event loop.
+#### 3. `docs/measurements.md` (Create)
 
-#### 3. `ui/app.slint` (Create)
+*   **Type / Scope**: Results
+*   **Proposed Changes**: Record memory with only the icon and with the panel open, processor use over 10 minutes, and whether hover worked 20 times out of 20.
 
-*   **Type / Scope**: Placeholder interface
-*   **Proposed Changes**: A borderless window with a plain rectangle that switches between the two sizes, and a tray icon with Quit.
-
-#### 4. `src/desktop.rs` (Create)
-
-*   **Type / Scope**: Window placement
-*   **Proposed Changes**:
-    *   Get the window handle through `raw-window-handle`. Set `WS_EX_TOOLWINDOW` always and `WS_EX_NOACTIVATE` only while collapsed.
-    *   `send_to_back()`: `SetWindowPos` with `HWND_BOTTOM` and no activation.
-    *   `on_foreground_changed()`, while collapsed: ignore the taskbar and Start menu. If the desktop (`Progman` or `WorkerW`) came forward, walk the top-level windows from front to back. If the one containing `SHELLDLL_DefView` comes before Side-eye, make Side-eye topmost. For any other window, remove topmost and send Side-eye to the back.
-    *   `expand(origin)` and `collapse()`: apply the size, position and layer table. Collapse when the window loses focus. Ignore a tray click within 300 ms of that collapse, so the tray icon can close the window.
-    *   Remember the position after a drag, in memory only for now. Recheck it on `WM_DISPLAYCHANGE`.
-
-**Exit check:** on Windows 11, a plain rectangle stays visible after Win+D, after Win+D again, after clicking the Show Desktop corner, after clicking the taskbar and Start menu while the desktop is showing, and after Explorer restarts. The tray icon both opens and closes the window. It never covers an open window. Memory is recorded in `docs/measurements.md` (Create). If this fails after one day of work, stop and ask the author to choose between tray-only and always on top.
+**Check:** the author sees screenshots of the face, the eye in the real taskbar and the numbers, then decides whether to go on.
 
 ### Phase 1: Record time
 
-#### 5. `src/tracker.rs` (Create)
+#### 4. `Cargo.toml`, `Cargo.lock`, `build.rs`, `rust-toolchain.toml`, `src/main.rs` (Create)
 
-*   **Type / Scope**: Tracker thread
-*   **Proposed Changes**: A hidden top-level window receives lock, sleep and shutdown messages. Hook `EVENT_SYSTEM_FOREGROUND` for all processes, and `EVENT_OBJECT_NAMECHANGE` only for the current browser process. A 5-second timer calls `GetLastInputInfo`. Convert everything to `Event` values and pass them to `SessionMachine`. Post foreground changes to `desktop.rs`, replacing the Phase 0 hook. Accept a `Forget` command: drop the open session, clear the file, then start a new session in the current target.
+*   **Type / Scope**: Program setup
+*   **Proposed Changes**: One copy at a time through the named lock `Local\side-eye`. A second copy asks the first to open the panel, then exits. No console window in release builds. Starts the recorder, then the interface.
+
+#### 5. `src/recorder.rs` (Create)
+
+*   **Type / Scope**: Recorder thread
+*   **Proposed Changes**: A hidden window for lock, sleep and sign-out messages. Hook `EVENT_SYSTEM_FOREGROUND`, and `EVENT_OBJECT_NAMECHANGE` only for the front browser. Every 5 seconds read `GetLastInputInfo`; a gap of over 30 seconds between ticks counts as sleep. Hold unsaved writes for up to 10 minutes.
 
 #### 6. `src/session.rs` (Create)
 
-*   **Type / Scope**: Pure logic, no Windows calls
-*   **Proposed Changes**: `SessionMachine::handle(Event, now) -> Vec<Write>`, implementing [What counts as time](#what-counts-as-time). After idle or unlock, the next input or focus event starts a non-visit session if the target is unchanged, or a visit if it changed. The machine also reports the current stretch.
+*   **Type / Scope**: Pure logic
+*   **Proposed Changes**: `handle(Event, now) -> Vec<Write>`, following [Recording time](#recording-time).
 
-#### 7. `src/identify.rs` and `data/sites.toml` (Create)
+#### 7. `src/identify.rs`, `data/sites.toml` (Create)
 
-*   **Type / Scope**: Recognition
-*   **Proposed Changes**: Turn a window handle into a `Target`. For Windows Store apps hosted by `ApplicationFrameHost.exe`, use the child window's process. Keys are `site:<slug>` for listed entries and `app:<file name in lower case>` for everything else. `sites.toml` holds [Recognition data](#recognition-data): `slug`, `label`, `titles`, `prefixes`, `apps`, `video` and `passive`. `video` implies `passive`.
-*   **Author task**: Record real titles in `tests/titles.toml` (Create), with personal details replaced. Cover each browser with one tab, several tabs, a second profile and a private window, and each site the author uses. Sites the author cannot check stay in the list, marked `checked = false`.
+*   **Type / Scope**: Names for apps and sites
+*   **Proposed Changes**: Window to `Target`, including Store apps inside `ApplicationFrameHost.exe`. Title steps: remove invisible characters, the browser's ending, Edge's profile name and "and N more pages"; split on ` - `, ` – `, ` — `, ` | `, ` · `, ` / ` and ` : `; take the last part; remove a leading `(n)`; compare without case. If Chrome, Edge or Brave has no match, try once more without the last part. Browsers: `chrome.exe`, `msedge.exe`, `firefox.exe`, `brave.exe`, `opera.exe`, `vivaldi.exe`. With Track websites off, the title is never requested.
+*   **Starting list**, each with a kind:
+
+| Kind | Entries |
+|---|---|
+| Video | YouTube, Netflix, Twitch, Prime Video, Disney+, Stremio (app), VLC (app), mpv (app) |
+| Design | Figma, Blender (app), Photoshop (app), Illustrator (app), Canva, Dribbble, Behance, Pinterest |
+| Chat | Slack, Discord, WhatsApp, Telegram, Messenger |
+| Email | Gmail, Outlook |
+| Meetings, as calls | Zoom, Microsoft Teams, Google Meet |
+| Docs, sheets, notes | Google Docs, Word; Google Sheets, Excel; Notion, Obsidian |
+| AI and code | Claude, ChatGPT, Gemini; VS Code, GitHub, Windows Terminal |
+| Social | Instagram, Facebook, X, Reddit, TikTok |
+| Jobs, bank | LinkedIn, Indeed, Glassdoor; PayPal, Wise, and the author's own bank |
+| Dating, health | Tinder, Bumble, Hinge; WebMD, Healthline |
+| Food, shopping | Uber Eats, Foodpanda, DoorDash; Amazon, eBay, AliExpress |
+| Adult, games | Pornhub, XVideos; Steam, and any program inside a Steam or Epic library folder |
+| Music, settings | Spotify; Windows Settings, Control Panel |
 
 #### 8. `src/store.rs` (Create)
 
-*   **Type / Scope**: SQLite
-*   **Proposed Changes**: Create or check the schema; apply `Write` values; the functions in [Shared types](#shared-types); `forget` runs in one transaction, followed by `VACUUM` and a truncating WAL checkpoint.
+*   **Type / Scope**: Data file
+*   **Proposed Changes**: Create and check the tables; apply writes, splitting them at the day start; read totals for a range, optionally up to a time of day; last use of a target; settings; shown remarks; erase `target`, `session` and `remark` plus `told_week` and `told_month`, then shrink the file.
 
-#### 9. `src/main.rs` (Modify)
+#### 9. `tests/titles.toml` (Create)
 
-*   **Type / Scope**: Program entry
-*   **Proposed Changes**: Open the data file and start the tracker before the window. On exit, stop the tracker and close its session.
+*   **Type / Scope**: Real browser titles, with personal details replaced
+*   **Proposed Changes**: The author and Claude collect them together: each browser with one tab, several tabs, a second profile and a private window.
 
-#### 10. `src/desktop.rs` (Modify)
+**Check:** tests pass, and two real days are within 5% of a handwritten log.
 
-*   **Type / Scope**: Window placement
-*   **Proposed Changes**: Load and save `position`.
+### Phase 2: Cece
 
-**Exit check:** session, recognition and storage tests pass, the privacy check passes, and one real day is within 5% of a hand-written log.
+#### 10. `src/cece.rs` (Create), `data/lines/*.txt` and `data/lines/check.py` (Modify)
 
-### Phase 2: Remarks
+*   **Type / Scope**: Choosing lines
+*   **Proposed Changes**: Load lines, work out triggers, pick one, fill slots and split setup from punchline. Line ids are the file name and a hash of the text, so edits elsewhere do not disturb history. Level odds: 75% the chosen level, 25% any milder one. `check.py` learns `||`. Add six `Behaved` lines for any trigger that has fewer than five.
 
-#### 11. `src/remarks.rs` and `data/lines.toml` (Create)
+**Check:** a test replays 30 invented days in both joke modes and prints every line for the author to read. No line repeats within 21 days on the hourly timer.
 
-*   **Type / Scope**: Pure logic and text
-*   **Proposed Changes**: `pick(&Facts, &[Shown], &mut Rng) -> Option<Remark>`, implementing [Remarks](#remarks). `lines.toml` copies `docs/voice.md` exactly. If a filled-in line is over 90 characters, try another line, then skip the rule. `main.rs` (Modify) calls it once a minute and shows the text in the placeholder window.
+### Phase 3: Icon, card and panel
 
-**Exit check:** remark tests pass, and a remark appears in the placeholder window using a test data file.
+#### 11. `src/tray.rs` (Create), `assets/eye/` (Create)
 
-### Phase 3: Interface
+*   **Type / Scope**: Icon
+*   **Proposed Changes**: As tested in Phase 0, plus re-adding it on `TaskbarCreated`, light and dark taskbars from `SystemUsesLightTheme`, and `NIN_KEYSELECT` and `WM_CONTEXTMENU` for the keyboard. Eye pictures are made once from the prototype by `tools/eye-frames.mjs` (Create) and committed.
 
-Build the widget, Today, Week, hush and tray first, with instant changes. Then add Month, previous and next, and motion.
+#### 12. `ui/theme.slint`, `ui/face.slint`, `ui/card.slint`, `ui/panel.slint`, `ui/today.slint`, `ui/week.slint`, `ui/month.slint`, `ui/settings.slint`, `ui/menu.slint`, `ui/parts.slint`, `ui/fonts/` (Create)
 
-#### 12. `ui/app.slint` (Modify), `ui/theme.slint`, `ui/widget.slint`, `ui/panel.slint`, `ui/parts.slint`, `ui/about.slint` (Create)
+*   **Type / Scope**: Interface
+*   **Proposed Changes**: Match the prototype. Colors come from [colors.json](colors.json), already converted for Slint. `face` takes the prototype's eight pose values. Rounded corners come from Windows, so no transparent windows are needed.
 
-*   **Type / Scope**: Slint interface
-*   **Proposed Changes**: `app` holds the window and tray icon. `theme` holds every color, font, size and duration. `widget` is the collapsed view and `panel` the expanded one. `parts` holds the tab, icon button, bar row, day bars and rolling number. `about` holds version, privacy note and `AboutSlint`.
-*   **Properties set by Rust**: `expanded`, `view`, `total`, `remark`, `fallback`, `rows` (label, time, fraction, top), `days` (label, fraction, tallest), `facts` (label, value), `closing`, `period-label`, `can-go-back`, `can-go-forward`, `hush`, `onboarding`, `error`, `reduce-motion`.
-*   **Callbacks to Rust**: `toggle()`, `collapse()`, `pick-view(int)`, `step(int)`, `toggle-hush()`, `answer-startup(bool)`, `drag-start()`, `show-about()`.
+#### 13. `src/ui.rs`, `src/windows.rs` (Create)
 
-#### 13. `src/ui.rs` (Create)
+*   **Type / Scope**: Connecting data to the interface
+*   **Proposed Changes**: Create and remove windows, place them by the icon on the right screen, refresh an open window every 30 seconds, handle every control, the joke timer, first launch, and Start with Windows as the value `Side-eye` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
-*   **Type / Scope**: Connects data to the interface
-*   **Proposed Changes**: Refresh the widget once a minute and on tracker changes, at most once a second. Refresh an open panel every minute. Handle tabs, hush, period buttons and menu items. Start with Windows adds or removes the value `Side-eye` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding the quoted program path. Confirm Forget everything with a Windows message box that defaults to No, then send `Forget` to the tracker.
+**Check:** each screen and state is compared side by side with the prototype in all four colors.
 
-#### 14. `ui/fonts/`, `ui/icons/`, `THIRD_PARTY.md` (Create), `build.rs` and `src/desktop.rs` (Modify)
+### Phase 4: Movement and care
 
-*   **Type / Scope**: Assets and licenses
-*   **Proposed Changes**: The chosen direction's two fonts, app and tray icons, five interface icons from Lucide (`eye`, `eye-off`, `chevron-down`, `chevron-left`, `chevron-right`), and the license text for each. Fonts come from Google Fonts. `build.rs` embeds the program icon and version details. If direction B is chosen, `desktop.rs` asks Windows for rounded corners.
+#### 14. Same files as Phase 3 (Modify), `THIRD_PARTY.md` (Create)
 
-**Exit check:** the manual checks and all five budgets pass.
+*   **Type / Scope**: Finish
+*   **Proposed Changes**: Blink, glance, eyebrow, press states, reduced motion, keyboard order, Narrator names, Slint's required credit in Settings, and font licenses.
+
+**Check:** the manual list below, and every budget in the goals.
+
+### Phase 5: Live with it
+
+Two weeks of normal use. The author notes jokes that land, jokes that do not, and anything wrong. Then decide on a version two.
 
 ### Verification Plan
 
-*   **Compilation/Build**: `cargo build --release`
-*   **Static Analysis & Linting**: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`
-*   **Unit Tests**: `cargo test`, covering:
-    *   Sessions: under 2 seconds, idle at 3 minutes (ends at last input), passive idle at 120 minutes (ends there), last input at 23:59, lock, sleep gap, midnight, daylight saving change, resume without a visit, a 1-second detour, a taskbar detour, forget during an open session.
-    *   Recognition: one title per site, an unknown site, private windows for each browser, notification counts such as `(3)`, a video whose title contains "Gmail".
-    *   Remarks: every rule just below and at its threshold, priority order, daily limit, spacing, line rotation, `week_ready` on six Mondays in a row, hush, every line under 90 characters with long names.
-    *   Storage: new file, reopen, newer version, damaged file, forget everything.
-*   **Privacy check**: browse with a unique word in a page title, quit, and confirm the word is not in the data folder.
-*   **Manual**: the five journeys above, two screens at different scaling, keyboard only, Narrator, and a full day of real use compared with a hand-written log. The daily total should be within 5%.
-*   **Budgets**: record all five in `docs/measurements.md`.
+*   **Build**: `cargo build --release`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
+*   **Recording tests**: under 2 seconds, idle at each limit, video limit, lock, sleep gap, day start, daylight saving, changing the day start, a detour, a crash, erase while recording.
+*   **Recognition tests**: every title in `tests/titles.toml`, unknown sites, private windows, Track websites off.
+*   **Cece tests**: each trigger just below and at its limit, both joke modes, 30-second reopen, hush, private time, no repeats, every line within 90 characters.
+*   **Storage tests**: new, reopened, locked, damaged, newer and full-disk files.
+*   **Privacy check**: browse with a unique word in a title, quit, and search the whole data folder for it. Watch for network connections for 10 minutes and expect none.
+*   **Manual**: the seven journeys, two screens with different scaling, taskbar light and dark, Windows taskbar restart, keyboard only, Narrator.
 
 --------------------------------------------------------------------------------
 
