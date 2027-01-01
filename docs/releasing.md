@@ -21,7 +21,7 @@ Raise `version` in [`app/Cargo.toml`](../app/Cargo.toml), and run any `cargo` co
 
 A merge into `main` with the same version only runs the tests.
 
-If a version changes the data file, older ones can't open it afterwards, so there is no going back from it. 1.1.1 did that.
+If a version changes the data file, older ones can't open it afterwards, so there is no going back from it. 1.2.0 did that.
 
 ## What the pipeline does
 

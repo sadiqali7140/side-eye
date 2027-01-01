@@ -43,7 +43,7 @@ fn trouble(e: rusqlite::Error) -> Trouble {
 type R<T> = Result<T, Trouble>;
 fn unhex(s: &str) -> Option<Vec<u8>> { if s.len() % 2 != 0 || !s.is_ascii() { return None } (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect() }
 fn keep(db: &Connection, key: &[u8]) -> R<()> { db.execute("INSERT INTO setting VALUES('seal',?1)", [hex(key)]).map(|_| ()).map_err(trouble) }
-/// Turns a plain file from before 1.1.1 into a sealed one: all of it, or nothing.
+/// Turns a plain file from before 1.2.0 into a sealed one: all of it, or nothing.
 fn seal_up(db: &Connection, s: &Seal, key: &[u8]) -> R<()> {
     let tx = db.unchecked_transaction().map_err(trouble)?;
     tx.execute_batch("ALTER TABLE target RENAME TO old_target; ALTER TABLE remark RENAME TO old_remark;").map_err(trouble)?;
