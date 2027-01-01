@@ -1,6 +1,6 @@
 #![windows_subsystem = "windows"]
 #![allow(clippy::too_many_arguments)]
-mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod motion; mod recorder; mod settings; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
+mod app; mod apps; mod cece; mod clock; mod face; mod fit; mod history; mod motion; mod recorder; mod seal; mod settings; mod sound; mod store; mod sys; mod totals; mod tracker; mod tray; mod update; mod win;
 slint::include_modules!();
 
 use app::{App, View, image};
@@ -23,7 +23,7 @@ use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::HiDpi::*;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
-use windows_sys::Win32::UI::Shell::{NIN_POPUPOPEN, NIN_SELECT};
+use windows_sys::Win32::UI::Shell::{NIN_POPUPCLOSE, NIN_POPUPOPEN, NIN_SELECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 const NIN_KEYSELECT: u32 = NIN_SELECT | 1;
@@ -31,6 +31,8 @@ const SHOW: u32 = WM_APP + 2;
 const GAP: f32 = 12.;
 /// How long the pointer may be off both the eye and the card.
 const GRACE: Duration = Duration::from_millis(250);
+/// How long the pointer has to rest on the eye before the card comes, so passing over it does nothing.
+const REST: Duration = Duration::from_millis(400);
 
 enum Open { None, Card(Card, Surface), Panel(Panel, Surface), Menu(Menu, Surface) }
 impl Open {
@@ -40,7 +42,7 @@ impl Open {
 type Acts = Rc<RefCell<Vec<Act>>>;
 enum Act { Do(String, i32), Look(String), Color }
 
-struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version> }
+struct Side { app: App, shared: Arc<Shared>, tray: Tray, eye: EyeMover, open: Open, acts: Acts, off: Option<Instant>, closed: Instant, openings: cece::Openings, minute: Instant, unseen: bool, quit: bool, swap: Option<(Instant, Option<usize>)>, dice: u64, next: Option<semver::Version>, resting: Option<Instant> }
 
 fn main() {
     if let Some(code) = update::asked() { std::process::exit(code) }
@@ -64,8 +66,8 @@ fn main() {
     let shared = Shared::new(tracker.clone(), set.sites);
     shared.start();
     let still = sys::still();
-    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
-    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None };
+    let app = App { tracker, trouble, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
+    let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None, resting: None };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
     side.unseen = side.app.remark().is_some_and(|r| !r.seen);
@@ -129,6 +131,7 @@ impl Side {
                 if let Some(s) = slint::platform::duration_until_next_timer_update() { w = w.min(s) }
                 if !matches!(self.open, Open::None | Open::Menu(..)) { w = w.min(self.app.mover.due().saturating_duration_since(Instant::now())) }
                 if matches!(self.open, Open::Card(..)) || self.stray() { w = w.min(Duration::from_millis(60)) }
+                if let Some(t) = self.resting { w = w.min((t + REST).saturating_duration_since(Instant::now())) }
                 w.as_millis() as u32 + 1
             };
             unsafe { MsgWaitForMultipleObjectsEx(0, std::ptr::null(), wait, QS_ALLINPUT, MWMO_INPUTAVAILABLE) };
@@ -140,6 +143,7 @@ impl Side {
         if now.duration_since(self.minute) >= Duration::from_secs(60) { self.minute = now; self.every_minute() }
         let mut busy = self.eye.tick(now);
         self.icon();
+        self.rested(now);
         self.watch_pointer(now);
         self.swap_perch(now);
         let moving = !matches!(self.open, Open::None | Open::Menu(..)) && { let before = self.app.mover.pose(); let on = self.app.mover.tick(now); if before != self.app.mover.pose() { self.paint_face() } on };
@@ -161,6 +165,14 @@ impl Side {
         }
     }
 
+    /// Opens the card once the pointer has stayed on the eye long enough.
+    fn rested(&mut self, now: Instant) {
+        let Some(t) = self.resting else { return };
+        let p = sys::cursor();
+        // a tray icon under the arrow has no place of its own; then Windows says when the pointer leaves
+        let on = self.tray.place().is_none_or(|r| p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom);
+        if !on { self.resting = None } else if now.duration_since(t) >= REST { self.resting = None; self.show_card() }
+    }
     /// The card closes when the pointer has left both it and the eye.
     fn watch_pointer(&mut self, now: Instant) {
         let card = matches!(self.open, Open::Card(..));
@@ -190,6 +202,7 @@ impl Side {
     fn wire(&self, g: Cece<'_>) {
         let a = self.acts.clone(); g.on_act(move |w, n| a.borrow_mut().push(Act::Do(w.to_string(), n)));
         let a = self.acts.clone(); g.on_look(move |w| a.borrow_mut().push(Act::Look(w.to_string())));
+        if self.app.set.sounds { g.on_feel(sound::tap) }
         let a = self.acts.clone(); g.on_next_color(move || a.borrow_mut().push(Act::Color));
     }
     fn scale(&self) -> f32 { sys::screen(self.tray.place().map_or_else(sys::cursor, |r| POINT { x: r.left, y: r.top })).1 }
@@ -225,6 +238,7 @@ impl Side {
         let _ = p.show();
         let scale = self.scale();
         let eye = |e| image(&face::eye((24. * scale) as u32, self.app.set.color, false, e));
+        p.set_gear(image(&face::gear((18. * scale).round() as u32)));
         p.set_eye_away(eye(Eye::AWAY)); p.set_eye_you(eye(Eye::YOU));
         self.app.fill_panel(&p);
         let l = self.app.look(); self.app.mover.arrive(l);
@@ -299,6 +313,7 @@ impl Side {
     fn event(&mut self, e: Event) {
         match e {
             Event::Pointer(id, kind, x, y) if self.open.is(id) => { if kind == PointerKind::Down { self.keys(false) } if let Some(s) = self.open.surface() { s.pointer(kind, x, y) } }
+            Event::Wheel(id, by, x, y) if self.open.is(id) => if let Some(s) = self.open.surface() { s.wheel(by, x, y) },
             Event::Left(id) if self.open.is(id) => if let Some(s) = self.open.surface() { s.left() },
             Event::Key(id, vk, down, held) if self.open.is(id) => self.key(vk, down, held),
             Event::Active(id, false) if self.open.is(id) && !matches!(self.open, Open::Card(..)) => self.close(),
@@ -314,7 +329,12 @@ impl Side {
     }
     fn tray_event(&mut self, what: u32) {
         match what {
-            NIN_POPUPOPEN => self.show_card(),
+            NIN_POPUPOPEN => { self.resting.get_or_insert(Instant::now()); return }
+            NIN_POPUPCLOSE => { self.resting = None; return }
+            NIN_SELECT | NIN_KEYSELECT | WM_CONTEXTMENU => self.resting = None,
+            _ => {}
+        }
+        match what {
             NIN_SELECT | NIN_KEYSELECT => {
                 // the click that closed the panel by taking its focus must not open it again
                 let just = self.closed.elapsed() < Duration::from_millis(350);
@@ -331,11 +351,12 @@ impl Side {
     fn key(&mut self, vk: u16, down: bool, held: bool) {
         let ctrl = unsafe { GetKeyState(VK_CONTROL as i32) } < 0;
         let back = unsafe { GetKeyState(VK_SHIFT as i32) } < 0;
-        if down && vk == VK_ESCAPE { return if self.app.asking { self.ask(false) } else { self.close() } }
+        if down && vk == VK_ESCAPE { return if self.app.asking { self.ask(false) } else if self.app.view == View::Settings && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { self.turn(-1); self.focus_tab() } else { self.close() } }
         if down { self.keys(true) }
         // Ctrl+Tab, Page Up and Page Down go from view to view
         let turn = match vk { VK_TAB if ctrl => if back { -1 } else { 1 }, VK_NEXT => 1, VK_PRIOR => -1, _ => 0 };
-        if turn != 0 { if down && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { self.turn((self.app.view as i32 + turn).rem_euclid(4)); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } } return }
+        if turn != 0 && !ctrl && self.app.view == View::Settings { if let (true, Open::Panel(p, _)) = (down, &self.open) { let g = p.global::<Cece>(); g.set_paged(g.get_paged() + turn) } return }
+        if turn != 0 { if down && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { let at = if self.app.view == View::Settings { self.app.from } else { self.app.view }; self.turn((at as i32 + turn).rem_euclid(3)); self.focus_tab() } return }
         let (k, times): (slint::SharedString, u32) = match vk {
             VK_TAB if back => (Key::Backtab.into(), 1), VK_TAB | VK_RIGHT => (Key::Tab.into(), 1), VK_LEFT => (Key::Backtab.into(), 1),
             // a week up or down in the calendar
@@ -354,8 +375,12 @@ impl Side {
         let l = self.app.look(); self.app.mover.set(l);
         self.paint_face();
     }
+    fn focus_tab(&self) { if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }
+    /// 0 to 2 are the tabs, 3 is Settings, and -1 goes back from there.
     fn turn(&mut self, to: i32) {
         self.app.asking = false;
+        if self.app.view != View::Settings { self.app.from = self.app.view }
+        let to = if to < 0 { self.app.from as i32 } else { to };
         self.app.view = [View::Today, View::Week, View::Month, View::Settings][to.clamp(0, 3) as usize];
         self.app.held_day = None; self.app.held_app = None; self.app.held_row = None;
         if let Open::Panel(p, _) = &self.open { p.global::<Cece>().set_asking(false); p.set_erase(0); p.global::<Cece>().set_hint("".into()); p.global::<Cece>().set_duck(0.) }
@@ -379,7 +404,7 @@ impl Side {
             Act::Do(w, n) => (w, n),
         };
         match what.as_str() {
-            "view" => self.turn(n),
+            "view" => { self.turn(n); if n < 0 || n == 3 { self.focus_tab() } }
             "card" => {
                 self.show_panel(true);
                 if n >= 0 && self.app.view == View::Today { let key = { let d = self.app.today(); let t = self.app.lock(); t.store.as_ref().and_then(|s| s.sessions(d, d).ok()).map(|v| totals::by_app(&v, None)).and_then(|v| v.get(n as usize).map(|a| a.key.clone())) }; self.app.held_app = key; self.refresh() }
@@ -408,7 +433,17 @@ impl Side {
             }
             "sites" => { self.app.set.sites = !self.app.set.sites; self.shared.sites.store(self.app.set.sites, Relaxed); self.shared.nudge(); self.changed() }
             "startup" => { if sys::start_with_windows(!self.app.startup) { self.app.startup = !self.app.startup } self.changed() }
+            "sounds" => {
+                self.app.set.sounds = !self.app.set.sounds;
+                let on = self.app.set.sounds;
+                if on { sound::tap() }
+                if let Open::Panel(p, _) = &self.open { p.global::<Cece>().on_feel(move || if on { sound::tap() }) }
+                self.changed()
+            }
             "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
+            // both open a window of their own, so the panel makes way
+            "file" => { self.close(); history::show(&store::default_path()) }
+            "copy" => { self.shared.flush(); self.close(); history::save_copy() }
             "answer" => { self.app.answer = n; self.refresh() }
             "done" => { if self.app.answer >= 0 { let on = self.app.answer == 1; if sys::start_with_windows(on) { self.app.startup = on } } self.app.set.welcomed = true; self.app.save_settings(); self.close() }
             "settings" => { self.show_panel(true); self.turn(3); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }

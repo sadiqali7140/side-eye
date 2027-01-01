@@ -56,14 +56,12 @@ impl Updater {
     pub fn says(&self, on: bool) -> String { says(RELEASED, on, &self.state()) }
 }
 fn says(released: bool, on: bool, state: &State) -> String {
-    if !released { return "This copy was built by hand, so it stays as it is.".into() }
-    if !on { return format!("Staying on {VERSION}.") }
+    if !released || !on { return String::new() }
     match state {
-        State::Waiting => "New versions come from GitHub.".into(),
-        State::Checking => "Looking for a new version.".into(),
-        State::Newest => format!("{VERSION} is the newest."),
         State::Ready(v) => format!("{v} is here. It starts when you step away."),
         State::Failed => "Couldn\u{2019}t update. I\u{2019}ll try again in an hour.".into(),
+        // nothing to do about it, so nothing to read
+        State::Waiting | State::Checking | State::Newest => String::new(),
     }
 }
 
@@ -145,7 +143,7 @@ fn stays(mut c: Child) -> bool {
 fn sha256(b: &[u8]) -> String {
     let mut out = [0u8; 32];
     if unsafe { BCryptHash(BCRYPT_SHA256_ALG_HANDLE, std::ptr::null(), 0, b.as_ptr(), b.len() as u32, out.as_mut_ptr(), 32) } != 0 { return String::new() }
-    out.iter().map(|b| format!("{b:02x}")).collect()
+    crate::seal::hex(&out)
 }
 
 struct Net(*mut std::ffi::c_void);
@@ -211,8 +209,9 @@ mod tests {
     }
     #[test]
     fn says_where_it_stands() {
-        assert!(says(false, true, &State::Waiting).contains("by hand"));
-        assert!(says(true, false, &State::Ready(v("9.0.0"))).starts_with("Staying"));
+        for s in [State::Waiting, State::Checking, State::Newest] { assert_eq!(says(true, true, &s), "") }
+        assert_eq!(says(false, true, &State::Failed), "");
+        assert_eq!(says(true, false, &State::Ready(v("9.0.0"))), "");
         assert!(says(true, true, &State::Ready(v("9.0.0"))).starts_with("9.0.0 is here"));
     }
 }

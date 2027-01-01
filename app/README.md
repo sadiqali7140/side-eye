@@ -26,11 +26,13 @@ cargo build --release
 |---|---|
 | `src/recorder.rs`, `src/tracker.rs` | What is in front, and the rules that turn it into time |
 | `src/apps.rs`, `data/apps.txt` | Which app or site it is. Add sites to the text file |
-| `src/store.rs`, `src/totals.rs` | The data file, and adding it up |
+| `src/store.rs`, `src/seal.rs`, `src/totals.rs` | The data file, its encryption, and adding it up |
+| `src/history.rs` | Showing the history file and saving a readable copy |
 | `src/cece.rs`, `../data/lines` | What she says, and when |
 | `src/face.rs`, `src/motion.rs` | Drawing and moving her face and her eye |
 | `src/app.rs`, `src/fit.rs` | Numbers and jokes, ready for the screen |
 | `src/update.rs`, `tests/update.ps1` | Fetching and starting new versions, and the pipeline's test of it. See [releasing](../docs/releasing.md) |
+| `src/sound.rs` | The soft tap |
 | `src/win.rs`, `src/tray.rs`, `src/main.rs` | Windows, the tray icon, clicks and keys |
 | `ui/` | The screens. All four colors are in `ui/theme.slint` |
 

@@ -20,7 +20,6 @@ pub const PANEL: Steps = &[(36., 1), (30., 2), (26., 3), (22., 9)];
 pub const TIGHT: Steps = &[(28., 1), (24., 2), (21., 9)];
 pub const SET: Steps = &[(26., 1), (21., 9)];
 const FIGURE: Steps = &[(52., 1), (44., 1), (36., 2)];
-const NOTES: [&str; 3] = ["Dry, and safe for work.", "Teasing, never explicit.", "Dark and crude. No topic is safe."];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum View { Today, Week, Month, Settings }
@@ -31,6 +30,8 @@ pub struct App {
     pub trouble: Option<Trouble>,
     pub tried: bool,
     pub view: View,
+    /// Where Settings goes back to.
+    pub from: View,
     /// 0 is this week or month, -1 the one before
     pub week: i32,
     pub month: i32,
@@ -192,7 +193,7 @@ impl App {
         if total < 60 && said.is_none() {
             let hush = self.set.hush;
             c.set_say(if hush { figure("Hush", 262.) } else { say(self.nothing(), 262., CARD) });
-            c.set_plain(if hush { "No apps to show yet." } else { "An app shows up here after two seconds of use." }.into());
+            c.set_plain("No apps yet.".into());
             return;
         }
         let (note, jumped) = Self::compare(total, was, &day[..3]);
@@ -238,6 +239,7 @@ impl App {
             p.set_say(say("I can\u{2019}t read my notes. Nothing is being recorded.", 304., PANEL));
             p.set_plain(match (t, self.tried) {
                 (Trouble::Newer, _) => "The file with your times was made by a newer Side-eye. Update this one, then try again.",
+                (Trouble::Locked, _) => "The file with your times belongs to another Windows account or PC. Sign in to that account to read it.",
                 (Trouble::Full, _) => "The disk is full. Free some space, then try again.",
                 (Trouble::Stopped, _) => "Recording stopped twice. Try again, or quit and open Side-eye once more.",
                 (_, true) => "Still can\u{2019}t read them. Restart the PC, then try again.",
@@ -249,9 +251,9 @@ impl App {
         if self.view == View::Today { self.fill_today(p) } else { self.fill_span(p) }
     }
 
-    fn quiet(&self, p: &Panel, total: &str, under: &str) {
+    fn quiet(&self, p: &Panel, total: &str) {
         p.set_say(figure(if self.set.hush { "Hush" } else { total }, 304.));
-        p.set_under(if self.set.hush { "" } else { under }.into());
+        p.set_under("".into());
         p.set_total(if self.set.hush { total } else { "" }.into());
     }
 
@@ -260,13 +262,12 @@ impl App {
         if total < 60 {
             p.set_mode(3); p.set_under("".into());
             p.set_say(if self.set.hush { figure("Hush", 304.) } else { say(self.nothing(), 304., PANEL) });
-            p.set_plain("An app shows up here after two seconds of use.".into());
             return;
         }
         let said = self.daily();
-        match &said { Some(r) => { p.set_say(say(&r.text, 304., PANEL)); p.set_under("".into()); p.set_total(clock::span(total).into()) } None => self.quiet(p, &clock::span(total), "Today so far") }
+        match &said { Some(r) => { p.set_say(say(&r.text, 304., PANEL)); p.set_under("".into()); p.set_total(clock::span(total).into()) } None => self.quiet(p, &clock::span(total)) }
         let (note, jumped) = Self::compare(total, was, &day);
-        p.set_note(if note.is_empty() { "Point at an app for more".into() } else { note.into() }); p.set_jumped(jumped);
+        p.set_note(if note.is_empty() { "".into() } else { note.into() }); p.set_jumped(jumped);
         let (big, rest, split) = self.today_tiles(total, &apps, &before, was >= 60, 5, 222., said.as_ref());
         let held = self.held_app.as_ref().and_then(|k| apps.iter().take(5).position(|a| a.key == *k));
         p.set_chosen(held.map_or(-1, |i| i as i32)); p.set_held(held.map(|i| hint(&apps[i])).unwrap_or_default().into());
@@ -290,7 +291,7 @@ impl App {
         match line {
             Some(r) => { p.set_say(say(&r.text, 304., TIGHT)); p.set_under("".into()); p.set_total(clock::span(total).into()) }
             None if used == 0 && !self.set.hush => { p.set_say(say(&if s.running { self.nothing().to_string() } else { format!("Nothing all {word}. I hope it was a beach.") }, 304., TIGHT)); p.set_under("".into()); p.set_total("0m".into()) }
-            None => self.quiet(p, &clock::span(total), &if s.running { format!("This {word} so far") } else { format!("All {word}") }),
+            None => self.quiet(p, &clock::span(total)),
         }
         p.set_note(if used == 0 { if s.running { "Days fill in as you use the PC.".into() } else { "The PC was off, or nobody touched it.".into() } } else if used == 1 { "1 day used".into() } else { format!("{} a day, {used} days used", clock::span(mean)).into() });
 
@@ -336,14 +337,12 @@ impl App {
         if self.trouble.is_some() { p.set_say(say("I can\u{2019}t read my notes. Nothing is being recorded.", 232., SET)); p.set_under("".into()) }
         else if self.set.hush { p.set_say(say("Names and times stay. Hush.", 232., SET)); p.set_under("".into()) }
         else { p.set_say(say(&line, 232., SET)); p.set_under("".into()) }
-        p.set_level(self.set.level as i32); p.set_level_note(NOTES[self.set.level as usize].into());
+        p.set_level(self.set.level as i32);
         p.set_hush(self.set.hush); p.set_sites(self.set.sites); p.set_startup(self.startup);
-        p.set_updates(self.set.updates); p.set_updates_note(self.update.says(self.set.updates).into());
+        p.set_sounds(self.set.sounds); p.set_updates(self.set.updates); p.set_updates_note(self.update.says(self.set.updates).into());
         if let Some(m) = update(p.get_limits(), self.set.labels().map(SharedString::from).to_vec()) { p.set_limits(m) }
         if let Some(m) = update(p.get_ends(), self.set.ends().to_vec()) { p.set_ends(m) }
-        p.set_sites_note(if self.set.sites { "Page titles are read, then forgotten. Chrome hides which windows are Incognito, so they count." } else { "Browsers count as one app, video included. Page titles are not read at all." }.into());
-        p.set_can_erase(self.trouble.is_none());
-        p.set_version(concat!("Side-eye ", env!("CARGO_PKG_VERSION"), " by Sadiq Ali").into());
+        p.set_can_erase(self.trouble.is_none()); p.set_version(crate::update::VERSION.into());
     }
     /// How each level sounds, right where it is chosen.
     fn sample(&self) -> String { ["Figma, 6 hours. The rectangle was fine the first time.", "You ignored me all day. Do it again tomorrow.", "Gone two hours. I\u{2019}d picked your casket."][self.set.level as usize].into() }

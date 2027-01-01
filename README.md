@@ -1,13 +1,22 @@
 # Side-eye
 
-A tiny Windows 11 app that records where your screen time goes, and has Cece comment on it.
+A time tracker for Windows 11 with a little fun in it. It quietly records which apps and sites you use, and Cece has something to say about it.
 
 > 61 visits to Slack. Nobody's that interesting. I'd know.
 
 ![Side-eye in night mode](app/shots/side-eye-night.png)
 
+## Who's Cece?
+
+Say it out loud: CC, like the line in an email. She's copied on everything you do, and she's only here to comment on it. She won't set goals, block apps or tell you to take a break.
+
+You choose how far she goes: **Behaved**, **Flirty** or **Feral**. Feral is dark and rude, so maybe not while sharing your screen. If you only want the numbers, turn on **Hush**.
+
+## What it does
+
 - Lives as an eye by the clock. Hover for a card, click for Today, Week, Month and Settings
-- Over 600 jokes at three levels: Behaved, Flirty and Feral
+- Shows your time by app and site, compared with last week
+- Over 600 jokes, and you decide how often a new one turns up
 - Keeps everything in one file on your PC and never saves page titles. It goes online only to fetch new versions from GitHub, and you can turn that off
 
 ## Get it
@@ -20,7 +29,7 @@ To build it yourself, see [app/README.md](app/README.md).
 
 - Chrome doesn't show which windows are Incognito, so those sites are recorded. Turn off Track websites to stop that
 - Screen readers can't read the panel
-- The data file isn't encrypted
+- App names, site names and jokes are encrypted in the history file, and only your Windows account can open them. Times are not. Save a copy, in Settings, writes a readable spreadsheet: make one before you change PCs or reset Windows, or the history is lost
 
 ## Documents
 
