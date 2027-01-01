@@ -13,8 +13,8 @@ component Sum {
     in property <string> held;
     property <string> now: Cece.hint != "" ? Cece.hint : held;
     height: 58px;
-    Head { x: parent.width - self.width - 4px; y: 0px; text: total; font-size: size; letter-spacing: -0.6px; horizontal-alignment: right; }
-    Body { x: 0px; width: parent.width - 4px; y: 36px; text: now != "" ? now : note; font-size: 13px; font-weight: now != "" ? 700 : 500; color: now != "" ? Theme.c.ink : jumped ? Theme.c.more : Theme.c.soft; horizontal-alignment: right; overflow: elide; }
+    Head { x: parent.width - self.width; y: 0px; text: total; font-size: size; letter-spacing: -0.6px; horizontal-alignment: right; }
+    Body { x: 0px; width: parent.width; y: 36px; text: now != "" ? now : note; font-size: 13px; font-weight: now != "" ? 700 : 500; color: now != "" ? Theme.c.ink : jumped ? Theme.c.more : Theme.c.soft; horizontal-alignment: right; overflow: elide; }
 }
 
 export component Card inherits Window {
@@ -35,6 +35,7 @@ export component Card inherits Window {
         col := VerticalLayout {
             padding: 16px; padding-top: 14px; alignment: start;
             Say { say: say; under: under; width: 268px; }
+            Rectangle { height: 4px; }
             Rectangle {
                 height: 68px;
                 Peek { x: 8px; y: 0px; shown: 68px; size: 84px; arrive: arrive; }
@@ -127,11 +128,11 @@ component Week {
     in property <float> sink;
     in property <int> chosen: -1;
     callback pick(int);
-    property <length> w: self.width / 7;
+    property <length> w: (self.width + 6px) / 7;
     property <length> floor: 118px;
     height: 156px;
     for b[i] in bars: bar := Press {
-        x: i * w; width: w; height: parent.height; radius: 12px; ring: -2px; hint: b.hint;
+        x: i * w - 3px; width: w; height: parent.height; radius: 12px; ring: -2px; hint: b.hint;
         clicked => { root.pick(i); }
         entered => { Cece.look("day:" + i); }
         left => { Cece.look("rest"); }
@@ -231,7 +232,7 @@ component Settings {
     col := VerticalLayout {
         alignment: start;
         Rectangle {
-            height: max(56px, words.height);
+            height: max(56px, words.height + 6px);
             words := Say { say: say; under: under; tint: false; width: 236px; y: 0px; x: 0px; }
             Peek { x: parent.width - 68px; y: parent.height - 54px; size: 64px; shown: 54px; arrive: arrive; visible: !asking; }
         }
@@ -244,34 +245,34 @@ component Settings {
             Body { x: parent.width - self.width; y: 8px; text: level-note; font-size: 12px; color: Theme.c.soft; }
             Segments { y: 28px; names: ["Behaved", "Flirty", "Feral"]; at: level; pick(i) => { Cece.act("level", i); } }
         }
-        Rectangle { height: 4px; }
+        Rectangle { height: 6px; }
         Rectangle {
-            height: 32px;
+            height: 30px;
             Body { x: 0px; text: "New joke"; height: parent.height; vertical-alignment: center; }
             Body { x: parent.width - 32px - self.width; width: 156px; text: limits[3]; font-weight: 700; height: parent.height; horizontal-alignment: center; vertical-alignment: center; }
-            rarer := Sign { x: parent.width - 32px; y: 2px; kind: "more"; enabled: ends[3] != 1; clicked => { Cece.act("more", 3); if (ends[3] == 1) { oftener.take-focus(); } } }
-            oftener := Sign { x: parent.width - 220px; y: 2px; kind: "less"; enabled: ends[3] != -1; clicked => { Cece.act("less", 3); if (ends[3] == -1) { rarer.take-focus(); } } }
+            rarer := Sign { x: parent.width - 32px; y: 1px; kind: "more"; enabled: ends[3] != 1; clicked => { Cece.act("more", 3); if (ends[3] == 1) { oftener.take-focus(); } } }
+            oftener := Sign { x: parent.width - 220px; y: 1px; kind: "less"; enabled: ends[3] != -1; clicked => { Cece.act("less", 3); if (ends[3] == -1) { rarer.take-focus(); } } }
         }
         Switch { text: "Hush"; on: hush; clicked => { Cece.act("hush", 0); } }
-        Rectangle { height: 5px; }
+        Rectangle { height: 8px; }
         Line {}
         Rectangle { height: 8px; }
         HorizontalLayout {
             spacing: 8px;
             for name[i] in ["Idle limit", "Video limit", "New day at"]: Dial { text: name; value: limits[i]; can-less: ends[i] != -1; can-more: ends[i] != 1; step(d) => { Cece.act(d < 0 ? "less" : "more", i); } }
         }
-        Rectangle { height: 2px; }
+        Rectangle { height: 4px; }
         Switch { text: "Track websites"; on: sites; clicked => { Cece.act("sites", 0); } }
         Body { text: sites-note; font-size: 12px; color: Theme.c.soft; height: 33px; wrap: word-wrap; }
-        Rectangle { height: 5px; }
+        Rectangle { height: 8px; }
         Line {}
-        Rectangle { height: 5px; }
+        Rectangle { height: 8px; }
         Rectangle {
-            height: 32px;
+            height: 30px;
             Body { x: 0px; text: "Color"; height: parent.height; vertical-alignment: center; }
-            Body { x: parent.width - 140px - self.preferred-width; text: ["Night", "Green", "Orange", "Blue"][Theme.index]; font-weight: 700; color: Theme.c.soft; height: parent.height; vertical-alignment: center; }
+            Body { x: parent.width - 133px - self.preferred-width; text: ["Night", "Green", "Orange", "Blue"][Theme.index]; font-weight: 700; color: Theme.c.soft; height: parent.height; vertical-alignment: center; }
             for i in 4: Press {
-                x: parent.width - 132px + i * 33px; y: 0px; width: 33px; height: 32px; radius: 16px; ring: -2px;
+                x: parent.width - 125px + i * 32px; y: 0px; width: 32px; height: 30px; radius: 15px; ring: -2px;
                 clicked => { Cece.act("color", i); }
                 Rectangle { width: 26px; height: 26px; border-radius: 13px; border-width: 3px; border-color: Theme.index == i ? Theme.c.accent : transparent; }
                 Rectangle {
@@ -283,15 +284,15 @@ component Settings {
         Switch { text: "Start with Windows"; on: startup; clicked => { Cece.act("startup", 0); } }
         Switch { text: "Update by itself"; on: updates; clicked => { Cece.act("updates", 0); } }
         Body { text: updates-note; font-size: 12px; color: Theme.c.soft; height: 17px; }
-        Rectangle { height: 4px; }
+        Rectangle { height: 8px; }
         // what can be done with the history, apart from the rest, then the credit
         Rectangle {
             height: 34px;
-            file := Quiet { x: 0px; y: 1px; text: "Show file"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("file", 0); } }
-            copy := Quiet { x: file.width + 6px; y: 1px; text: "Save a copy"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("copy", 0); } }
+            file := Quiet { x: 0px; y: 1px; text: "Show file"; enabled: !asking; clicked => { Cece.act("file", 0); } }
+            copy := Quiet { x: file.width + (parent.width - file.width - self.width - quiet.width) / 2; y: 1px; text: "Save a copy"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("copy", 0); } }
             quiet := Quiet { x: parent.width - self.width; y: 1px; text: "Erase history"; enabled: can-erase && !asking; faded: !can-erase; clicked => { Cece.act("ask", 1); } }
         }
-        Rectangle { height: 4px; }
+        Rectangle { height: 6px; }
         Rectangle {
             height: 16px;
             Body { x: 0px; height: 16px; text: erase == 3 ? "That didn\u{2019}t work." : version; font-size: 12px; color: Theme.c.soft; }
@@ -317,6 +318,7 @@ component Welcome {
     col := VerticalLayout {
         alignment: start;
         Say { say: say; }
+        Rectangle { height: 6px; }
         Rectangle { height: 76px; Peek { x: 8px; y: 0px; size: 92px; shown: 76px; arrive: arrive; } }
         Rectangle {
             height: inner.preferred-height; border-radius: 16px; background: Theme.c.paper-2;
@@ -418,6 +420,7 @@ export component Panel inherits Window {
                 padding-left: 16px; padding-right: 16px; padding-top: 4px; alignment: start;
                 if mode == 1: Welcome { say: say; answer: answer; eye-away: eye-away; eye-you: eye-you; arrive: arrive; }
                 if mode != 1 && view != 3: Say { say: say; under: under; }
+                if view != 3 && (mode >= 2 || (mode == 0 && view != 1)): Rectangle { height: view == 2 ? 10px : 6px; }
                 if mode >= 2 && view != 3: Rectangle { height: 76px; Peek { x: 8px; y: 0px; size: 92px; shown: 76px; arrive: arrive; } }
                 if mode >= 2 && view != 3: Rectangle {
                     height: words.preferred-height; border-radius: 16px; background: Theme.c.paper-2;
@@ -433,7 +436,7 @@ export component Panel inherits Window {
                     Sum { x: 106px; y: 14px; width: 202px; total: total; note: note; jumped: jumped; held: held; }
                 }
                 if mode == 0 && view == 0: Wall { height: 222px; big: big; rest: rest; split: split; chosen: chosen; pick(i) => { Cece.act("app", i); } }
-                if mode == 0 && view == 1: Rectangle { height: 6px; }
+                if mode == 0 && view == 1: Rectangle { height: 8px; }
                 if mode == 0 && view == 1: Pager { text: label; back: back; next: next; go(d) => { Cece.act("go", d); } }
                 if mode == 0 && view == 1: Week { bars: bars; mean: mean; perch: perch; sink: sink; chosen: chosen; pick(i) => { Cece.act("day", i); } }
                 if mode == 0 && view == 2: Rectangle {

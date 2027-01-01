@@ -131,7 +131,7 @@ export component Say {
         }
         if under != "": Body { text: under; font-weight: 700; color: Theme.c.soft; }
     }
-    if tint: Tint { x: root.width - 27px; y: -5px; }
+    if tint: Tint { x: root.width - 23px; y: -5px; }
 }
 
 /// Cece, waiting to be partly covered by whatever is drawn after her.
@@ -226,7 +226,7 @@ export component Line inherits Rectangle { height: 1px; background: Theme.c.rule
 export component Switch inherits Press {
     in property <string> text;
     in property <bool> on;
-    height: 32px; radius: 8px; ring: 0px;
+    height: 30px; radius: 8px; ring: 0px;
     Body { x: 0px; text: root.text; height: parent.height; vertical-alignment: center; }
     Body { x: parent.width - 52px - self.preferred-width; text: root.on ? "On" : "Off"; font-size: 14px; font-weight: 700; color: root.on ? Theme.c.ink : Theme.c.soft; height: parent.height; vertical-alignment: center; }
     Rectangle {
@@ -253,7 +253,7 @@ export component Dial {
     property <bool> second;
     property <length> way: 8px;
     changed value => { if (second) { a = value; } else { b = value; } second = !second; }
-    height: 74px;
+    height: 72px;
     Body { x: 0px; y: 0px; text: root.text; font-size: 12px; color: Theme.c.soft; }
     Rectangle {
         x: 0px; y: 17px; height: 24px; width: parent.width; clip: true;
