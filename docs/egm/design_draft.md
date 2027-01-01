@@ -1,7 +1,7 @@
 # Side-eye
 
 *   **Author:** Sadiq Ali
-*   **Status:** Draft. Stage 1 (goals and journeys) approved on 2027-01-01. Stage 2 (technical plan) waiting for approval. Alternatives and the build plan come next.
+*   **Status:** Draft. Stage 1 (goals and journeys) approved on 2027-01-01. Stage 2 (technical plan) approved on 2027-01-02. Stages 3 and 4 (alternatives and build plan) waiting for approval.
 *   **Date:** 2027-01-01
 
 --------------------------------------------------------------------------------
@@ -252,3 +252,239 @@ Each change is saved and used at once.
 | Windows hides the eye | Expected | First launch shows how to drag it out |
 | Many sites are missed | Two real days of use | Fix the list, or let that time count as the browser |
 | Jokes run out, mostly if she tells one on every opening | Two-week trial | Write more, or suggest the timer |
+
+--------------------------------------------------------------------------------
+
+## Alternatives Considered
+
+| Alternative | Good | Bad | Reason for rejection |
+|---|---|---|---|
+| Live text in the taskbar | Always readable | Windows has no official way to do it, so updates can break it | Rejected by author: removes most of the technical risk, and effort goes to the card and jokes |
+| Something on the wallpaper | More room for Cece | Show Desktop can hide it | Rejected by author for version one |
+| Tauri instead of Slint | The prototype could be reused almost as it is | Needs Microsoft's browser engine whenever the card or panel is open, and 100 MB or more (estimate) | Rejected on weight. Worth another look only if Slint fails the first test |
+| Direct2D instead of Slint | Least memory | Every design change is code, with no live preview | Rejected by author: being able to restyle it matters more |
+| Impeccable's "hosiery packet" design | Distinctive, and the card color shows the joke level | Fine knit patterns may shimmer at some display sizes | Rejected by author in favor of Hallmark |
+| Hallmark versions A, C and D | Each had a clear idea | Cece was less part of the layout | Rejected by author in favor of B. Night mode takes C's colors |
+| Slint's own tray icon | Less code | Plain text tooltip only, with no styled card on hover | Cannot do the agreed hover card |
+| Plain text log instead of SQLite | One less dependency | Week, month and joke history would need hand-written lookup and repair code | SQLite adds about 1 to 2 MB and removes that work |
+| Reading the address bar, or a browser extension | Knows the site even when the title does not | The first is fragile and can slow browsers. The second must be installed in each one and can see every page | Costs more in privacy and upkeep than some missed sites |
+| Building on ActivityWatch | Tracking already works | A second background app that stores window titles by default (not checked) | Breaks the promise never to save titles |
+| AI-written jokes now | Always fresh | Sends habits online, or needs a large local model | Rejected by author for version one. Planned for version two |
+
+--------------------------------------------------------------------------------
+
+## Detailed Implementation Plan
+
+Six phases, in order. Each one must build and pass its check before the next begins.
+
+### Before Phase 0
+
+*   Install Rust 1.95 or later and Microsoft's C++ build tools. The author approves this first, because it is a large download.
+*   Bring `design/hallmark/side-eye/`, `avatar/`, `shared/`, `b/` and `fonts/` from `claude/design-hallmark-5ae839` into `main`. The author approves the merge.
+
+### Dependencies
+
+Versions were current on 2027-01-01. Adding a missing `windows` feature is allowed. Adding another library is not, without asking.
+
+| Library | Version | Features |
+|---|---|---|
+| `slint` | 1.19.1 | no defaults; `std`, `compat-1-2`, `backend-winit`, `renderer-software`, `accessibility`, `raw-window-handle-06` |
+| `slint-build` | 1.19.1 | default, build only |
+| `winresource` | 0.1.34 | default, build only. Embeds the icon and version |
+| `windows` | 0.101.0 | `Win32_Foundation`, `Win32_Graphics_Dwm`, `Win32_Graphics_Gdi`, `Win32_Storage_FileSystem`, `Win32_System_LibraryLoader`, `Win32_System_Power`, `Win32_System_Registry`, `Win32_System_RemoteDesktop`, `Win32_System_Threading`, `Win32_UI_Accessibility`, `Win32_UI_Input_KeyboardAndMouse`, `Win32_UI_Shell`, `Win32_UI_WindowsAndMessaging` |
+| `raw-window-handle` | 0.6.2 | default |
+| `rusqlite` | 0.44.0 | `bundled` |
+| `chrono` | 0.4.46 | no defaults; `clock` |
+| `serde` and `toml` | 1.0.230 and 1.2.3 | `derive`; default |
+| `fastrand` | 2.5.0 | default |
+
+Release builds use `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `panic = "abort"` and `strip = true`. `Cargo.lock` is committed.
+
+### Shared types
+
+```rust
+enum Kind { Design, Chat, Email, Meetings, Docs, Sheets, Notes, Ai, Code, Social, Jobs, Bank,
+            Dating, Health, Food, Shopping, Adult, Games, Music, Settings, Other }
+struct Target { key: String, label: String, kind: Kind, video: bool, call: bool }   // key: "app:figma.exe" or "site:youtube"
+enum Event { Focus { target: Target, private: bool }, FocusNone, Tick { last_input: i64 }, Lock, Unlock, Suspend, Resume, Limits(Limits), Stop }
+struct Limits { idle: i64, video: i64, day_start: u8, sites: bool }
+enum Write { Open { target: Target, start: i64, end: i64, visit: bool, private: bool }, Extend { end: i64 }, Close { end: i64 } }
+struct Row { target: Target, secs: i64, visits: u32, longest: i64 }
+struct Totals { secs: i64, rows: Vec<Row>, days: Vec<(NaiveDate, i64)>, first: Option<i64>, last: Option<i64> }
+struct Line { id: String, level: Level, trigger: String, setup: Option<String>, punch: String }
+struct Remark { line_id: String, trigger: String, setup: Option<String>, punch: String }   // slots filled
+enum ToRecorder { Limits(Limits), Erase, Retry, Stop }
+enum ToUi { Changed, Trouble(Trouble), Recovered, Erased }
+enum Trouble { Locked, Damaged, Newer, WriteFailed, RecorderStopped }
+```
+
+Times are UTC seconds. The interface sends `ToRecorder` through a Rust channel and wakes the recorder with a Windows message. The recorder answers with `slint::invoke_from_event_loop`. The recorder is the only part that writes or erases recorded time. The interface writes settings and shown remarks through its own connection. The file uses WAL mode with a 2-second wait when busy.
+
+```sql
+PRAGMA user_version = 1;
+CREATE TABLE target  (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, label TEXT NOT NULL,
+                      kind TEXT NOT NULL, video INTEGER NOT NULL, call INTEGER NOT NULL);
+CREATE TABLE session (id INTEGER PRIMARY KEY, target_id INTEGER NOT NULL REFERENCES target(id), day TEXT NOT NULL,
+                      start_utc INTEGER NOT NULL, end_utc INTEGER NOT NULL, visit INTEGER NOT NULL,
+                      private INTEGER NOT NULL, CHECK (end_utc >= start_utc));
+CREATE INDEX session_day ON session(day, target_id);
+CREATE INDEX session_target ON session(target_id, end_utc);
+CREATE TABLE remark  (id INTEGER PRIMARY KEY, line_id TEXT NOT NULL, trigger TEXT NOT NULL, setup TEXT,
+                      punch TEXT NOT NULL, day TEXT NOT NULL, shown_utc INTEGER NOT NULL, seen INTEGER NOT NULL);
+CREATE TABLE extra_line (id TEXT PRIMARY KEY, level TEXT NOT NULL, trigger TEXT NOT NULL, text TEXT NOT NULL);
+CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+```
+
+Setting keys: `level`, `joke_mode` (`open`, `30`, `60`, `120`, `180`; default `60`), `hush`, `idle_min`, `video_min`, `day_start`, `sites`, `color`, `told_week`, `told_month`, `onboarded`. Week and Month start and end on the day boundary chosen in `day_start`. Weeks start on Monday.
+
+### Triggers
+
+"Today" starts at the chosen hour. "Usual" rules count only time that was not private. `{h}` is the amount that set off the trigger.
+
+| Trigger | True when | Rarity |
+|---|---|---|
+| `month_ready`, `week_ready` | First use in a new month or week, and the last one had an hour or more | Announced first |
+| `up`, `down` | Shown in Week and Month under a finished period that changed by 20% or more | Closing line only |
+| `return` | An app unused for 21 days or more reaches 5 minutes today | 5 |
+| `long_day` | 10 hours or more today | 5 |
+| `streak` | The same app had the most time on each of the last 5 days | 4 |
+| `early_finish` | Before 2 PM, and yesterday was a weekday of 3 hours or more that ended between noon and 5:30 PM | 4 |
+| `short_day` | Before 2 PM, and yesterday had 5 to 59 minutes | 4 |
+| `late_night` | Midnight to 4:59 AM, after 10 minutes of use since midnight | 3 |
+| `long_stretch` | 90 minutes or more in one app now, with no gap over a minute, and not video or a call | 3 |
+| `gap` | Back within the last 10 minutes after 2 to 8 hours away | 3 |
+| `late_start` | First use today was noon to 5 PM, and within the last 30 minutes | 3 |
+| `brief_open` | An app unused for 14 days was opened once today, for 2 to 60 seconds | 3 |
+| `many_visits` | 40 visits or more to one app today, averaging under a minute | 2 |
+| `video` | 2 hours or more of one video app or site today | 2 |
+| `one_app` | 3 hours or more today, and 60% of it in one app | 2 |
+| `weekend` | Saturday or Sunday with 2 hours or more | 2 |
+| `app:NAME`, `cat:KIND` | 20 minutes or 10 visits today. For bank, dating, health, food, adult, jobs and settings, 2 minutes or 3 visits | 1 |
+| `any` | 30 minutes or more today | 0 |
+
+When two apps set off one trigger, the one with more time wins. Lines that use `{n}` need 10 visits, or 3 for the short list above. Lines never use a slot the trigger cannot fill.
+
+### Phase 0: Test the risky parts
+
+#### 1. `spikes/tray/` (Create, deleted after Phase 0)
+
+*   **Type / Scope**: A throwaway Windows program
+*   **Proposed Changes**: An icon made with `Shell_NotifyIconW` using `NOTIFYICON_VERSION_4`. Open a plain Slint card on `NIN_POPUPOPEN`, place it with `Shell_NotifyIconGetRect`, and close it 250 ms after the pointer leaves both. Show Knot's eye at 16, 20, 24 and 32 px in both looks.
+
+#### 2. `spikes/face/` (Create, deleted after Phase 0)
+
+*   **Type / Scope**: A throwaway Slint program
+*   **Proposed Changes**: Draw Knot at 40, 64, 92 and 160 px, the Today tiles and a blink, in night mode, with the software renderer. Save screenshots.
+
+#### 3. `docs/measurements.md` (Create)
+
+*   **Type / Scope**: Results
+*   **Proposed Changes**: Record memory with only the icon and with the panel open, processor use over 10 minutes, and whether hover worked 20 times out of 20.
+
+**Check:** the author sees screenshots of the face, the eye in the real taskbar and the numbers, then decides whether to go on.
+
+### Phase 1: Record time
+
+#### 4. `Cargo.toml`, `Cargo.lock`, `build.rs`, `rust-toolchain.toml`, `src/main.rs` (Create)
+
+*   **Type / Scope**: Program setup
+*   **Proposed Changes**: One copy at a time through the named lock `Local\side-eye`. A second copy asks the first to open the panel, then exits. No console window in release builds. Starts the recorder, then the interface.
+
+#### 5. `src/recorder.rs` (Create)
+
+*   **Type / Scope**: Recorder thread
+*   **Proposed Changes**: A hidden window for lock, sleep and sign-out messages. Hook `EVENT_SYSTEM_FOREGROUND`, and `EVENT_OBJECT_NAMECHANGE` only for the front browser. Every 5 seconds read `GetLastInputInfo`; a gap of over 30 seconds between ticks counts as sleep. Hold unsaved writes for up to 10 minutes.
+
+#### 6. `src/session.rs` (Create)
+
+*   **Type / Scope**: Pure logic
+*   **Proposed Changes**: `handle(Event, now) -> Vec<Write>`, following [Recording time](#recording-time).
+
+#### 7. `src/identify.rs`, `data/sites.toml` (Create)
+
+*   **Type / Scope**: Names for apps and sites
+*   **Proposed Changes**: Window to `Target`, including Store apps inside `ApplicationFrameHost.exe`. Title steps: remove invisible characters, the browser's ending, Edge's profile name and "and N more pages"; split on ` - `, ` – `, ` — `, ` | `, ` · `, ` / ` and ` : `; take the last part; remove a leading `(n)`; compare without case. If Chrome, Edge or Brave has no match, try once more without the last part. Browsers: `chrome.exe`, `msedge.exe`, `firefox.exe`, `brave.exe`, `opera.exe`, `vivaldi.exe`. With Track websites off, the title is never requested.
+*   **Starting list**, each with a kind:
+
+| Kind | Entries |
+|---|---|
+| Video | YouTube, Netflix, Twitch, Prime Video, Disney+, Stremio (app), VLC (app), mpv (app) |
+| Design | Figma, Blender (app), Photoshop (app), Illustrator (app), Canva, Dribbble, Behance, Pinterest |
+| Chat | Slack, Discord, WhatsApp, Telegram, Messenger |
+| Email | Gmail, Outlook |
+| Meetings, as calls | Zoom, Microsoft Teams, Google Meet |
+| Docs, sheets, notes | Google Docs, Word; Google Sheets, Excel; Notion, Obsidian |
+| AI and code | Claude, ChatGPT, Gemini; VS Code, GitHub, Windows Terminal |
+| Social | Instagram, Facebook, X, Reddit, TikTok |
+| Jobs, bank | LinkedIn, Indeed, Glassdoor; PayPal, Wise, and the author's own bank |
+| Dating, health | Tinder, Bumble, Hinge; WebMD, Healthline |
+| Food, shopping | Uber Eats, Foodpanda, DoorDash; Amazon, eBay, AliExpress |
+| Adult, games | Pornhub, XVideos; Steam, and any program inside a Steam or Epic library folder |
+| Music, settings | Spotify; Windows Settings, Control Panel |
+
+#### 8. `src/store.rs` (Create)
+
+*   **Type / Scope**: Data file
+*   **Proposed Changes**: Create and check the tables; apply writes, splitting them at the day start; read totals for a range, optionally up to a time of day; last use of a target; settings; shown remarks; erase `target`, `session` and `remark` plus `told_week` and `told_month`, then shrink the file.
+
+#### 9. `tests/titles.toml` (Create)
+
+*   **Type / Scope**: Real browser titles, with personal details replaced
+*   **Proposed Changes**: The author and Claude collect them together: each browser with one tab, several tabs, a second profile and a private window.
+
+**Check:** tests pass, and two real days are within 5% of a handwritten log.
+
+### Phase 2: Cece
+
+#### 10. `src/cece.rs` (Create), `data/lines/*.txt` and `data/lines/check.py` (Modify)
+
+*   **Type / Scope**: Choosing lines
+*   **Proposed Changes**: Load lines, work out triggers, pick one, fill slots and split setup from punchline. Line ids are the file name and a hash of the text, so edits elsewhere do not disturb history. Level odds: 75% the chosen level, 25% any milder one. `check.py` learns `||`. Add six `Behaved` lines for any trigger that has fewer than five.
+
+**Check:** a test replays 30 invented days in both joke modes and prints every line for the author to read. No line repeats within 21 days on the hourly timer.
+
+### Phase 3: Icon, card and panel
+
+#### 11. `src/tray.rs` (Create), `assets/eye/` (Create)
+
+*   **Type / Scope**: Icon
+*   **Proposed Changes**: As tested in Phase 0, plus re-adding it on `TaskbarCreated`, light and dark taskbars from `SystemUsesLightTheme`, and `NIN_KEYSELECT` and `WM_CONTEXTMENU` for the keyboard. Eye pictures are made once from the prototype by `tools/eye-frames.mjs` (Create) and committed.
+
+#### 12. `ui/theme.slint`, `ui/face.slint`, `ui/card.slint`, `ui/panel.slint`, `ui/today.slint`, `ui/week.slint`, `ui/month.slint`, `ui/settings.slint`, `ui/menu.slint`, `ui/parts.slint`, `ui/fonts/` (Create)
+
+*   **Type / Scope**: Interface
+*   **Proposed Changes**: Match the prototype. Colors come from [colors.json](../designs/colors.json), already converted for Slint. `face` takes the prototype's eight pose values. Rounded corners come from Windows, so no transparent windows are needed.
+
+#### 13. `src/ui.rs`, `src/windows.rs` (Create)
+
+*   **Type / Scope**: Connecting data to the interface
+*   **Proposed Changes**: Create and remove windows, place them by the icon on the right screen, refresh an open window every 30 seconds, handle every control, the joke timer, first launch, and Start with Windows as the value `Side-eye` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+
+**Check:** each screen and state is compared side by side with the prototype in all four colors.
+
+### Phase 4: Movement and care
+
+#### 14. Same files as Phase 3 (Modify), `THIRD_PARTY.md` (Create)
+
+*   **Type / Scope**: Finish
+*   **Proposed Changes**: Blink, glance, eyebrow, press states, reduced motion, keyboard order, Narrator names, Slint's required credit in Settings, and font licenses.
+
+**Check:** the manual list below, and every budget in the goals.
+
+### Phase 5: Live with it
+
+Two weeks of normal use. The author notes jokes that land, jokes that do not, and anything wrong. Then decide on a version two.
+
+### Verification Plan
+
+*   **Build**: `cargo build --release`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`
+*   **Recording tests**: under 2 seconds, idle at each limit, video limit, lock, sleep gap, day start, daylight saving, changing the day start, a detour, a crash, erase while recording.
+*   **Recognition tests**: every title in `tests/titles.toml`, unknown sites, private windows, Track websites off.
+*   **Cece tests**: each trigger just below and at its limit, both joke modes, 30-second reopen, hush, private time, no repeats, every line within 90 characters.
+*   **Storage tests**: new, reopened, locked, damaged, newer and full-disk files.
+*   **Privacy check**: browse with a unique word in a title, quit, and search the whole data folder for it. Watch for network connections for 10 minutes and expect none.
+*   **Manual**: the seven journeys, two screens with different scaling, taskbar light and dark, Windows taskbar restart, keyboard only, Narrator.
+
+--------------------------------------------------------------------------------
+
+*Drafted with EGM*
