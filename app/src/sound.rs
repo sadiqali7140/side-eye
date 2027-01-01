@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
 
 const RATE: u32 = 44_100;
-static TAP: LazyLock<Vec<u8>> = LazyLock::new(|| wav(&knock(520., 1.25, 0.38, 0.013)));
+static TAP: LazyLock<Vec<u8>> = LazyLock::new(|| wav(&knock(210., 2., 0.8, 0.016)));
 
 /// Windows plays it on its own thread, and stops the one before.
 pub fn tap() { let w: &'static [u8] = &TAP; unsafe { PlaySoundW(w.as_ptr() as _, std::ptr::null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT) }; }
@@ -13,10 +13,10 @@ fn knock(pitch: f32, from: f32, loud: f32, fade: f32) -> Vec<i16> {
     let n = (RATE as f32 * fade * 7.) as usize;
     (0..n).map(|i| {
         let t = i as f32 / RATE as f32;
-        // eased in over 1 ms and out at the end, so there is no crackle
-        let ease = (t / 0.001).min(1.) * ((n - 1 - i) as f32 / (n as f32 * 0.2)).min(1.);
-        let turn = std::f32::consts::TAU * pitch * (t + (from - 1.) * 0.006 * (1. - (-t / 0.006).exp()));
-        let v = (turn.sin() + 0.25 * (turn * 2.7).sin() * (-t / (fade * 0.4)).exp()) * (-t / fade).exp() * ease;
+        // eased in over 2 ms and out at the end, so it lands softly
+        let ease = (t / 0.002).min(1.) * ((n - 1 - i) as f32 / (n as f32 * 0.2)).min(1.);
+        let turn = std::f32::consts::TAU * pitch * (t + (from - 1.) * 0.004 * (1. - (-t / 0.004).exp()));
+        let v = (turn.sin() + 0.3 * (turn * 2.7).sin() * (-t / (fade * 0.4)).exp()) * (-t / fade).exp() * ease;
         (v * loud * 32767.) as i16
     }).collect()
 }
@@ -38,7 +38,7 @@ mod tests {
     fn is_short_and_clean() {
         let s: Vec<f32> = TAP[44..].chunks(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32767.).collect();
         let peak = s.iter().fold(0f32, |m, v| m.max(v.abs()));
-        assert!(peak > 0.15 && peak < 0.45, "peaks at {peak}");
+        assert!(peak > 0.4 && peak < 0.9, "peaks at {peak}");
         assert!(s.len() < RATE as usize / 8);
         assert!(s[0].abs() < 0.001 && s[s.len() - 1].abs() < 0.001, "starts and ends in silence");
         assert_eq!(u32::from_le_bytes(TAP[4..8].try_into().unwrap()) as usize, TAP.len() - 8);
