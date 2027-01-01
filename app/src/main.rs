@@ -190,7 +190,7 @@ impl Side {
     fn wire(&self, g: Cece<'_>) {
         let a = self.acts.clone(); g.on_act(move |w, n| a.borrow_mut().push(Act::Do(w.to_string(), n)));
         let a = self.acts.clone(); g.on_look(move |w| a.borrow_mut().push(Act::Look(w.to_string())));
-        if self.app.set.sounds { g.on_feel(sound::play) }
+        if self.app.set.sounds { g.on_feel(sound::tap) }
         let a = self.acts.clone(); g.on_next_color(move || a.borrow_mut().push(Act::Color));
     }
     fn scale(&self) -> f32 { sys::screen(self.tray.place().map_or_else(sys::cursor, |r| POINT { x: r.left, y: r.top })).1 }
@@ -419,8 +419,8 @@ impl Side {
             "sounds" => {
                 self.app.set.sounds = !self.app.set.sounds;
                 let on = self.app.set.sounds;
-                if on { sound::play(true) }
-                if let Open::Panel(p, _) = &self.open { p.global::<Cece>().on_feel(move |press| if on { sound::play(press) }) }
+                if on { sound::tap() }
+                if let Open::Panel(p, _) = &self.open { p.global::<Cece>().on_feel(move || if on { sound::tap() }) }
                 self.changed()
             }
             "updates" => { self.app.set.updates = !self.app.set.updates; self.update(true); self.changed() }
