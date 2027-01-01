@@ -1,0 +1,166 @@
+# Name | kind | video | program files | page-title parts
+# A title part matches the last piece of the title. With ^ it matches the first piece instead.
+Figma | design | | figma, figma agent | figma, figjam, ^figma
+FigJam | design | | figjam |
+Photoshop | design | | photoshop |
+Illustrator | design | | illustrator |
+InDesign | design | | indesign |
+Affinity | design | | affinity, affinity designer 2, affinity photo 2, photo, designer |
+Blender | design | | blender, blender-launcher |
+Canva | design | | canva | canva, ^canva
+Sketch | design | | | sketch
+Framer | design | | framer | framer, ^framer
+Webflow | design | | | webflow, webflow designer, ^webflow
+Miro | design | | miro | miro, ^miro
+Dribbble | design | | | dribbble, ^dribbble
+Behance | design | | | behance, ^behance
+After Effects | design | | afterfx |
+Premiere Pro | design | | adobe premiere pro |
+DaVinci Resolve | design | | resolve |
+Procreate | design | | |
+Slack | chat | | slack | slack, ^slack
+Discord | chat | | discord, discordptb, discordcanary | discord, ^discord
+WhatsApp | chat | | whatsapp, whatsapp.root | whatsapp, whatsapp web, whatsapp business, ^whatsapp
+Telegram | chat | | telegram | telegram, telegram web, ^telegram
+Messenger | chat | | messenger | messenger, ^messenger
+Signal | chat | | signal |
+Google Chat | chat | | | google chat, chat
+Outlook | email | | outlook, olk, hxoutlook | outlook, ^outlook
+Gmail | email | | | gmail, ^gmail
+Proton Mail | email | | proton mail | proton mail, ^proton mail
+Thunderbird | email | | thunderbird |
+Yahoo Mail | email | | | yahoo mail
+Zoom | meetings | video | zoom | zoom, zoom meeting, zoom workplace, ^zoom
+Teams | meetings | video | ms-teams, teams | microsoft teams, ^microsoft teams
+Google Meet | meetings | video | | google meet, ^meet, ^google meet
+Webex | meetings | video | webex, ciscocollabhost | webex, ^webex
+Word | docs | | winword | word
+Google Docs | docs | | | google docs, ^google docs
+Acrobat | docs | | acrobat, acrord32 | adobe acrobat
+Google Slides | docs | | | google slides, ^google slides
+PowerPoint | docs | | powerpnt | powerpoint
+Excel | sheets | | excel | excel
+Google Sheets | sheets | | | google sheets, ^google sheets
+Airtable | sheets | | airtable | airtable, ^airtable
+Notion | notes | | notion | notion, ^notion
+Obsidian | notes | | obsidian |
+OneNote | notes | | onenote, onenotem | onenote
+Notepad | notes | | notepad |
+Sticky Notes | notes | | microsoft.notes |
+Evernote | notes | | evernote | evernote
+Claude | ai | | claude | claude, ^claude
+ChatGPT | ai | | chatgpt | chatgpt, ^chatgpt
+Gemini | ai | | | gemini, google gemini, ^gemini, ^google gemini
+Copilot | ai | | copilot, m365copilot | copilot, microsoft copilot, ^copilot, ^microsoft copilot
+Perplexity | ai | | perplexity | perplexity, ^perplexity
+LM Studio | ai | | lm studio |
+Midjourney | ai | | | midjourney, ^midjourney
+VS Code | code | | code, code - insiders |
+Cursor | code | | cursor | cursor
+Visual Studio | code | | devenv |
+Android Studio | code | | studio64 |
+IntelliJ | code | | idea64 |
+PyCharm | code | | pycharm64 |
+WebStorm | code | | webstorm64 |
+Sublime Text | code | | sublime_text |
+Windows Terminal | code | | windowsterminal, windowsterminalpreview |
+PowerShell | code | | powershell, pwsh |
+Command Prompt | code | | cmd |
+GitHub | code | | githubdesktop | github, ^github
+GitLab | code | | | gitlab, ^gitlab
+Stack Overflow | code | | | stack overflow
+YouTube | | video | | youtube, ^youtube
+YouTube Music | music | | youtube music | youtube music, ^youtube music
+Netflix | | video | netflix | netflix, ^netflix
+Stremio | | video | stremio, stremio-shell-ng | stremio, stremio web, ^stremio
+Prime Video | | video | primevideo | prime video, ^prime video
+Disney+ | | video | disneyplus | disney+, ^disney+
+Hulu | | video | | hulu, ^hulu
+Max | | video | | max, hbo max, ^hbo max
+Twitch | | video | twitch | twitch, ^twitch
+Vimeo | | video | | vimeo, ^vimeo
+Crunchyroll | | video | | crunchyroll, watch on crunchyroll, ^crunchyroll
+Plex | | video | plex | plex, ^plex
+VLC | | video | vlc |
+mpv | | video | mpv |
+MPC-HC | | video | mpc-hc64, mpc-hc, mpc-be64 |
+Media Player | | video | microsoft.media.player, wmplayer |
+Films & TV | | video | video.ui |
+Instagram | social | | instagram | instagram, ^instagram
+Facebook | social | | | facebook, ^facebook
+X | social | | | x, ^x
+Threads | social | | | threads, ^threads
+Bluesky | social | | | bluesky, ^bluesky
+TikTok | social | video | tiktok | tiktok, ^tiktok
+Reddit | social | | | reddit, ^reddit
+Pinterest | social | | | pinterest, ^pinterest
+Snapchat | social | | snapchat | snapchat
+Tumblr | social | | | tumblr
+LinkedIn | jobs | | linkedin | linkedin, ^linkedin
+Indeed | jobs | | | indeed, indeed.com, ^indeed
+Glassdoor | jobs | | | glassdoor, ^glassdoor
+ZipRecruiter | jobs | | | ziprecruiter
+Chase | bank | | | chase, chase.com, ^chase
+Bank of America | bank | | | bank of america, ^bank of america
+Wells Fargo | bank | | | wells fargo, ^wells fargo
+Capital One | bank | | | capital one, ^capital one
+Citi | bank | | | citi, citibank, citibank online
+HSBC | bank | | | hsbc, hsbc uk, ^hsbc
+Barclays | bank | | | barclays, barclays online banking, ^barclays
+Monzo | bank | | | monzo, ^monzo
+Revolut | bank | | | revolut, ^revolut
+PayPal | bank | | | paypal, ^paypal
+Tinder | dating | | | tinder, ^tinder
+Hinge | dating | | | hinge, ^hinge
+Bumble | dating | | | bumble, ^bumble
+OkCupid | dating | | | okcupid, ^okcupid
+WebMD | health | | | webmd
+Mayo Clinic | health | | | mayo clinic
+NHS | health | | | nhs
+Healthline | health | | | healthline
+Uber Eats | food | | | uber eats, ^uber eats
+DoorDash | food | | | doordash, ^doordash
+Grubhub | food | | | grubhub, ^grubhub
+Deliveroo | food | | | deliveroo, ^deliveroo
+Instacart | food | | | instacart, ^instacart
+Amazon | shopping | | | amazon, amazon.com, amazon.co.uk, ^amazon.com, ^amazon.co.uk
+eBay | shopping | | | ebay, ^ebay
+Etsy | shopping | | | etsy, ^etsy
+IKEA | shopping | | | ikea, ikea us
+AliExpress | shopping | | | aliexpress, ^aliexpress
+Pornhub | adult | video | | pornhub, pornhub.com, ^pornhub
+XVideos | adult | video | | xvideos.com, xvideos
+OnlyFans | adult | | | onlyfans, ^onlyfans
+Steam | games | | steam, steamwebhelper | steam, ^steam
+Epic Games | games | | epicgameslauncher | epic games store
+Minecraft | games | | minecraft, minecraftlauncher, javaw |
+Roblox | games | | robloxplayerbeta | roblox, ^roblox
+Xbox | games | | xboxpcapp |
+Chess.com | games | | | chess.com, ^chess.com
+Spotify | music | | spotify | spotify, ^spotify
+SoundCloud | music | | | soundcloud, ^soundcloud
+Apple Music | music | | applemusic | apple music, ^apple music
+Settings | settings | | systemsettings |
+Control Panel | settings | | control |
+Task Manager | settings | | taskmgr |
+Google Drive | | | googledrivefs | google drive, ^google drive
+Google Calendar | | | | google calendar, ^google calendar
+Google Search | | | | google search
+Google Maps | | | | google maps, ^google maps
+Linear | | | linear | linear, ^linear
+Jira | | | | jira
+Trello | | | trello | trello, ^trello
+Asana | | | asana | asana, ^asana
+Wikipedia | | | | wikipedia, ^wikipedia
+File Explorer | | | explorer |
+Calculator | | | calculatorapp |
+Photos | | | photos, microsoft.photos |
+Snipping Tool | | | snippingtool |
+Chrome | | | chrome |
+Edge | | | msedge |
+Firefox | | | firefox |
+Brave | | | brave |
+Opera | | | opera |
+Vivaldi | | | vivaldi |
+Arc | | | arc |
+Zen | | | zen |

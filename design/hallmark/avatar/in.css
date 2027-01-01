@@ -1,0 +1,27 @@
+/* Hallmark · shape: app screen · genre: playful · theme: none, seats Cece inside A to D · nav: each version's own · signature: her face where the eye was · states: every state the versions have
+ * axes: light/grotesk-sans/neutral · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V4 · weakest: E, one crop did not suit four layouts; each version seats her its own way */
+/* Hallmark · dismissed 41 · the dimmed disc behind a sleeping face holds a drawing, never text */
+/* Hallmark · waive 23 · the accent area here is the chosen version's own field, plus one face · in A the orange field is the design, as its own stamp says */
+/* A: straight on the orange, cut by the field's lower edge */
+.in-a .field-head .avatar { margin: calc(-1 * var(--space-xs)) calc(-1 * var(--space-xs)) calc(-1 * var(--space-lg)) 0; }
+.in-a .field:not(.field--broken) .avatar { background: transparent; border-radius: 0; }
+.in-a .fact { max-width: 12em; }
+.in-a .card .fact { max-width: 9em; }
+.in-a .line--quiet, .in-a .line--bare, .in-a .view--month .line--quiet, .in-a .view--week .line--quiet { padding-top: var(--space-lg); }
+/* B: she comes up from behind the tile as far as her chin, so her mouth still tells the joke */
+.in-b .seam .peek, .in-b .under-peek .peek { height: 76px; padding-left: var(--space-xs); }
+.in-b .card .seam .peek { height: 68px; }
+.in-b .seam--cal .peek { height: 56px; }
+.in-b .seam--set .peek { height: 43px; }
+.in-b .seam--set .avatar { width: 54px; height: 54px; }
+.in-b .is-hush .peek .avatar { margin-top: 0; }
+.in-b .col .peek { height: 27px; padding: 0; }
+.in-b .col-space i { height: calc(var(--h) * 0.74); }
+.in-b .seam { margin-top: 0; }
+.in-b .whole { margin-top: var(--space-xs); }
+/* C: the moon is behind her head */
+.in-c .sky .avatar { margin-bottom: var(--space-3xs); }
+/* D: her picture beside her messages */
+.in-d .panel.is-hush .avatar, .in-d .card.is-hush .avatar { background: var(--color-muted); }
+.in-d .chat { column-gap: var(--space-2xs); }

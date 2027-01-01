@@ -1,7 +1,7 @@
 # Side-eye
 
 *   **Author:** Sadiq Ali
-*   **Status:** Approved. Built in `app/` on `claude/design-hallmark-5ae839`, waiting for the author to try it
+*   **Status:** Approved and built in `app/`. The author tried it on 2027-01-01 and said it works
 *   **Date:** 2027-01-01
 
 --------------------------------------------------------------------------------
@@ -19,7 +19,7 @@ The author asked for the whole app to be built without stopping, so it was finis
 | Trigger limits in the build plan | See `app/src/cece.rs`. They are close, not identical |
 | Phases 0 to 4, each with a check by the author | Done in one go. The author's checks come together, at the start of Phase 5 |
 
-**Not checked yet:** hovering on the real icon, live recording, a real taskbar, and the 5% accuracy test. The PC was locked while the app was built.
+**Still open:** the 5% accuracy test, two screens with different scaling, and the two-week trial in Phase 5. The author's "it works" did not say which checks were tried.
 
 --------------------------------------------------------------------------------
 

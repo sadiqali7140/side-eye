@@ -1,0 +1,283 @@
+import { Theme } from "theme.slint";
+import "fonts/Gabarito-ExtraBold.ttf";
+import "fonts/Manrope-Medium.ttf";
+import "fonts/Manrope-Bold.ttf";
+
+export struct Saying { fact: string, lines: [string], size: length }
+export struct Tile { name: string, time: string, change: string, jumped: bool, hint: string, tall: length, rank: int, app: int, visits: string, longest: string, share: string }
+export struct Bar { day: string, time: string, tall: float, load: int, weekend: bool, hint: string, empty: bool }
+export struct Cell { n: string, heat: int, hint: string }
+export struct AppRow { name: string, time: string, share: float, hint: string }
+
+/// What every surface shares with the program.
+export global Cece {
+    in property <image> face;
+    in property <length> face-size: 92px;
+    in property <int> color-count: 4;
+    /// the keyboard is in use, so focus is shown
+    in property <bool> keys;
+    /// a question is up: the keyboard stays with it and the tabs
+    in property <bool> asking;
+    /// what the pointer or the keyboard is on
+    in-out property <string> hint;
+    /// how far she has ducked behind the thing in front of her
+    in-out property <length> duck;
+    callback look(string);
+    callback next-color();
+    /// a surface and a number: what was clicked
+    callback act(string, int);
+}
+
+export component Body inherits Text { font-family: "Manrope"; font-size: 14px; font-weight: 500; color: Theme.c.ink; }
+export component Head inherits Text { font-family: "Gabarito"; font-size: 16px; font-weight: 800; color: Theme.c.ink; }
+
+/// Anything that can be pressed: pointer, Enter and Space.
+export component Press {
+    in property <bool> enabled: true;
+    /// can still be reached while a question is up
+    in property <bool> over;
+    in property <length> radius: 12px;
+    in property <length> ring: 1px;
+    in property <color> ring-color: Theme.c.focus;
+    in property <string> hint;
+    out property <bool> hover: touch.has-hover && enabled;
+    out property <bool> pressed: (touch.pressed || key-down) && enabled;
+    out property <bool> focused: scope.has-focus && Cece.keys;
+    property <bool> key-down;
+    callback clicked();
+    callback entered();
+    callback left();
+    public function take-focus() { scope.focus(); }
+    function on() { if (root.hint != "") { Cece.hint = root.hint; } root.entered(); }
+    function off() { if (root.hint != "" && Cece.hint == root.hint) { Cece.hint = ""; } root.left(); }
+    changed hover => { if (hover) { on(); } else { off(); } }
+    changed focused => { if (focused) { on(); } else { off(); } }
+    scope := FocusScope {
+        enabled: root.enabled && (over || !Cece.asking);
+        key-pressed(e) => { if (e.text == " " || e.text == Key.Return) { root.key-down = true; return accept; } reject }
+        key-released(e) => { if (root.key-down && (e.text == " " || e.text == Key.Return)) { root.key-down = false; root.clicked(); return accept; } reject }
+        touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+    }
+    @children
+    if focused: Rectangle {
+        x: -root.ring - 1px; y: -root.ring - 1px; width: root.width + 2 * root.ring + 2px; height: root.height + 2 * root.ring + 2px;
+        border-radius: root.radius + root.ring + 1px; border-width: 3px; border-color: root.ring-color;
+    }
+}
+
+export component Button inherits Press {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> chosen;
+    radius: 14px;
+    height: 36px;
+    min-width: label.preferred-width + 32px;
+    Rectangle {
+        y: root.pressed ? 1px : 0px;
+        border-radius: 14px;
+        background: primary ? (root.hover ? Theme.c.accent-2 : Theme.c.accent) : chosen ? Theme.c.paper-3 : root.hover ? Theme.c.rule : transparent;
+        border-width: primary ? 0px : chosen ? 3px : 2px;
+        border-color: chosen ? Theme.c.accent : Theme.c.ink;
+        animate background { duration: Theme.still ? 0ms : 110ms; }
+        label := Body { text: root.text; font-weight: 700; color: primary ? Theme.c.accent-ink : Theme.c.ink; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+/// A plain sign: less, more, back, forward.
+export component Sign inherits Press {
+    in property <string> kind;
+    property <color> ink: root.pressed ? Theme.c.accent-ink : Theme.c.ink;
+    width: 32px; height: 28px; radius: 10px;
+    opacity: root.enabled ? 1 : 0.4;
+    Rectangle {
+        border-radius: 10px;
+        background: root.pressed ? Theme.c.accent : root.hover ? Theme.c.rule : Theme.c.paper-2;
+        animate background { duration: Theme.still ? 0ms : 110ms; }
+        if kind == "less" || kind == "more": Rectangle { width: 10px; height: 2px; background: ink; }
+        if kind == "more": Rectangle { width: 2px; height: 10px; background: ink; }
+        if kind == "back" || kind == "next": Text { text: kind == "back" ? "\u{2039}" : "\u{203a}"; y: -2px; font-family: "Manrope"; font-weight: 700; font-size: 20px; color: ink; horizontal-alignment: center; vertical-alignment: center; }
+    }
+}
+
+/// Moves to the next color. Half this color, half its accent.
+export component Tint inherits Press {
+    width: 32px; height: 32px; radius: 16px; ring: -2px;
+    clicked => { Cece.next-color(); }
+    Rectangle {
+        width: root.pressed ? 12px : 14px; height: self.width; border-radius: self.width / 2;
+        background: @linear-gradient(90deg, Theme.c.sw-1 0%, Theme.c.sw-1 50%, Theme.c.sw-2 50%, Theme.c.sw-2 100%);
+        border-width: root.hover ? 2px : 1px; border-color: Theme.c.ink;
+    }
+}
+
+/// Her name, the setup small, the punchline as large as it fits.
+export component Say {
+    in property <Saying> say;
+    in property <string> under;
+    in property <bool> tint: true;
+    property <length> pitch: round(say.size / 1px * 1.04) * 1px;
+    width: 308px;
+    height: all.preferred-height;
+    all := VerticalLayout {
+        alignment: start;
+        Head { text: "Cece"; color: Theme.c.accent; height: 20px; }
+        if say.fact != "": Body { text: say.fact; font-size: 16px; wrap: word-wrap; }
+        Rectangle {
+            height: pitch * say.lines.length + 4px;
+            for t[i] in say.lines: Text {
+                x: 0px; y: i * pitch + (pitch - self.height) / 2 + 1px; height: say.size * 1.24;
+                text: t; font-family: "Gabarito"; font-weight: 800; font-size: say.size; letter-spacing: say.size * -0.02; color: Theme.c.ink; vertical-alignment: center;
+            }
+        }
+        if under != "": Body { text: under; font-weight: 700; color: Theme.c.soft; }
+    }
+    if tint: Tint { x: root.width - 27px; y: -5px; }
+}
+
+/// Cece, waiting to be partly covered by whatever is drawn after her.
+export component Peek {
+    in property <length> shown;
+    in property <length> size;
+    in property <bool> arrive;
+    property <length> rise: arrive ? 0px : 18px;
+    width: size; height: shown;
+    animate rise { duration: Theme.still ? 0ms : 220ms; easing: cubic-bezier(0.16, 1, 0.3, 1); }
+    Image {
+        x: 0px; y: root.rise + Cece.duck; width: root.size; height: root.size; source: Cece.face;
+        animate y { duration: Theme.still ? 0ms : (Cece.duck > 0px ? 60ms : 160ms); easing: ease-out; }
+    }
+    TouchArea {
+        changed has-hover => { Cece.look(self.has-hover ? "hover" : "rest"); }
+        changed pressed => { Cece.look(self.pressed ? "press" : "click"); }
+    }
+}
+
+component Chosen inherits Rectangle { in property <bool> on; border-radius: 12px; border-width: on ? 3px : 0px; border-color: Theme.c.accent; }
+
+component SmallTile inherits Press {
+    in property <Tile> t;
+    in property <bool> chosen;
+    property <bool> tall: t.tall >= 38px;
+    property <bool> stacked: tall && !rest && t.change == "" && name.preferred-width + when.preferred-width + 32px > self.width;
+    property <bool> room: name.preferred-width + small.preferred-width + when.preferred-width + 40px <= self.width;
+    property <bool> rest: t.app < 0;
+    height: t.tall;
+    enabled: !rest;
+    hint: t.hint;
+    Chosen {
+        on: chosen;
+        background: rest ? transparent : chosen ? Theme.c.paper-3 : root.hover ? Theme.c.rule : t.rank == 1 ? Theme.c.rank-1 : t.rank == 2 ? Theme.c.rank-2 : Theme.c.rank-3;
+        border-radius: tall ? 12px : 10px;
+        animate background { duration: Theme.still ? 0ms : 110ms; }
+        property <color> quiet: (root.hover && !rest) ? Theme.c.ink : Theme.c.soft;
+        property <length> line-y: stacked ? parent.height / 2 - 21px : tall && t.change != "" ? parent.height / 2 - 19px : (parent.height - 22px) / 2;
+        name := Body { x: 12px; y: line-y; width: parent.width - 24px - (stacked ? 0px : when.preferred-width + 6px) - (tall || !room ? 0px : small.width); height: 22px; text: t.name; color: quiet; overflow: elide; vertical-alignment: center; }
+        when := Head { x: stacked ? 12px : parent.width - 12px - self.preferred-width; y: line-y + (stacked ? 20px : 0px); height: 22px; text: t.time; color: rest ? Theme.c.soft : Theme.c.ink; vertical-alignment: center; }
+        small := Body { x: when.x - self.width - 6px; y: line-y; height: 22px; visible: !tall && room; text: tall ? "" : t.change; font-size: 12px; color: t.jumped ? Theme.c.more : quiet; vertical-alignment: center; }
+        if tall && t.change != "": Body { x: 12px; y: line-y + 20px; text: t.change; font-size: 12px; font-weight: t.jumped ? 700 : 500; color: t.jumped ? Theme.c.more : quiet; }
+    }
+}
+
+/// The day as a wall. The biggest app is on the left, and she is behind it.
+export component Wall {
+    in property <Tile> big;
+    in property <[Tile]> rest;
+    in property <length> split;
+    in property <int> chosen: -1;
+    in property <bool> brief;
+    callback pick(int);
+    top := Press {
+        x: 0px; y: self.pressed ? 2px : 0px; width: root.split; height: root.height - self.y;
+        ring-color: chosen == big.app ? Theme.c.focus : Theme.c.focus;
+        hint: big.hint;
+        animate y { duration: Theme.still ? 0ms : (self.pressed ? 60ms : 160ms); }
+        clicked => { root.pick(big.app); }
+        entered => { Cece.look("tile"); }
+        left => { Cece.look("rest"); }
+        changed pressed => { Cece.duck = self.pressed ? 6px : 0px; }
+        Chosen {
+            property <bool> held: chosen == big.app;
+            property <color> quiet: held ? Theme.c.soft : Theme.c.soft-card;
+            property <color> loud: held ? Theme.c.ink : Theme.c.card-ink;
+            on: held;
+            background: held ? Theme.c.paper-3 : top.hover ? Theme.c.lift : Theme.c.card;
+            animate background { duration: Theme.still ? 0ms : 110ms; }
+            Body { x: 12px; y: 10px; width: parent.width - 24px; text: big.name; font-size: 16px; color: quiet; overflow: elide; }
+            Head { x: 12px; y: 30px; text: big.time; font-size: 28px; letter-spacing: -0.5px; color: loud; }
+            Body { x: 12px; y: 64px; text: big.change; font-size: 12px; font-weight: big.jumped ? 700 : 500; color: big.jumped ? (held ? Theme.c.more : Theme.c.more-card) : quiet; }
+            if !brief: VerticalLayout {
+                x: 12px; y: parent.height - self.preferred-height - 10px; height: self.preferred-height; spacing: 1px;
+                for f in [{ v: big.share, t: "of today" }, { v: big.visits, t: big.visits == "1" ? "visit" : "visits" }, { v: big.longest, t: "longest" }]: HorizontalLayout {
+                    spacing: 4px; alignment: start;
+                    if f.v != "": Head { text: f.v; font-size: 14px; color: loud; vertical-alignment: center; }
+                    if f.v != "": Body { text: f.t; font-size: 12px; color: quiet; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        x: root.split + 4px; width: root.width - self.x; spacing: 4px; alignment: start;
+        for t in root.rest: SmallTile { t: t; chosen: chosen >= 0 && chosen == t.app; clicked => { root.pick(t.app); } }
+    }
+}
+
+export component Line inherits Rectangle { height: 1px; background: Theme.c.rule; }
+
+export component Switch inherits Press {
+    in property <string> text;
+    in property <bool> on;
+    height: 32px; radius: 8px; ring: 0px;
+    Body { x: 0px; text: root.text; height: parent.height; vertical-alignment: center; }
+    Body { x: parent.width - 52px - self.preferred-width; text: root.on ? "On" : "Off"; font-size: 14px; font-weight: 700; color: root.on ? Theme.c.ink : Theme.c.soft; height: parent.height; vertical-alignment: center; }
+    Rectangle {
+        x: parent.width - 44px; width: 44px; height: 22px; border-radius: 11px; background: root.on ? Theme.c.accent : Theme.c.paper-3;
+        border-width: root.hover ? 2px : 1px; border-color: root.on && !root.hover ? Theme.c.accent : root.hover ? Theme.c.ink : Theme.c.soft;
+        animate background { duration: Theme.still ? 0ms : 160ms; }
+        Rectangle {
+            property <length> stretch: root.pressed ? 4px : 0px;
+            x: root.on ? 25px - stretch : 3px; y: 3px; width: 16px + stretch; height: 16px; border-radius: 8px; background: root.on ? Theme.c.accent-ink : Theme.c.ink;
+            animate x, width { duration: Theme.still ? 0ms : 160ms; easing: ease-out; }
+        }
+    }
+}
+
+/// A limit: what it is, its value, less and more. The value rolls the way it was pushed.
+export component Dial {
+    in property <string> text;
+    in property <string> value;
+    in property <bool> can-less: true;
+    in property <bool> can-more: true;
+    callback step(int);
+    property <string> a: value;
+    property <string> b;
+    property <bool> second;
+    property <length> way: 8px;
+    changed value => { if (second) { a = value; } else { b = value; } second = !second; }
+    height: 74px;
+    Body { x: 0px; y: 0px; text: root.text; font-size: 12px; color: Theme.c.soft; }
+    Rectangle {
+        x: 0px; y: 17px; height: 24px; width: parent.width; clip: true;
+        Head { x: 0px; y: second ? -way : 0px; height: 24px; text: a; opacity: second ? 0 : 1; vertical-alignment: center; animate y, opacity { duration: Theme.still ? 0ms : 120ms; easing: ease-out; } }
+        Head { x: 0px; y: second ? 0px : -way; height: 24px; text: b; opacity: second ? 1 : 0; vertical-alignment: center; animate y, opacity { duration: Theme.still ? 0ms : 120ms; easing: ease-out; } }
+    }
+    HorizontalLayout {
+        x: 0px; y: 44px; height: 28px; width: 68px; spacing: 4px;
+        less := Sign { kind: "less"; enabled: can-less; clicked => { way = 8px; root.step(-1); if (!can-less) { more.take-focus(); } } }
+        more := Sign { kind: "more"; enabled: can-more; clicked => { way = -8px; root.step(1); if (!can-more) { less.take-focus(); } } }
+    }
+}
+
+export component Segments {
+    in property <[string]> names;
+    in property <int> at;
+    callback pick(int);
+    property <length> w: (self.width - 8px) / names.length;
+    width: 308px; height: 38px;
+    Rectangle { border-radius: 14px; background: Theme.c.paper-3; }
+    Rectangle { x: 4px + at * w; y: 4px; width: w; height: 30px; border-radius: 11px; background: Theme.c.accent; animate x { duration: Theme.still ? 0ms : 160ms; easing: cubic-bezier(0.16, 1, 0.3, 1); } }
+    for n[i] in names: Press {
+        x: 4px + i * w; y: 4px; width: w; height: 30px; radius: 11px;
+        clicked => { root.pick(i); }
+        Body { text: n; font-weight: i == at ? 700 : 500; color: i == at ? Theme.c.accent-ink : Theme.c.ink; horizontal-alignment: center; vertical-alignment: center; opacity: parent.hover && i != at ? 0.8 : 1; }
+    }
+}

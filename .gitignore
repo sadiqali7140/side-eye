@@ -1,5 +1,6 @@
-/target
+target/
 *.db
 *.db-shm
 *.db-wal
 /.claude/worktrees/
+dist/

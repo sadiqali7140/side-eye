@@ -1,0 +1,1 @@
+{ "scanned": "2027-01-01", "findings": { "fonts": "none", "palette": "none", "motion": "none", "spacing": "none", "framework": "none; vanilla prototype, final app in Rust and Slint", "contract": "docs/design-brief.md, docs/concepts_brief.md, docs/cece.md" }, "preserve": ["sample data", "Cece's lines", "surface and state list"], "introduce": ["theme", "eye", "tokens", "gates"] }

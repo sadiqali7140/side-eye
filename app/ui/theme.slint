@@ -1,0 +1,15 @@
+// The four colors. Everything on screen takes its color from here; Cece's own are in src/face.rs.
+export struct Palette { paper: color, paper-2: color, paper-3: color, ink: color, rule: color, accent: color, accent-2: color, accent-ink: color, focus: color, card: color, card-ink: color, lift: color, soft: color, more: color, soft-card: color, more-card: color, rank-1: color, rank-2: color, rank-3: color, load-1: color, load-2: color, load-3: color, mean-ink: color, heat-1: color, heat-2: color, heat-3: color, heat-4: color, hink-1: color, hink-2: color, hink-3: color, hink-4: color, sw-1: color, sw-2: color }
+
+export global Theme {
+    /// 0 night, 1 green, 2 orange, 3 blue
+    in-out property <int> index: 0;
+    in-out property <bool> still: false;
+    out property <Palette> c: all[index];
+    out property <[Palette]> all: [
+        { paper: #16100b, paper-2: #2a201a, paper-3: #0a0704, ink: #e6ddce, rule: #42352d, accent: #e59c8f, accent-2: #d48274, accent-ink: #150e0a, focus: #f3c898, card: #7e463f, card-ink: #f2eade, lift: #844841, soft: #d1aa9d, more: #f2bb84, soft-card: #ecc8bb, more-card: #f9cb92, rank-1: #483029, rank-2: #382720, rank-3: #2a1f19, load-1: #31231d, load-2: #49312a, load-3: #5d3b34, mean-ink: #d5b6a9, heat-1: #452c24, heat-2: #54332b, heat-3: #6c3f38, heat-4: #8d4f48, hink-1: #e6ddce, hink-2: #e6ddce, hink-3: #e6ddce, hink-4: #e6ddce, sw-1: #16100b, sw-2: #e59c8f },
+        { paper: #075930, paper-2: #1b6b3e, paper-3: #004523, ink: #fdfcf8, rule: #3c8256, accent: #ffb37c, accent-2: #f68953, accent-ink: #4a2010, focus: #ffd060, card: #f9f5ec, card-ink: #032617, lift: #cbd7ac, soft: #d1ebc3, more: #ffe599, soft-card: #335a41, more-card: #904016, rank-1: #1e6e41, rank-2: #1b6b3e, rank-3: #19683c, load-1: #1f6e41, load-2: #3e8655, load-3: #5d9d6b, mean-ink: #daecc9, heat-1: #075930, heat-2: #81b482, heat-3: #cbd7ac, heat-4: #f9f5ec, hink-1: #fdfcf8, hink-2: #032617, hink-3: #032617, hink-4: #032617, sw-1: #075930, sw-2: #ffb37c },
+        { paper: #9f3d0b, paper-2: #ad4611, paper-3: #7a2b09, ink: #fefbf7, rule: #b7501f, accent: #f2d26d, accent-2: #e7b643, accent-ink: #42220a, focus: #f8e68e, card: #fbf4e9, card-ink: #3a190f, lift: #f3d2a0, soft: #ffe7c7, more: #ffeb8f, soft-card: #704230, more-card: #923719, rank-1: #b04915, rank-2: #ae4813, rank-3: #ac4616, load-1: #b7521f, load-2: #cb6b34, load-3: #dc8649, mean-ink: #ffecc1, heat-1: #973908, heat-2: #e5a061, heat-3: #f3d2a0, heat-4: #fbf4e9, hink-1: #fefbf7, hink-2: #3a190f, hink-3: #3a190f, hink-4: #3a190f, sw-1: #cf5604, sw-2: #f2d26d },
+        { paper: #194a87, paper-2: #255b9c, paper-3: #0f3467, ink: #f8fcff, rule: #3e73b3, accent: #fea6a2, accent-2: #f18284, accent-ink: #471619, focus: #f7dd7d, card: #eef6fd, card-ink: #0c1f45, lift: #b4d6ef, soft: #c0e3ff, more: #ffd6ab, soft-card: #31517b, more-card: #96372f, rank-1: #2a61a4, rank-2: #275d9e, rank-3: #235899, load-1: #2c62a0, load-2: #437ab6, load-3: #5e93ca, mean-ink: #d3ebff, heat-1: #194a87, heat-2: #7aaeda, heat-3: #b4d6ef, heat-4: #eef6fd, hink-1: #f8fcff, hink-2: #0c1f45, hink-3: #0c1f45, hink-4: #0c1f45, sw-1: #2a63ab, sw-2: #fea6a2 },
+    ];
+}

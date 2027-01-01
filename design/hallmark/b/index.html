@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side-eye B: Peek</title>
+<meta name="description" content="Side-eye, version B. She hides behind your biggest app and peeks over the top.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <aside class="strip" aria-label="Prototype controls">
+    <h1 class="strip-title">Version B: Peek</h1>
+    <p class="touch-note">Tap the eye by the clock for the card, again for the panel. Hold it for the menu.</p>
+    <details class="drawer" open><summary>Controls</summary>
+    <p class="strip-note">These controls are not part of the design. Hover, click or right-click the eye by the clock, or jump to a state here. Weeks other than 11 to 17 January, both months, and all visit counts except Slack’s 214 are sample data. <a href="../compare.html">Compare all four</a></p>
+    <div id="controls"></div>
+    </details>
+  </aside>
+  <div class="stage">
+    <section class="desk" id="desk" aria-label="Mock desktop">
+      <div class="sheet" id="sheet" hidden></div>
+      <div class="flyouts" id="flyouts"></div>
+      <div class="taskbar" id="taskbar">
+        <button class="tray-btn tray-arrow" id="arrow" type="button" aria-label="Show hidden icons" aria-expanded="false">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8 L6 4 L10 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <div class="tray" id="tray"></div>
+        <div class="clock"><span>5:48 PM</span><span>1/18/2027</span></div>
+      </div>
+      <p class="visually-hidden" role="status" id="say"></p>
+    </section>
+  </div>
+</main>
+<noscript><p class="noscript">This prototype needs JavaScript to open its card and panel.</p></noscript>
+<script src="version.js"></script>
+<script src="../shared/eye.js"></script>
+<script src="../shared/data.js"></script>
+<script src="../shared/controls.js"></script>
+<script src="../shared/core.js"></script>
+</body>
+</html>
