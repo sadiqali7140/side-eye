@@ -22,6 +22,15 @@ export global Cece {
     in-out property <string> hint;
     /// how far she has ducked behind the thing in front of her
     in-out property <length> duck;
+    /// what the keyboard just reached, so a page that scrolls can bring it into view
+    in-out property <length> reach-y;
+    in-out property <length> reach-h;
+    in-out property <int> reached;
+    /// pages turned with Page Up and Page Down
+    in-out property <int> paged;
+    /// how far down that page is, and how far it goes
+    in-out property <length> down;
+    in-out property <length> most;
     callback look(string);
     callback next-color();
     /// a surface and a number: what was clicked
@@ -51,7 +60,7 @@ export component Press {
     function on() { if (root.hint != "") { Cece.hint = root.hint; } root.entered(); }
     function off() { if (root.hint != "" && Cece.hint == root.hint) { Cece.hint = ""; } root.left(); }
     changed hover => { if (hover) { on(); } else { off(); } }
-    changed focused => { if (focused) { on(); } else { off(); } }
+    changed focused => { if (focused) { on(); Cece.reach-y = root.absolute-position.y; Cece.reach-h = root.height; Cece.reached += 1; } else { off(); } }
     scope := FocusScope {
         enabled: root.enabled && (over || !Cece.asking);
         key-pressed(e) => { if (e.text == " " || e.text == Key.Return) { root.key-down = true; return accept; } reject }
@@ -157,11 +166,12 @@ component Chosen inherits Rectangle { in property <bool> on; border-radius: 12px
 component SmallTile inherits Press {
     in property <Tile> t;
     in property <bool> chosen;
-    property <bool> tall: t.tall >= 38px;
+    in property <length> h: t.tall;
+    property <bool> tall: h >= 38px;
     property <bool> stacked: tall && !rest && t.change == "" && name.preferred-width + when.preferred-width + 32px > self.width;
     property <bool> room: name.preferred-width + small.preferred-width + when.preferred-width + 40px <= self.width;
     property <bool> rest: t.app < 0;
-    height: t.tall;
+    height: h;
     enabled: !rest;
     hint: t.hint;
     Chosen {
@@ -185,6 +195,10 @@ export component Wall {
     in property <length> split;
     in property <int> chosen: -1;
     in property <bool> brief;
+    /// the height the tiles were counted for; they share whatever more there is
+    in property <length> base: 222px;
+    property <length> gaps: 4px * max(0, rest.length - 1);
+    property <float> grow: (root.height - gaps) / (base - gaps);
     callback pick(int);
     top := Press {
         x: 0px; y: self.pressed ? 2px : 0px; width: root.split; height: root.height - self.y;
@@ -217,7 +231,7 @@ export component Wall {
     }
     VerticalLayout {
         x: root.split + 4px; width: root.width - self.x; spacing: 4px; alignment: start;
-        for t in root.rest: SmallTile { t: t; chosen: chosen >= 0 && chosen == t.app; clicked => { root.pick(t.app); } }
+        for t in root.rest: SmallTile { t: t; h: t.tall * grow; chosen: chosen >= 0 && chosen == t.app; clicked => { root.pick(t.app); } }
     }
 }
 
@@ -226,7 +240,7 @@ export component Line inherits Rectangle { height: 1px; background: Theme.c.rule
 export component Switch inherits Press {
     in property <string> text;
     in property <bool> on;
-    height: 30px; radius: 8px; ring: 0px;
+    height: 34px; radius: 8px; ring: 0px;
     Body { x: 0px; text: root.text; height: parent.height; vertical-alignment: center; }
     Body { x: parent.width - 52px - self.preferred-width; text: root.on ? "On" : "Off"; font-size: 14px; font-weight: 700; color: root.on ? Theme.c.ink : Theme.c.soft; height: parent.height; vertical-alignment: center; }
     Rectangle {

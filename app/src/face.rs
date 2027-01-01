@@ -161,6 +161,27 @@ pub fn eye(size: u32, theme: usize, light_bar: bool, p: Eye) -> Pixmap {
     d.px
 }
 
+/// The gear that opens Settings, in white so the screen can give it a color.
+pub fn gear(size: u32) -> Pixmap {
+    let mut p = Pixmap::new(size.max(8), size.max(8)).expect("a size above zero");
+    let c = p.width() as f32 / 2.;
+    let mut b = PathBuilder::new();
+    let teeth = 8;
+    for i in 0..teeth {
+        // each tooth: up the side, across the top, down, then along the rim to the next
+        for (turn, r) in [(-0.30, 0.70), (-0.19, 0.97), (0.19, 0.97), (0.30, 0.70)] {
+            let a = (i as f32 + turn) * std::f32::consts::TAU / teeth as f32;
+            let (x, y) = (c + c * r * a.sin(), c - c * r * a.cos());
+            if b.is_empty() { b.move_to(x, y) } else { b.line_to(x, y) }
+        }
+    }
+    b.close();
+    b.push_circle(c, c, c * 0.32);
+    let mut paint = Paint::default(); paint.set_color_rgba8(255, 255, 255, 255); paint.anti_alias = true;
+    if let Some(path) = b.finish() { p.fill_path(&path, &paint, FillRule::EvenOdd, Transform::identity(), None) }
+    p
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

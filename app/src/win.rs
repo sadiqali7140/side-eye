@@ -16,7 +16,7 @@ const WM_MOUSELEAVE: u32 = 0x02a3;
 /// What Windows told us, kept until the main loop gets to it. Window procedures only ever add to this list.
 #[derive(Debug, Clone, Copy)]
 pub enum Event {
-    Pointer(isize, PointerKind, i32, i32), Left(isize), Key(isize, u16, bool, bool), Active(isize, bool), Scale(isize),
+    Pointer(isize, PointerKind, i32, i32), Wheel(isize, i32, i32, i32), Left(isize), Key(isize, u16, bool, bool), Active(isize, bool), Scale(isize),
     Tray(u32), TaskbarBack, SettingsChanged, ShowPanel, UpdateNews, Ending,
 }
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -150,6 +150,8 @@ impl Surface {
         self.slint.dispatch_event(match kind { PointerKind::Move => WindowEvent::PointerMoved { position }, PointerKind::Down => WindowEvent::PointerPressed { position, button }, PointerKind::Up => WindowEvent::PointerReleased { position, button } });
         unsafe { match kind { PointerKind::Down => { SetCapture(self.hwnd); self.capture = true } PointerKind::Up if self.capture => { ReleaseCapture(); self.capture = false } _ => {} } }
     }
+    /// One notch of a wheel is 120, and moves about two rows.
+    pub fn wheel(&self, by: i32, x: i32, y: i32) { self.slint.dispatch_event(WindowEvent::PointerScrolled { position: self.spot(x, y), delta_x: 0., delta_y: by as f32 * 0.6 }) }
     pub fn left(&mut self) { self.tracking = false; if self.capture { return } self.slint.dispatch_event(WindowEvent::PointerExited) }
     pub fn key(&self, text: SharedString, down: bool) { self.slint.dispatch_event(if down { WindowEvent::KeyPressed { text } } else { WindowEvent::KeyReleased { text } }) }
     pub fn contains(&self, x: i32, y: i32) -> bool { x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h }
@@ -188,6 +190,8 @@ pub unsafe extern "system" fn surface_proc(hwnd: HWND, msg: u32, w: WPARAM, l: L
         WM_MOUSEMOVE => tell(Event::Pointer(id, PointerKind::Move, x, y)),
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => tell(Event::Pointer(id, PointerKind::Down, x, y)),
         WM_LBUTTONUP => tell(Event::Pointer(id, PointerKind::Up, x, y)),
+        // the wheel gives a place on the screen, not in the window
+        WM_MOUSEWHEEL => { let mut p = POINT { x, y }; unsafe { ScreenToClient(hwnd, &mut p) }; tell(Event::Wheel(id, (w >> 16) as i16 as i32, p.x, p.y)) }
         WM_MOUSELEAVE => tell(Event::Left(id)),
         WM_KEYDOWN => tell(Event::Key(id, w as u16, true, l & (1 << 30) != 0)),
         WM_KEYUP => tell(Event::Key(id, w as u16, false, false)),

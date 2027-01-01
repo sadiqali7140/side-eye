@@ -33,7 +33,7 @@ pub fn sample(remark: Option<(&str, &str)>) -> App {
     if let Some((t, x)) = remark { s.add_remark(x, t, x, now - 600, today).unwrap() }
     let set = Settings { welcomed: true, ..Default::default() };
     let tracker = Tracker::new(Some(s), set.limits(), now);
-    App { tracker: Arc::new(Mutex::new(tracker)), set, trouble: None, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: false, update: crate::update::Updater::new(), still: true, mover: Mover::new(), clock: Some(now) }
+    App { tracker: Arc::new(Mutex::new(tracker)), set, trouble: None, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: false, update: crate::update::Updater::new(), still: true, mover: Mover::new(), clock: Some(now) }
 }
 
 fn shoot<C: ComponentHandle>(c: &C, wide: f32, wanted: impl Fn(&C) -> f32, name: &str) -> f32 {
@@ -62,14 +62,15 @@ fn panel(a: &mut App, name: &str) -> (Panel, f32) {
     a.fill_panel(&p);
     let g = p.global::<Cece>(); g.set_face(a.face(a.face_size(false), 2.));
     p.set_eye_away(image(&face::eye(48, a.set.color, false, face::Eye::AWAY))); p.set_eye_you(image(&face::eye(48, a.set.color, false, face::Eye::YOU)));
-    p.set_arrive(true);
+    p.set_gear(image(&face::gear(36))); p.set_arrive(true);
     let tall = shoot(&p, 340., |p| p.get_wanted(), name);
+    assert!(a.view == View::Settings || p.get_needs() <= 560., "{name} needs {} and would be cut off", p.get_needs());
     (p, tall)
 }
 fn ask(a: &mut App, name: &str) -> (Panel, f32) {
     let p = Panel::new().unwrap();
     a.mover.still = true; a.mover.look = Look::Smirk; let l = a.look(); a.mover.set(l);
-    a.fill_panel(&p); p.set_erase(1); p.set_arrive(true); p.global::<Cece>().set_face(a.face(a.face_size(false), 2.));
+    a.fill_panel(&p); p.set_gear(image(&face::gear(36))); p.set_erase(1); p.set_arrive(true); p.global::<Cece>().set_face(a.face(a.face_size(false), 2.));
     let tall = shoot(&p, 340., |p| p.get_wanted(), name);
     (p, tall)
 }
@@ -153,6 +154,17 @@ fn every_screen() {
         assert_eq!((p.get_limits().row_data(3).unwrap().as_str(), p.get_ends().row_data(3).unwrap()), (*want, [-1, 0, 0, 0, 1][i]));
     }
     a.set.every = 2;
+    {
+        // the whole page can be reached: with the wheel, with Page Down, and it stops at both ends
+        use slint::platform::WindowEvent;
+        let (p, _) = panel(&mut a, "x-settings-top"); let g = p.global::<Cece>();
+        assert!(g.get_most() > 20., "there is more below: {}", g.get_most());
+        let wheel = |by: f32| { p.window().dispatch_event(WindowEvent::PointerScrolled { position: slint::LogicalPosition::new(150., 300.), delta_x: 0., delta_y: by }); slint::platform::update_timers_and_animations() };
+        wheel(-72.); assert!(g.get_down() > 0., "the wheel moves it"); for _ in 0..20 { wheel(-72.) } assert_eq!(g.get_down(), g.get_most());
+        shoot(&p, 340., |p| p.get_wanted(), "x-settings-bottom");
+        for _ in 0..20 { wheel(72.) } assert_eq!(g.get_down(), 0.);
+        g.set_paged(g.get_paged() + 1); slint::platform::update_timers_and_animations(); assert_eq!(g.get_down(), g.get_most());
+    }
     a.set.hush = true; tallest.push(("hush settings".into(), panel(&mut a, "x-settings-hush").1));
     a.view = View::Today; panel(&mut a, "x-hush"); card(&mut a, "x-hush-card"); a.set.hush = false;
     a.trouble = Some(Trouble::Unreadable); tallest.push(("broken".into(), panel(&mut a, "x-broken").1)); card(&mut a, "x-broken-card"); 
@@ -168,5 +180,5 @@ fn every_screen() {
     card(&mut a, "x-erased-card");
     a.erased = Some(a.today() - 1); a.view = View::Today; assert_eq!(panel(&mut a, "x-erased-later").0.get_say().fact, "Nothing yet.");
     for (k, t) in &tallest { println!("{k}: {t}") }
-    for (k, t) in &tallest { assert!(*t <= if k.contains("settings") || k.contains("sites") || k.contains("every") { 640. } else { 560. }, "{k} is {t} tall") }
+    for (k, t) in &tallest { let fixed = !k.contains("card") && k != "first"; assert!(if fixed { *t == 560. } else { *t <= 560. }, "{k} is {t} tall") }
 }

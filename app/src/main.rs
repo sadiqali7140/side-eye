@@ -64,7 +64,7 @@ fn main() {
     let shared = Shared::new(tracker.clone(), set.sites);
     shared.start();
     let still = sys::still();
-    let app = App { tracker, trouble, tried: false, view: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
+    let app = App { tracker, trouble, tried: false, view: View::Today, from: View::Today, week: 0, month: 0, asking: false, erased: None, held_app: None, held_day: None, held_row: None, answer: -1, startup: sys::starts_with_windows(), update: update::Updater::new(), still, mover: Mover::new(), clock: None, set };
     let mut side = Side { app, shared, tray: Tray::new(hwnd), eye: EyeMover::new(Eye::AWAY), open: Open::None, acts: Rc::default(), off: None, closed: Instant::now(), openings: Default::default(), minute: Instant::now(), unseen: false, quit: false, swap: None, dice: clock::now() as u64 ^ (std::process::id() as u64) << 32, next: None };
     side.app.mover.still = still; side.eye.still = still;
     side.eye = EyeMover::new(side.eye_pose()); side.eye.still = still;
@@ -225,6 +225,7 @@ impl Side {
         let _ = p.show();
         let scale = self.scale();
         let eye = |e| image(&face::eye((24. * scale) as u32, self.app.set.color, false, e));
+        p.set_gear(image(&face::gear((18. * scale).round() as u32)));
         p.set_eye_away(eye(Eye::AWAY)); p.set_eye_you(eye(Eye::YOU));
         self.app.fill_panel(&p);
         let l = self.app.look(); self.app.mover.arrive(l);
@@ -299,6 +300,7 @@ impl Side {
     fn event(&mut self, e: Event) {
         match e {
             Event::Pointer(id, kind, x, y) if self.open.is(id) => { if kind == PointerKind::Down { self.keys(false) } if let Some(s) = self.open.surface() { s.pointer(kind, x, y) } }
+            Event::Wheel(id, by, x, y) if self.open.is(id) => if let Some(s) = self.open.surface() { s.wheel(by, x, y) },
             Event::Left(id) if self.open.is(id) => if let Some(s) = self.open.surface() { s.left() },
             Event::Key(id, vk, down, held) if self.open.is(id) => self.key(vk, down, held),
             Event::Active(id, false) if self.open.is(id) && !matches!(self.open, Open::Card(..)) => self.close(),
@@ -331,11 +333,12 @@ impl Side {
     fn key(&mut self, vk: u16, down: bool, held: bool) {
         let ctrl = unsafe { GetKeyState(VK_CONTROL as i32) } < 0;
         let back = unsafe { GetKeyState(VK_SHIFT as i32) } < 0;
-        if down && vk == VK_ESCAPE { return if self.app.asking { self.ask(false) } else { self.close() } }
+        if down && vk == VK_ESCAPE { return if self.app.asking { self.ask(false) } else if self.app.view == View::Settings && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { self.turn(-1); self.focus_tab() } else { self.close() } }
         if down { self.keys(true) }
         // Ctrl+Tab, Page Up and Page Down go from view to view
         let turn = match vk { VK_TAB if ctrl => if back { -1 } else { 1 }, VK_NEXT => 1, VK_PRIOR => -1, _ => 0 };
-        if turn != 0 { if down && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { self.turn((self.app.view as i32 + turn).rem_euclid(4)); if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } } return }
+        if turn != 0 && !ctrl && self.app.view == View::Settings { if let (true, Open::Panel(p, _)) = (down, &self.open) { let g = p.global::<Cece>(); g.set_paged(g.get_paged() + turn) } return }
+        if turn != 0 { if down && matches!(self.open, Open::Panel(..)) && !self.app.first_launch() { let at = if self.app.view == View::Settings { self.app.from } else { self.app.view }; self.turn((at as i32 + turn).rem_euclid(3)); self.focus_tab() } return }
         let (k, times): (slint::SharedString, u32) = match vk {
             VK_TAB if back => (Key::Backtab.into(), 1), VK_TAB | VK_RIGHT => (Key::Tab.into(), 1), VK_LEFT => (Key::Backtab.into(), 1),
             // a week up or down in the calendar
@@ -354,8 +357,12 @@ impl Side {
         let l = self.app.look(); self.app.mover.set(l);
         self.paint_face();
     }
+    fn focus_tab(&self) { if let Open::Panel(p, _) = &self.open { p.invoke_focus_tab() } }
+    /// 0 to 2 are the tabs, 3 is Settings, and -1 goes back from there.
     fn turn(&mut self, to: i32) {
         self.app.asking = false;
+        if self.app.view != View::Settings { self.app.from = self.app.view }
+        let to = if to < 0 { self.app.from as i32 } else { to };
         self.app.view = [View::Today, View::Week, View::Month, View::Settings][to.clamp(0, 3) as usize];
         self.app.held_day = None; self.app.held_app = None; self.app.held_row = None;
         if let Open::Panel(p, _) = &self.open { p.global::<Cece>().set_asking(false); p.set_erase(0); p.global::<Cece>().set_hint("".into()); p.global::<Cece>().set_duck(0.) }
@@ -379,7 +386,7 @@ impl Side {
             Act::Do(w, n) => (w, n),
         };
         match what.as_str() {
-            "view" => self.turn(n),
+            "view" => { self.turn(n); if n < 0 || n == 3 { self.focus_tab() } }
             "card" => {
                 self.show_panel(true);
                 if n >= 0 && self.app.view == View::Today { let key = { let d = self.app.today(); let t = self.app.lock(); t.store.as_ref().and_then(|s| s.sessions(d, d).ok()).map(|v| totals::by_app(&v, None)).and_then(|v| v.get(n as usize).map(|a| a.key.clone())) }; self.app.held_app = key; self.refresh() }
