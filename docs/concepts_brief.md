@@ -66,7 +66,7 @@ Below Feral, she never jokes about health, money, job hunting, adult sites, lone
 
 ## Settings
 
-Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with eight controls: joke level, color, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. Version and credits sit at the bottom.
+Everything is set in the interface. There is no config file to edit. Settings is one short view inside the panel, with nine controls and one button: joke level, when new jokes appear, color, hush, Track websites, idle limit, video and call limit, day start, and Start with Windows. Changes apply at once, with no Save button. New jokes can come on a timer or every time you open Side-eye. An Erase history button at the bottom asks for confirmation. Version and credits sit at the bottom.
 
 **Track websites** is on by default. When it is off:
 
@@ -92,7 +92,7 @@ The right-click menu has three items: Hush, Settings and Quit.
   * HTML reports, exports, billing or projects
   * AI-written remarks (planned for version two), accounts, internet access or Windows notifications
   * Saving page titles, in data, logs or crash records
-  * A config file, or any setting beyond the eight above
+  * A config file, or any setting beyond those above
 
 **It worked if,** after two weeks, it still makes the author laugh, they have shown it to people, and they never turned it off.
 
@@ -133,7 +133,7 @@ A scheduled background job writes new lines for Cece, based on your habits. You 
 
 ## Key Decisions & Staging for Next Steps
 
-**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; eight settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
+**Decided by the author:** Slint; icon only; styled hover card; the eye signal; Cece's name and voice; about 600 lines; hush hides only jokes; nine settings, all in the interface, including one to turn off website tracking; three joke levels; no wallpaper piece in version one.
 
 **Next:**
 

@@ -35,7 +35,7 @@ So when features compete, the order is: Cece's writing, then how it looks and mo
 *   Projects, billing, manual entries, corrections, exports or HTML reports.
 *   AI-written jokes in version one. The design leaves room for them in version two.
 *   Accounts, sync, usage tracking, automatic updates or Windows notifications.
-*   A config file, or settings beyond the eight in the brief.
+*   A config file, or settings beyond those listed in the technical plan.
 *   Saving page titles, web addresses, keystrokes or screenshots.
 *   Mac, Linux, Windows 10, or several people sharing one Windows account.
 
@@ -51,7 +51,7 @@ So when features compete, the order is: Cece's writing, then how it looks and mo
 
 *   **Given**: You are working, and something you did matches one of her jokes.
 *   **When**: Cece picks a line.
-*   **Then**: The eye blinks and turns to look at you, once, with no sound or popup. It stays that way until you open the card or panel, then looks away.
+*   **Then**: The eye blinks and turns to look at you, once, with no sound or popup. It stays that way until you open the card or panel, then looks away. If you chose a new joke on every opening, the eye stays still and the joke is waiting when you look.
 
 ### 3. A quick look
 
@@ -138,14 +138,24 @@ With Track websites on, Side-eye reads the front browser window's title, takes o
 
 ### How Cece picks a line
 
-Once a minute while you are active, Cece looks at today's numbers and lists every trigger that is true, such as "40 visits to one app" or "active after midnight". Triggers and lines are in [data/lines](../../data/lines/README.md).
+You choose when she says something new, with the **New joke** setting:
+
+| Choice | What happens |
+|---|---|
+| On a timer: every 30 minutes, 1, 2 or 3 hours | She picks a line when the time is up and you are active. The eye turns to you, and the line stays until the next one |
+| Every time you open Side-eye | She picks a fresh line each time the card or panel opens. The eye turns to you only for a finished week or month |
+
+Going from the card to the panel is one opening. So is closing it and opening it again within 30 seconds, so a passing pointer does not use up jokes.
+
+To pick, she looks at today's numbers and lists every trigger that is true, such as "40 visits to one app" or "active after midnight". Triggers and lines are in [data/lines](../../data/lines/README.md).
 
 1.  Keep lines at your joke level or below. Most picks come from your chosen level, and some from the milder ones.
-2.  Drop any line shown in the last 21 days, and any trigger already used today.
-3.  Prefer the rarest trigger, then a joke about a named app over a general one.
-4.  Pick one at random from what remains. If nothing remains, she says nothing.
+2.  Drop lines shown in the last 21 days.
+3.  Prefer a trigger she has not used today, then the rarest one, then a joke about a named app over a general one.
+4.  Pick one at random from what remains.
+5.  If nothing remains, a timer waits for the next round and she stays quiet. When you open Side-eye, she uses the matching line you saw longest ago.
 
-She makes at most five new remarks a day, at least 75 minutes apart. A finished week or month is announced once, on the next day you use the PC, and does not count toward the five. Numbers in a line are fixed when it is chosen.
+A finished week or month is announced once, on the next day you use the PC, whichever choice is set. Numbers in a line are fixed when it is chosen.
 
 The first sentence is shown small, as the setup. The rest is shown large, as the punchline. A line with one sentence is all large. A `||` in the file sets the split by hand where that rule spoils a joke.
 
@@ -193,15 +203,16 @@ Everything is in one SQLite file, `%LOCALAPPDATA%\side-eye\side-eye.db`.
 | `session` | Which target, start, end, which day it belongs to, whether it was a visit, whether it was private |
 | `remark` | Lines already shown and when, so they do not repeat |
 | `extra_line` | Empty in version one. For AI-written lines later |
-| `setting` | The eight settings, last period announced, and whether first launch is done |
+| `setting` | The settings, last period announced, and whether first launch is done |
 
-A session is saved when it starts to count, updated every minute, and closed when it ends. History is kept until you delete it. Start with Windows is stored where Windows keeps it, not here.
+A session is saved when it starts to count, updated every minute, and closed when it ends. History is kept until you erase it. Start with Windows is stored where Windows keeps it, not here.
 
 ### Settings
 
 | Setting | Choices | Default |
 |---|---|---|
 | Joke level | Behaved, Flirty, Feral | Flirty |
+| New joke | Every time I open it, or every 30 minutes, 1, 2 or 3 hours | Every hour |
 | Hush | On, off | Off |
 | Idle limit | 1, 2, 5, 10, 15 minutes | 5 minutes |
 | Video limit | 15, 30 minutes, 1, 2, 3 hours | 1 hour |
@@ -210,7 +221,9 @@ A session is saved when it starts to count, updated every minute, and closed whe
 | Color | Night, green, orange, blue | Night |
 | Start with Windows | On, off | Asked at first launch |
 
-Each change is saved and used at once. Uninstalling, or deleting the data file while Side-eye is closed, erases your history. There is no erase button, because eight settings was the agreed limit.
+Each change is saved and used at once.
+
+**Erase history** sits at the bottom of Settings, apart from the rest. It asks you to confirm in the panel, with the safe choice selected. It deletes all recorded time and the record of shown lines, and keeps your settings. The recorder does the erasing, so time in progress starts again from zero. Cece then says "Hi. Have we met?"
 
 ### When things go wrong
 
@@ -238,4 +251,4 @@ Each change is saved and used at once. Uninstalling, or deleting the data file w
 | More than 40 MB with nothing open | First test | Find the cause. If it is Slint itself, start it only when a window opens |
 | Windows hides the eye | Expected | First launch shows how to drag it out |
 | Many sites are missed | Two real days of use | Fix the list, or let that time count as the browser |
-| Jokes go stale | Two-week trial | Write more, or show fewer |
+| Jokes run out, mostly if she tells one on every opening | Two-week trial | Write more, or suggest the timer |
