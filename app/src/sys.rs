@@ -54,6 +54,19 @@ pub fn start_with_windows(on: bool) -> bool {
         RegSetKeyValueW(HKEY_CURRENT_USER, wide(RUN).as_ptr(), name.as_ptr(), REG_SZ, v.as_ptr() as *const c_void, (v.len() * 2) as u32) == ERROR_SUCCESS
     }
 }
+/// An update from inside the app does not go through the installer, so Windows' list of apps is told here.
+pub fn show_version(v: &str) {
+    let key = wide("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Side-eye_is1");
+    let (mut home, mut n) = ([0u16; 1024], 2048u32);
+    unsafe {
+        if RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), wide("InstallLocation").as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), home.as_mut_ptr() as *mut c_void, &mut n) != ERROR_SUCCESS { return }
+        // another copy, run from somewhere else, has no say in it
+        let here = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_string_lossy().to_lowercase()));
+        if here.as_deref() != Some(narrow(&home).trim_end_matches('\\').to_lowercase().as_str()) { return }
+        let v = wide(v);
+        RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), wide("DisplayVersion").as_ptr(), REG_SZ, v.as_ptr() as *const c_void, (v.len() * 2) as u32);
+    }
+}
 /// Times and codes only. Never a name, a title or a path.
 pub fn note(code: &str) {
     use std::io::Write;

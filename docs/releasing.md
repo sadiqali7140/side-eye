@@ -27,7 +27,8 @@ If a version changes the data file, older ones can't open it afterwards, so ther
 
 1. Runs the tests, and checks the jokes.
 2. Installs an old copy and lets it update. Also gives it a version that can't start, and checks that the old one comes back.
-3. If the version is new, builds `side-eye.exe` and publishes it with `latest.txt`, which holds its version and SHA-256.
+3. Installs it with the [installer](../app/installer/side-eye.iss) and removes it again.
+4. If the version is new, builds `side-eye.exe`, puts it in `side-eye-setup.exe`, and publishes both with `latest.txt`, which holds its version and SHA-256.
 
 If any step fails, nothing is released. A release is never changed afterwards: to fix a bad one, release a higher version.
 
