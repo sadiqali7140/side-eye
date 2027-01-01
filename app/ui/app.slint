@@ -295,7 +295,7 @@ component Settings {
         Rectangle {
             height: 16px;
             Body { x: 0px; height: 16px; text: erase == 3 ? "That didn\u{2019}t work." : version; font-size: 12px; color: Theme.c.soft; }
-            Body { x: parent.width - self.preferred-width; height: 16px; text: erase == 3 ? "Nothing was erased." : "History is encrypted"; font-size: 12px; color: Theme.c.soft; }
+            Body { x: parent.width - self.preferred-width; height: 16px; text: erase == 3 ? "Nothing was erased." : "Names are encrypted"; font-size: 12px; color: Theme.c.soft; }
         }
     }
     changed asking => { if (!asking) { quiet.take-focus(); } }
